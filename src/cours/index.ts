@@ -30,15 +30,17 @@ export function localiserPage(ligne: string, id: string): PageLocalisee | null {
   const pages = toutesLesPages(cours);
   const i = pages.findIndex((p) => p.page.id === id);
   if (i === -1) return null;
-  // La numérotation reste dans la suite de la page : le parcours principal, ou un module facultatif.
+  // La numérotation et les pages voisines restent dans la suite de la page : le parcours principal,
+  // ou un module facultatif. Après la dernière page du parcours, on ne bascule pas dans un module.
   const suite = pages.filter((p) => p.chapitre.module === pages[i].chapitre.module);
+  const j = suite.findIndex((p) => p.page.id === id);
   return {
     cours,
     chapitre: pages[i].chapitre,
     page: pages[i].page,
-    precedente: pages[i - 1]?.page ?? null,
-    suivante: pages[i + 1]?.page ?? null,
-    numero: suite.findIndex((p) => p.page.id === id) + 1,
+    precedente: suite[j - 1]?.page ?? null,
+    suivante: suite[j + 1]?.page ?? null,
+    numero: j + 1,
     total: suite.length,
   };
 }

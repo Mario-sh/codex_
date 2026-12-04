@@ -11,7 +11,7 @@ import type { DonneesExecution } from '../cours/outils/commun';
 import { etatDePage, memoriserDernierePage, recommencerPage, useProgression, validerEtape } from '../cours/progression';
 import type { ContexteVerification, Etape, PageCours as Page, Qcm } from '../cours/types';
 import { liens } from '../routeur';
-import { moteurConsole, moteurPhp } from '../runtimes/moteurs';
+import { moteurConsole, moteurPhp, moteurPython } from '../runtimes/moteurs';
 import type { Fichiers } from '../runtimes/php/moteur-php';
 import { useEtatMemorise } from '../stockage';
 
@@ -195,6 +195,13 @@ export function PageCours({ cours, page, chapitre, precedente, suivante, numero,
   );
 
   useEffect(() => memoriserDernierePage(cours.ligne, page.id), [cours.ligne, page.id]);
+
+  // Chaque page repart à neuf : la console Python oublie ses variables, le navigateur PHP ses cookies
+  // et sa session (les bases MySQL, elles, sont conservées). Comme dans le banc d'essai.
+  useEffect(() => {
+    if (langage === 'python') void moteurPython().viderConsole();
+    if (langage === 'php') moteurPhp().nouvelleSession();
+  }, [cours.ligne, page.id, langage]);
 
   // La nouvelle étape glisse sous les yeux de l'élève.
   useEffect(() => {
