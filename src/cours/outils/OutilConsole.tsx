@@ -80,7 +80,7 @@ export function OutilConsole({ etat, verrou, surExecution }: Props) {
           )}
         </div>
       </div>
-      <Console segments={segments} attenteSaisie={attente} surSaisie={soumettre} invite={invite} />
+      <Console segments={segments} attenteSaisie={attente} surSaisie={soumettre} invite={invite} collageInterdit />
     </div>
   );
 }

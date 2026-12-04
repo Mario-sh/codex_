@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { BoutonConfirme, couleurDe, IndicateurMoteur, Pastille, type EtatMoteur } from '../composants/Commun';
-import { EditeurCode, type LangageEditeur } from '../composants/EditeurCode';
+import { BoutonsHistorique, EditeurCode, useHistorique, type LangageEditeur } from '../composants/EditeurCode';
 import { NavigateurPhp } from '../composants/NavigateurPhp';
 import { PanneauBases } from '../composants/PanneauBases';
 import { EXEMPLE_PHP } from '../content/exemples';
@@ -24,6 +24,7 @@ function trierFichiers(fichiers: Fichiers): string[] {
 
 export function EditeurLibrePhp() {
   const ligne = trouverLigne('php')!;
+  const annulation = useHistorique();
   const moteur = moteurPhp();
   const [fichiers, setFichiers] = useEtatMemorise<Fichiers>('bac-a-sable/php/fichiers', EXEMPLE_PHP);
   const [actif, setActif] = useState(() => trierFichiers(fichiers)[0] ?? 'index.php');
@@ -225,6 +226,7 @@ export function EditeurLibrePhp() {
                 {erreurNom && <span className="erreur-champ">{erreurNom}</span>}
               </form>
             )}
+            <BoutonsHistorique historique={annulation} />
           </div>
           <EditeurCode
             key={actif}
@@ -233,6 +235,7 @@ export function EditeurLibrePhp() {
             etiquette={`Fichier ${actif}`}
             surChangement={modifierFichier}
             surExecuter={executer}
+            historique={annulation}
           />
         </section>
 

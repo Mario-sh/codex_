@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IndicateurMoteur, type EtatMoteur } from '../../composants/Commun';
-import { EditeurCode, type LangageEditeur } from '../../composants/EditeurCode';
+import { BoutonsHistorique, EditeurCode, useHistorique, type LangageEditeur } from '../../composants/EditeurCode';
 import { NavigateurPhp } from '../../composants/NavigateurPhp';
 import { PanneauBases } from '../../composants/PanneauBases';
 import { moteurPhp } from '../../runtimes/moteurs';
@@ -28,6 +28,7 @@ interface Props {
 
 /** Les fichiers du site en haut, le navigateur simulé (ou la base de données) en bas. */
 export function OutilWeb({ etat, fichiers, surChangement, verrou, surExecution }: Props) {
+  const annulation = useHistorique();
   const moteur = moteurPhp();
   const noms = trierFichiers(fichiers);
   const [choisi, setChoisi] = useState(noms[0] ?? 'index.php');
@@ -107,6 +108,7 @@ export function OutilWeb({ etat, fichiers, surChangement, verrou, surExecution }
             Arrêter
           </button>
         )}
+        <BoutonsHistorique historique={annulation} />
         <div className="outil__onglets" role="tablist" aria-label="Fichiers">
           {noms.map((nom) => (
             <button key={nom} type="button" role="tab" aria-selected={nom === actif} onClick={() => setChoisi(nom)}>
@@ -126,6 +128,8 @@ export function OutilWeb({ etat, fichiers, surChangement, verrou, surExecution }
           etiquette={`Fichier ${actif}`}
           surChangement={(contenu) => surChangement({ ...courant.current.fichiers, [actif]: contenu })}
           surExecuter={executer}
+          collageInterdit
+          historique={annulation}
         />
       </div>
       <div className="outil__bas">

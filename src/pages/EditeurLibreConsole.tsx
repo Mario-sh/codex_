@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BoutonConfirme, couleurDe, IndicateurMoteur, Pastille, type EtatMoteur } from '../composants/Commun';
 import { Console, useConsole } from '../composants/Console';
-import { EditeurCode } from '../composants/EditeurCode';
+import { BoutonsHistorique, EditeurCode, useHistorique } from '../composants/EditeurCode';
 import { EXEMPLE_C, EXEMPLE_CPP, EXEMPLE_PYTHON } from '../content/exemples';
 import { ligneDuLangage } from '../content/parcours';
 import { liens } from '../routeur';
@@ -30,6 +30,7 @@ function messageFin(issue: IssueExecution): string {
 
 export function EditeurLibreConsole({ langage }: { langage: LangageConsole }) {
   const infos = INFOS[langage];
+  const historique = useHistorique();
   const ligne = ligneDuLangage(langage);
   const moteur = moteurConsole(langage);
   const [code, setCode] = useEtatMemorise(`bac-a-sable/${langage}`, infos.exemple);
@@ -124,13 +125,17 @@ export function EditeurLibreConsole({ langage }: { langage: LangageConsole }) {
 
       <div className="atelier__corps">
         <section className="panneau" aria-label="Éditeur">
-          <div className="panneau__titre">{infos.fichier}</div>
+          <div className="panneau__titre">
+            {infos.fichier}
+            <BoutonsHistorique historique={historique} />
+          </div>
           <EditeurCode
             valeur={code}
             langage={langage}
             etiquette={`Code ${infos.nom}`}
             surChangement={setCode}
             surExecuter={executer}
+            historique={historique}
           />
         </section>
         <section className="panneau" aria-label="Console">

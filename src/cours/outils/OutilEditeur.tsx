@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { IndicateurMoteur, type EtatMoteur } from '../../composants/Commun';
 import { Console, useConsole } from '../../composants/Console';
-import { EditeurCode } from '../../composants/EditeurCode';
+import { BoutonsHistorique, EditeurCode, useHistorique } from '../../composants/EditeurCode';
 import { moteurConsole } from '../../runtimes/moteurs';
 import type { LangageConsole } from '../../runtimes/types';
 import { messageFin, type DonneesExecution } from './commun';
@@ -25,6 +25,7 @@ export function OutilEditeur({ langage, etat, code, surChangement, verrou, surEx
   const [enCours, setEnCours] = useState(false);
   const [attente, setAttente] = useState(false);
   const execution = useRef<{ sortie: string; entrees: string[] }>({ sortie: '', entrees: [] });
+  const historique = useHistorique();
 
   async function executer() {
     if (enCours || verrou || etat.type !== 'pret') return;
@@ -73,13 +74,14 @@ export function OutilEditeur({ langage, etat, code, surChangement, verrou, surEx
             Arrêter
           </button>
         )}
+        <BoutonsHistorique historique={historique} />
         <span className="outil__fichier">{FICHIER[langage]}</span>
         <div className="outil__droite">
           <IndicateurMoteur etat={etat} nom={MOTEUR[langage]} />
         </div>
       </div>
       <div className="outil__editeur">
-        <EditeurCode valeur={code} langage={langage} etiquette={`Fichier ${FICHIER[langage]}`} surChangement={surChangement} surExecuter={executer} />
+        <EditeurCode valeur={code} langage={langage} etiquette={`Fichier ${FICHIER[langage]}`} surChangement={surChangement} surExecuter={executer} collageInterdit historique={historique} />
       </div>
       <Console segments={segments} attenteSaisie={attente} surSaisie={envoyerSaisie} vide="Ce que votre programme affiche apparaîtra ici." />
     </div>

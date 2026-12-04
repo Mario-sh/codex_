@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { couleurDe, DEPOT_GITHUB, IconeGithub, NOM_SITE, SLOGAN } from '../composants/Commun';
 import { Constellations } from '../composants/Constellations';
 import { TerminalAnime } from '../composants/TerminalAnime';
@@ -11,6 +12,33 @@ import { liens } from '../routeur';
 const DEPOT = DEPOT_GITHUB;
 const FUTURECODER = 'https://futurecoder.io';
 const AUTEUR = 'https://mariolokossou.com';
+const EMAIL = 'dylanlokossou@gmail.com';
+const DISCORD = 'mvrio_h4ck';
+
+/** Pseudo Discord : il n'existe pas de lien public vers un profil, on propose donc de le copier. */
+function PseudoDiscord() {
+  const [copie, setCopie] = useState(false);
+  return (
+    <span className="discord">
+      <span className="discord__pseudo">{DISCORD}</span>
+      <button
+        type="button"
+        className="discord__copier"
+        onClick={() => {
+          void navigator.clipboard?.writeText(DISCORD).then(() => {
+            setCopie(true);
+            setTimeout(() => setCopie(false), 2000);
+          });
+        }}
+      >
+        {copie ? 'Copié' : 'Copier'}
+      </button>
+      <span className="invisible" aria-live="polite">
+        {copie ? 'Pseudo Discord copié' : ''}
+      </span>
+    </span>
+  );
+}
 
 function CarteParcours({ ligne }: { ligne: Ligne }) {
   const progression = useProgression();
@@ -249,6 +277,10 @@ export function Accueil() {
               Codex_ est open source. Une erreur dans une leçon, une explication à améliorer, un exercice à proposer ? Ouvrez
               un ticket ou proposez une modification sur GitHub.
             </p>
+            <p>
+              Pour signaler un bug, vous pouvez aussi écrire à <a href={`mailto:${EMAIL}?subject=Codex_%20%3A%20bug`}>{EMAIL}</a>.
+              Pour discuter du projet : Discord <PseudoDiscord />
+            </p>
           </div>
           <a className="bouton bouton--clair bouton--grand" href={DEPOT} target="_blank" rel="noopener noreferrer">
             <IconeGithub />
@@ -279,6 +311,11 @@ export function Accueil() {
             </li>
           </ul>
         </div>
+        <p className="pied__contact">
+          Un bug, une question ? <a href={`mailto:${EMAIL}?subject=Codex_%20%3A%20bug`}>{EMAIL}</a>
+          <span aria-hidden="true"> · </span>
+          Discord <PseudoDiscord />
+        </p>
         <div className="pied__bas">
           <a className="pied__auteur" href={AUTEUR} target="_blank" rel="noopener noreferrer">
             Réalisé par Mario Dylane LOKOSSOU

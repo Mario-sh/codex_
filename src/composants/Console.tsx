@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type SyntheticEvent } from 'react';
 
 export type TypeSegment = 'sortie' | 'erreur' | 'systeme' | 'saisie';
 
@@ -71,6 +71,8 @@ interface Props {
   /** Le programme attend une saisie (input(), scanf()…). */
   attenteSaisie: boolean;
   surSaisie: (ligne: string) => void;
+  /** Cours : coller une instruction est refusé. */
+  collageInterdit?: boolean;
   /** Texte affiché quand la console est vide. */
   vide?: string;
   /**
@@ -80,7 +82,7 @@ interface Props {
   invite?: string | null;
 }
 
-export function Console({ segments, attenteSaisie, surSaisie, vide, invite }: Props) {
+export function Console({ segments, attenteSaisie, surSaisie, vide, invite, collageInterdit = false }: Props) {
   const zone = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLInputElement>(null);
   const [saisie, setSaisie] = useState('');
@@ -90,6 +92,20 @@ export function Console({ segments, attenteSaisie, surSaisie, vide, invite }: Pr
   // En mode interactif, le champ reste en place pendant l'exécution (il garde le focus).
   const champVisible = attenteSaisie || interactive;
   const occupe = interactive && !attenteSaisie && invite === null;
+  const [refus, setRefus] = useState(false);
+
+  useEffect(() => {
+    if (!refus) return;
+    const minuteur = setTimeout(() => setRefus(false), 4500);
+    return () => clearTimeout(minuteur);
+  }, [refus]);
+
+  // Cours : les instructions se tapent au clavier (répondre à input() reste libre).
+  function refuserCollage(e: SyntheticEvent) {
+    if (!collageInterdit || attenteSaisie) return;
+    e.preventDefault();
+    setRefus(true);
+  }
 
   useEffect(() => {
     const el = zone.current;
@@ -153,12 +169,19 @@ export function Console({ segments, attenteSaisie, surSaisie, vide, invite }: Pr
             value={saisie}
             onChange={(e) => setSaisie(e.target.value)}
             onKeyDown={parcourirHistorique}
+            onPaste={refuserCollage}
+            onDrop={refuserCollage}
             aria-label={attenteSaisie ? 'Votre réponse au programme' : 'Instruction Python'}
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
           />
           {attenteSaisie && <span className="console__invite">Entrée pour envoyer</span>}
+          {refus && (
+            <span className="console__refus" role="status">
+              Dans les cours, le code s'écrit au clavier : coller est désactivé.
+            </span>
+          )}
         </form>
       )}
     </div>

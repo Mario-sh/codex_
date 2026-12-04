@@ -3760,3 +3760,146 @@ kbd {
 .logo .curseur {
   animation: none;
 }
+
+/* ------------------------------------------------------------ Accueil : contact */
+
+.pied__contact {
+  margin: 20px 0 0;
+  color: #d6d2e2;
+}
+
+.discord {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.discord__pseudo {
+  color: #fff;
+  font-family: var(--police-code);
+  font-size: 0.92em;
+}
+
+.discord__copier {
+  padding: 2px 9px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: #d6d2e2;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.discord__copier:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.discord__copier:focus-visible {
+  outline: 2px solid var(--anneau-sombre);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ Éditeur : annuler / rétablir, collage refusé */
+
+.editeur-cadre {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editeur__refus {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 5;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #e6db74;
+  border-radius: var(--rayon);
+  background: #3a3826;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.6);
+  color: #f8f8f2;
+  font-family: var(--police);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.editeur__refus[data-visible='oui'] {
+  opacity: 1;
+  transform: none;
+}
+
+.console__refus {
+  flex: none;
+  margin-left: 10px;
+  color: #e6db74;
+  font-family: var(--police);
+  font-size: 0.82rem;
+}
+
+.historique {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.historique__bouton {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon);
+  background: transparent;
+  color: var(--monokai-texte);
+  cursor: pointer;
+}
+
+.historique__bouton:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.historique__bouton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.historique__bouton:focus-visible {
+  outline: 2px solid var(--anneau-sombre);
+  outline-offset: 1px;
+}
+
+.historique__bouton svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Éditeurs libres : les boutons se rangent à droite du titre ou des onglets. */
+.panneau__titre .historique,
+.onglets .historique {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editeur__refus {
+    transition: none;
+  }
+}

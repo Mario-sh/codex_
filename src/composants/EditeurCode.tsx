@@ -1,4 +1,4 @@
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentWithTab, redo, redoDepth, undo, undoDepth } from '@codemirror/commands';
 import { cpp } from '@codemirror/lang-cpp';
 import { css } from '@codemirror/lang-css';
 import { javascript } from '@codemirror/lang-javascript';
@@ -16,7 +16,7 @@ import {
   lineNumbers,
 } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 
 export type LangageEditeur = 'python' | 'c' | 'cpp' | 'php' | 'css' | 'javascript' | 'texte';
 
@@ -26,6 +26,93 @@ interface Props {
   etiquette: string;
   surChangement: (valeur: string) => void;
   surExecuter?: () => void;
+  /** Cours : coller du texte venu d'ailleurs est refusé (le code se tape au clavier). */
+  collageInterdit?: boolean;
+  /** Relie l'éditeur aux boutons Annuler / Rétablir (voir useHistorique). */
+  historique?: Historique;
+}
+
+/** Ce qui permet aux boutons Annuler / Rétablir de piloter l'éditeur. */
+export interface Historique {
+  vue: MutableRefObject<EditorView | null>;
+  possible: { annuler: boolean; retablir: boolean };
+  signaler: (possible: { annuler: boolean; retablir: boolean }) => void;
+}
+
+export function useHistorique(): Historique {
+  const vue = useRef<EditorView | null>(null);
+  const [possible, signaler] = useState({ annuler: false, retablir: false });
+  return useMemo(() => ({ vue, possible, signaler }), [possible]);
+}
+
+const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+
+/** Les équivalents de Ctrl+Z et Ctrl+Y, pour revenir en arrière ou en avant, y compris sur téléphone. */
+export function BoutonsHistorique({ historique }: { historique: Historique }) {
+  const agir = (commande: typeof undo) => {
+    const vue = historique.vue.current;
+    if (!vue) return;
+    commande(vue);
+    vue.focus();
+  };
+  return (
+    <div className="historique" role="group" aria-label="Historique des modifications">
+      <button
+        type="button"
+        className="historique__bouton"
+        onClick={() => agir(undo)}
+        disabled={!historique.possible.annuler}
+        aria-label="Annuler"
+        title={MAC ? 'Annuler (Cmd+Z)' : 'Annuler (Ctrl+Z)'}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M7.5 4.5L3.5 8.5l4 4" />
+          <path d="M3.5 8.5h8.5a4.5 4.5 0 010 9H9" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        className="historique__bouton"
+        onClick={() => agir(redo)}
+        disabled={!historique.possible.retablir}
+        aria-label="Rétablir"
+        title={MAC ? 'Rétablir (Cmd+Maj+Z)' : 'Rétablir (Ctrl+Y)'}
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M12.5 4.5l4 4-4 4" />
+          <path d="M16.5 8.5H8a4.5 4.5 0 000 9h3" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Textes copiés ou coupés dans un éditeur du site : on peut toujours les recoller.
+ * Seul le texte venu d'ailleurs (une autre page, un autre logiciel) est refusé dans les cours.
+ */
+const copiesInternes: string[] = [];
+const normaliser = (texte: string) => texte.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+
+function retenirCopie(texte: string) {
+  const t = normaliser(texte);
+  if (!t) return;
+  copiesInternes.push(t);
+  if (copiesInternes.length > 30) copiesInternes.shift();
+}
+
+/** Le texte que CodeMirror place dans le presse-papiers : la sélection, ou les lignes entières sans sélection. */
+function texteSelectionne(vue: EditorView): string {
+  const { state } = vue;
+  const plages = state.selection.ranges;
+  if (plages.every((p) => p.empty)) {
+    const lignes = new Set(plages.map((p) => state.doc.lineAt(p.head).number));
+    return [...lignes].map((n) => state.doc.line(n).text).join('\n');
+  }
+  return plages
+    .filter((p) => !p.empty)
+    .map((p) => state.sliceDoc(p.from, p.to))
+    .join('\n');
 }
 
 // Palette Monokai (commentaires légèrement éclaircis pour rester lisibles sur #272822).
@@ -127,14 +214,29 @@ function extensionLangage(langage: LangageEditeur): Extension {
 }
 
 /** Éditeur de code (CodeMirror 6). Ctrl+Entrée (ou Cmd+Entrée) lance l'exécution. */
-export function EditeurCode({ valeur, langage, etiquette, surChangement, surExecuter }: Props) {
+export function EditeurCode({ valeur, langage, etiquette, surChangement, surExecuter, collageInterdit = false, historique }: Props) {
   const hote = useRef<HTMLDivElement>(null);
   const vue = useRef<EditorView | null>(null);
-  const rappels = useRef({ surChangement, surExecuter });
-  rappels.current = { surChangement, surExecuter };
+  const rappels = useRef({ surChangement, surExecuter, collageInterdit, historique });
+  rappels.current = { surChangement, surExecuter, collageInterdit, historique };
   const compartimentLangage = useRef(new Compartment());
+  const [refus, setRefus] = useState(0);
+
+  // Le message « collage désactivé » s'efface tout seul.
+  useEffect(() => {
+    if (!refus) return;
+    const minuteur = setTimeout(() => setRefus(0), 4500);
+    return () => clearTimeout(minuteur);
+  }, [refus]);
 
   useEffect(() => {
+    let glisseInterne = false;
+    let possible = { annuler: false, retablir: false };
+    const refuser = (e: Event) => {
+      e.preventDefault();
+      setRefus(Date.now());
+      return true;
+    };
     const view = new EditorView({
       parent: hote.current!,
       state: EditorState.create({
@@ -168,14 +270,50 @@ export function EditeurCode({ valeur, langage, etiquette, surChangement, surExec
             indentWithTab,
           ]),
           EditorView.contentAttributes.of({ 'aria-label': etiquette }),
+          EditorView.domEventHandlers({
+            paste(e) {
+              if (!rappels.current.collageInterdit) return false;
+              const texte = normaliser(e.clipboardData?.getData('text/plain') ?? '');
+              if (!texte || copiesInternes.includes(texte)) return false;
+              return refuser(e);
+            },
+            drop(e) {
+              if (!rappels.current.collageInterdit || glisseInterne) return false;
+              return refuser(e);
+            },
+            dragstart() {
+              glisseInterne = true;
+              return false;
+            },
+            dragend() {
+              glisseInterne = false;
+              return false;
+            },
+          }),
           EditorView.updateListener.of((maj) => {
             if (maj.docChanged) rappels.current.surChangement(maj.state.doc.toString());
+            const nouveau = { annuler: undoDepth(maj.state) > 0, retablir: redoDepth(maj.state) > 0 };
+            if (nouveau.annuler !== possible.annuler || nouveau.retablir !== possible.retablir) {
+              possible = nouveau;
+              rappels.current.historique?.signaler(nouveau);
+            }
           }),
         ],
       }),
     });
     vue.current = view;
+    if (rappels.current.historique) {
+      rappels.current.historique.vue.current = view;
+      rappels.current.historique.signaler(possible);
+    }
+    // Après le gestionnaire de CodeMirror : on retient ce qu'il vient de placer dans le presse-papiers.
+    const surCopie = (e: ClipboardEvent) => retenirCopie(e.clipboardData?.getData('text/plain') || texteSelectionne(view));
+    view.contentDOM.addEventListener('copy', surCopie);
+    view.contentDOM.addEventListener('cut', surCopie);
     return () => {
+      view.contentDOM.removeEventListener('copy', surCopie);
+      view.contentDOM.removeEventListener('cut', surCopie);
+      if (rappels.current.historique?.vue.current === view) rappels.current.historique.vue.current = null;
       view.destroy();
       vue.current = null;
     };
@@ -195,5 +333,12 @@ export function EditeurCode({ valeur, langage, etiquette, surChangement, surExec
     }
   }, [valeur]);
 
-  return <div className="editeur" ref={hote} />;
+  return (
+    <div className="editeur-cadre">
+      <div className="editeur" ref={hote} />
+      <p className="editeur__refus" role="status" data-visible={refus ? 'oui' : undefined}>
+        {refus ? "Dans les cours, le code s'écrit au clavier : coller du code venu d'ailleurs est désactivé." : ''}
+      </p>
+    </div>
+  );
 }
