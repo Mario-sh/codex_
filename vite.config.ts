@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 // SharedArrayBuffer (utilisé pour que input() / scanf() attendent la saisie de l'élève)
 // exige l'« isolation cross-origin ». Ces en-têtes sont repris dans public/_headers
-// pour l'hébergement (Cloudflare Pages / Netlify).
+// pour l'hébergement (Cloudflare, Netlify).
 const isolationHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',

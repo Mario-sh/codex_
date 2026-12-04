@@ -14,29 +14,70 @@ const FUTURECODER = 'https://futurecoder.io';
 const AUTEUR = 'https://mariolokossou.com';
 const EMAIL = 'dylanlokossou@gmail.com';
 const DISCORD = 'mvrio_h4ck';
+/** Identifiant numérique du compte Discord : avec lui, le bouton ouvre directement le profil. */
+const DISCORD_ID: string | null = null;
 
-/** Pseudo Discord : il n'existe pas de lien public vers un profil, on propose donc de le copier. */
-function PseudoDiscord() {
+const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent('Codex_ : bug ou question')}`;
+
+function IconeGmail() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="contact__icone">
+      <path
+        fill="#EA4335"
+        d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"
+      />
+    </svg>
+  );
+}
+
+function IconeDiscord() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="contact__icone">
+      <path
+        fill="#5865F2"
+        d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.1.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.331c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.332-.946 2.418-2.157 2.418z"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Contacter l'auteur : un e-mail tout prêt, et Discord.
+ * Discord n'ouvre une conversation directe qu'avec l'identifiant numérique du compte ; sans lui, le bouton copie le pseudo.
+ */
+function BoutonsContact() {
   const [copie, setCopie] = useState(false);
   return (
-    <span className="discord">
-      <span className="discord__pseudo">{DISCORD}</span>
-      <button
-        type="button"
-        className="discord__copier"
-        onClick={() => {
-          void navigator.clipboard?.writeText(DISCORD).then(() => {
-            setCopie(true);
-            setTimeout(() => setCopie(false), 2000);
-          });
-        }}
-      >
-        {copie ? 'Copié' : 'Copier'}
-      </button>
+    <div className="contact">
+      <a className="contact__bouton" href={MAILTO}>
+        <IconeGmail />
+        {EMAIL}
+      </a>
+      {DISCORD_ID ? (
+        <a className="contact__bouton" href={`https://discord.com/users/${DISCORD_ID}`} target="_blank" rel="noopener noreferrer">
+          <IconeDiscord />
+          {DISCORD}
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="contact__bouton"
+          title="Copier le pseudo Discord"
+          onClick={() => {
+            void navigator.clipboard?.writeText(DISCORD).then(() => {
+              setCopie(true);
+              setTimeout(() => setCopie(false), 2500);
+            });
+          }}
+        >
+          <IconeDiscord />
+          {copie ? 'Pseudo copié' : DISCORD}
+        </button>
+      )}
       <span className="invisible" aria-live="polite">
-        {copie ? 'Pseudo Discord copié' : ''}
+        {copie ? `Pseudo Discord ${DISCORD} copié` : ''}
       </span>
-    </span>
+    </div>
   );
 }
 
@@ -277,10 +318,8 @@ export function Accueil() {
               Codex_ est open source. Une erreur dans une leçon, une explication à améliorer, un exercice à proposer ? Ouvrez
               un ticket ou proposez une modification sur GitHub.
             </p>
-            <p>
-              Pour signaler un bug, vous pouvez aussi écrire à <a href={`mailto:${EMAIL}?subject=Codex_%20%3A%20bug`}>{EMAIL}</a>.
-              Pour discuter du projet : Discord <PseudoDiscord />
-            </p>
+            <p>Pour signaler un bug ou discuter du projet, vous pouvez aussi écrire directement à l'auteur :</p>
+            <BoutonsContact />
           </div>
           <a className="bouton bouton--clair bouton--grand" href={DEPOT} target="_blank" rel="noopener noreferrer">
             <IconeGithub />
@@ -311,11 +350,10 @@ export function Accueil() {
             </li>
           </ul>
         </div>
-        <p className="pied__contact">
-          Un bug, une question ? <a href={`mailto:${EMAIL}?subject=Codex_%20%3A%20bug`}>{EMAIL}</a>
-          <span aria-hidden="true"> · </span>
-          Discord <PseudoDiscord />
-        </p>
+        <div className="pied__contact">
+          <p>Un bug, une question ?</p>
+          <BoutonsContact />
+        </div>
         <div className="pied__bas">
           <a className="pied__auteur" href={AUTEUR} target="_blank" rel="noopener noreferrer">
             Réalisé par Mario Dylane LOKOSSOU

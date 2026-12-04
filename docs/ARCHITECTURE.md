@@ -226,7 +226,7 @@ Avant l'écriture des fichiers, `php.worker.ts` remplace `new PDO(` par `new \My
 et `Cross-Origin-Embedder-Policy: require-corp`. Ils viennent de trois endroits :
 
 - en développement : `server.headers` et `preview.headers` dans `vite.config.ts` ;
-- en production : `public/_headers` (Cloudflare Pages, Netlify) ;
+- en production : `public/_headers` (Cloudflare, Netlify) ;
 - ailleurs : `public/isolation-sw.js` les ajoute à chaque réponse, enregistré par le script de `index.html`.
 
 `isolationActive()` (`moteurs.ts`) vérifie l'isolation. Sans elle, `useChargement()` et `EditeurLibreConsole`
@@ -440,11 +440,11 @@ Après la modification d'une leçon, rechargez la page du banc : le rechargement
 ## 10. Déploiement
 
 - `npm run build` vérifie les types puis construit le site dans `dist/`.
-- `npm run deploy` construit, puis envoie `dist/` vers le projet Cloudflare Pages `codex`
-  (`npx --yes wrangler@4 pages deploy dist --project-name codex --branch main`).
+- `npm run deploy` construit, puis envoie `dist/` vers le projet Cloudflare `codex` (`npx --yes wrangler@4 deploy`).
+  `wrangler.jsonc` décrit le projet : des fichiers statiques seulement, sans code serveur. Adresse : <https://codex.dylanelokossousoton.workers.dev>.
   Connectez-vous une fois avec `npx wrangler@4 login`. `public/_headers`, copié dans `dist/`, active l'isolation.
 - Pour publier dans un sous-dossier : `CODEX_BASE=/nom-du-dossier/ npm run build` (option `base` de `vite.config.ts`).
   Le service worker est enregistré par rapport à `document.baseURI`, et les images de l'accueil utilisent
   `import.meta.env.BASE_URL`.
-- Les hébergeurs gratuits limitent la taille d'un fichier (25 Mo sur Cloudflare Pages) : c'est pourquoi `vite.config.ts`
+- Les hébergeurs gratuits limitent la taille d'un fichier (25 Mo sur Cloudflare) : c'est pourquoi `vite.config.ts`
   retire l'extension `intl` de PHP. Vérifiez cette limite si vous ajoutez un gros fichier.
