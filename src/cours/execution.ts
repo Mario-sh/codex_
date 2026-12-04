@@ -52,7 +52,7 @@ export function useChargement(charger: (surProgression: (c: Chargement) => void)
   useEffect(() => {
     let actif = true;
     if (!isolationActive()) {
-      setEtat({ type: 'erreur', message: "Le site n'est pas servi avec les en-têtes COOP/COEP : l'exécution est impossible." });
+      setEtat({ type: 'erreur', message: "Votre navigateur bloque une fonction nécessaire à l'exécution du code. Rechargez la page ; si le problème persiste, ouvrez le site dans une fenêtre normale (pas en navigation privée) avec un navigateur récent." });
       return;
     }
     charger((chargement) => actif && setEtat({ type: 'chargement', chargement }))

@@ -11,7 +11,7 @@ export interface EtatPage {
   terminee: boolean;
 }
 
-type Progression = Record<string, EtatPage>;
+export type Progression = Record<string, EtatPage>;
 
 const CLE = 'progression';
 let cache: Progression = lire<Progression>(CLE, {});

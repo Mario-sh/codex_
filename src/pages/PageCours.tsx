@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { BoutonConfirme, Logo } from '../composants/Commun';
 import { Puzzle } from '../composants/Puzzle';
-import { CodeColore, Texte } from '../composants/Texte';
+import { Texte } from '../composants/Texte';
 import { executerEnCoulisse, useChargement } from '../cours/execution';
 import type { PageLocalisee } from '../cours/index';
 import { OutilConsole } from '../cours/outils/OutilConsole';
@@ -81,16 +81,69 @@ function QuestionQcm({ qcm, resolue, surReussite }: { qcm: Qcm; resolue: boolean
   );
 }
 
-function AideEtape({ etape, langage }: { etape: Etape; langage: string }) {
+/** Lignes de `solution` absentes de `reference`, dans l'ordre (plus longue sous-suite commune, lignes comparées sans les espaces). */
+function lignesNouvelles(solution: string[], reference: string[]): string[] {
+  const a = solution.map((l) => l.trim());
+  const b = reference.map((l) => l.trim());
+  const t: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    }
+  }
+  const nouvelles: string[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length) {
+    if (j < b.length && a[i] === b[j]) {
+      i++;
+      j++;
+    } else if (j < b.length && t[i][j + 1] >= t[i + 1][j]) {
+      j++;
+    } else {
+      nouvelles.push(solution[i]);
+      i++;
+    }
+  }
+  return nouvelles;
+}
+
+/**
+ * Ce que le puzzle propose : les lignes que l'élève doit encore écrire, comparées au code qu'il a déjà
+ * (code de départ de l'étape, fichiers du projet, ou solution de l'étape précédente).
+ * Jamais la solution complète en clair : en dessous de trois lignes, il n'y a que des indices.
+ */
+export function lignesDuPuzzle(page: Page, index: number): { lignes: string[]; partielle: boolean } {
+  const etape = page.etapes[index];
+  const solution = (etape.solution ?? '').split('\n').filter((l) => l.trim() !== '');
+  const references: string[] = [];
+  for (let i = index; i >= 0; i--) {
+    const e = page.etapes[i];
+    if (i < index && e.solution) references.push(e.solution);
+    if (e.codeDepart !== undefined) references.push(e.codeDepart);
+    if (e.fichiersDepart) references.push(...Object.values(e.fichiersDepart));
+    if (e.codeDepart !== undefined || e.fichiersDepart) break;
+  }
+  let lignes = solution;
+  for (const reference of references) {
+    const reste = lignesNouvelles(solution, reference.split('\n'));
+    if (reste.length < lignes.length) lignes = reste;
+  }
+  return { lignes: lignes.length >= 3 ? lignes : [], partielle: lignes.length < solution.length };
+}
+
+function AideEtape({ page, index, langage }: { page: Page; index: number; langage: string }) {
+  const etape = page.etapes[index];
   const indices = etape.indices ?? [];
   const [vus, setVus] = useState(0);
-  const [solution, setSolution] = useState<'cachee' | 'puzzle' | 'complete'>('cachee');
-  if (indices.length === 0 && !etape.solution) return null;
-  const avecPuzzle = etape.puzzle !== false && (etape.solution?.split('\n').filter((l) => l.trim()).length ?? 0) >= 3;
+  const [puzzleVisible, setPuzzleVisible] = useState(false);
+  const puzzle = useMemo(() => lignesDuPuzzle(page, index), [page, index]);
+  const avecPuzzle = puzzle.lignes.length > 0;
+  if (indices.length === 0 && !avecPuzzle) return null;
 
   return (
     <details className="volet">
-      <summary>Indices et solution</summary>
+      <summary>{avecPuzzle ? 'Indices et solution en désordre' : 'Indices'}</summary>
       <div className="volet__contenu">
         {indices.length === 0 && <p>Il n'y a pas d'indice pour cette étape. Relisez attentivement la consigne.</p>}
         {indices.slice(0, vus).map((indice, i) => (
@@ -103,19 +156,16 @@ function AideEtape({ etape, langage }: { etape: Etape; langage: string }) {
           <button type="button" className="bouton bouton--secondaire" onClick={() => setVus((v) => v + 1)}>
             {vus === 0 ? 'Afficher un indice' : `Afficher un autre indice (${indices.length - vus} restant${indices.length - vus > 1 ? 's' : ''})`}
           </button>
-        ) : (
-          etape.solution &&
-          (solution === 'cachee' ? (
-            <button type="button" className="bouton bouton--secondaire" onClick={() => setSolution(avecPuzzle ? 'puzzle' : 'complete')}>
-              Afficher la solution
-            </button>
-          ) : solution === 'puzzle' ? (
-            <Puzzle solution={etape.solution} langage={langage} surAbandon={() => setSolution('complete')} />
+        ) : avecPuzzle ? (
+          puzzleVisible ? (
+            <Puzzle solution={puzzle.lignes.join('\n')} partielle={puzzle.partielle} langage={langage} />
           ) : (
-            <pre className="bloc-code">
-              <CodeColore code={etape.solution} langage={langage} />
-            </pre>
-          ))
+            <button type="button" className="bouton bouton--secondaire" onClick={() => setPuzzleVisible(true)}>
+              Afficher la solution en désordre
+            </button>
+          )
+        ) : (
+          indices.length > 0 && <p className="volet__fin">Vous avez vu tous les indices de cette étape.</p>
         )}
       </div>
     </details>
@@ -281,7 +331,7 @@ export function PageCours({ cours, page, chapitre, precedente, suivante, numero,
                   </div>
                 </details>
               )}
-              <AideEtape etape={etapeCourante} langage={langageCode} />
+              <AideEtape key={faites} page={page} index={faites} langage={langageCode} />
             </div>
           ) : (
             <div className="fin-de-page" id="fin-de-page">
@@ -313,7 +363,8 @@ export function PageCours({ cours, page, chapitre, precedente, suivante, numero,
                 surConfirmer={recommencer}
               />
             )}
-            {suivante && !terminee && (
+            {/* Pas de bouton « Suivant » avant la fin de la page : on avance en réussissant les exercices. */}
+            {suivante && terminee && (
               <a className="bouton bouton--secondaire" href={liens.cours(cours.ligne, suivante.id)}>
                 Suivant
               </a>

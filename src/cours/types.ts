@@ -67,14 +67,19 @@ export interface Etape {
   verifier?: Verificateur;
   qcm?: Qcm;
   indices?: string[];
-  /** Solution complète, proposée d'abord sous forme de puzzle (lignes à remettre dans l'ordre). */
+  /**
+   * Solution complète. Elle n'est jamais montrée telle quelle : l'élève reçoit, après les indices,
+   * les lignes qu'il lui reste à écrire, dans le désordre (puzzle). Sert aussi au banc d'essai.
+   */
   solution?: string;
-  /** false : afficher la solution directement, sans puzzle. */
+  /** Ancien réglage, sans effet : le puzzle ne propose de toute façon que les lignes à écrire. */
   puzzle?: boolean;
   /** Contenu de l'éditeur au début de l'étape. */
   codeDepart?: string;
   /** PHP : fichiers du projet au début de l'étape. */
   fichiersDepart?: Fichiers;
+  /** PHP : le fichier dont `solution` est le contenu attendu (par défaut, celui qui lui ressemble le plus). */
+  fichier?: string;
   /** Remplace l'outil de la page pour cette étape. */
   outil?: Outil;
 }
@@ -91,6 +96,16 @@ export interface PageCours {
 export interface Chapitre {
   titre: string;
   pages: PageCours[];
+  /**
+   * Titre du module facultatif auquel appartient ce chapitre (voir `Cours.modules`).
+   * Un module forme sa propre suite de pages : il s'ouvre sans avoir terminé le parcours principal.
+   */
+  module?: string;
+}
+
+export interface ModuleFacultatif {
+  titre: string;
+  description: string;
 }
 
 export interface Cours {
@@ -99,6 +114,8 @@ export interface Cours {
   /** Présentation affichée en tête de la table des matières. */
   introduction: string;
   chapitres: Chapitre[];
+  /** Modules facultatifs, présentés à part dans la table des matières. */
+  modules?: ModuleFacultatif[];
 }
 
 /** Un essai caché du programme de l'élève (voir scenarios() dans verifs.ts). */

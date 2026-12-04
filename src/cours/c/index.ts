@@ -1,4 +1,8 @@
-import type { Cours } from '../types';
+import type { Chapitre, Cours } from '../types';
+import { chapitresConstruire0102 } from './construire-01-02';
+import { chapitresConstruire0304 } from './construire-03-04';
+import { chapitresConstruire0506 } from './construire-05-06';
+import { chapitresConstruire0708 } from './construire-07-08';
 import { chapitresJours0102 } from './jours-01-02';
 import { chapitresJours0305 } from './jours-03-05';
 import { codeUtilise, interdites, moulinette, regle, sansErreur, scenarios, sortieEgale, toutes } from '../verifs';
@@ -15,12 +19,24 @@ void ft_putchar(char c);
 
 const SEULEMENT_WRITE = interdites(['printf', 'puts', 'putchar', 'fputs', 'fprintf', 'putc'], 'write()');
 
+const PISCINE = 'Entraînement piscine (facultatif)';
+
+function enModule(module: string, chapitres: Chapitre[]): Chapitre[] {
+  return chapitres.map((chapitre) => ({ ...chapitre, module }));
+}
+
 export const coursC: Cours = {
   ligne: 'c',
   langage: 'c',
   introduction:
-    "Comme à la piscine de 42 ou d'Epitech : des exercices courts, une moulinette qui teste automatiquement chaque fonction, et des fonctions interdites. Le but n'est pas d'aller vite, mais d'apprendre à résoudre un problème avec très peu d'outils.",
+    "Le C montre ce qui se passe sous le capot : comment un programme est compilé, comment les données sont rangées en mémoire, ce qu'est un pointeur. Chaque chapitre explique une notion, puis vous la mettez en pratique dans un petit projet : convertisseur, nombre mystère, calculatrice, statistiques, carnet de contacts, liste de tâches, jeu de la vie.",
   chapitres: [
+    ...chapitresConstruire0102,
+    ...chapitresConstruire0304,
+    ...chapitresConstruire0506,
+    ...chapitresConstruire0708,
+    // Module facultatif, à part du parcours principal : il s'ouvre sans avoir terminé les chapitres précédents.
+    ...enModule(PISCINE, [
     {
       titre: 'Jour 00 : les bases du C',
       pages: [
@@ -303,7 +319,15 @@ int main(void)
         },
       ],
     },
-    ...chapitresJours0102,
-    ...chapitresJours0305,
+      ...chapitresJours0102,
+      ...chapitresJours0305,
+    ]),
+  ],
+  modules: [
+    {
+      titre: PISCINE,
+      description:
+        "Des exercices courts dans l'esprit des piscines de 42 et d'Epitech : une moulinette teste chaque fonction, et la plupart des fonctions toutes prêtes sont interdites. Pour s'entraîner à résoudre un problème avec très peu d'outils, ou pour préparer une piscine. Ce module suppose les bases vues dans le parcours (boucles, fonctions, write).",
+    },
   ],
 };

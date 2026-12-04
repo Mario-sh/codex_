@@ -2741,6 +2741,119 @@ kbd {
   color: var(--muet);
 }
 
+/* ------------------------------------------------------------ Pages verrouillées, modules, sauvegarde */
+
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.introuvable .introuvable__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toc__aide {
+  margin: 0 0 0.5rem;
+  color: #adb5bd;
+  font-size: 0.9rem;
+}
+
+.toc__chapitre li[data-etat='verrouillee']::marker {
+  color: #6c757d;
+}
+
+.toc__verrou {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -6px;
+  padding: 1px 6px;
+  color: #868e96;
+}
+
+.toc__verrou svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.toc__module {
+  margin: 3rem 0 1.25rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
+.toc__module h2 {
+  margin: 0;
+}
+
+.toc__module p {
+  max-width: 70ch;
+  margin: 0.5rem 0 0;
+  color: #ced4da;
+}
+
+.toc__sauvegarde {
+  margin-top: 3rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
+.toc__sauvegarde p,
+.accueil__sauvegarde p {
+  max-width: 70ch;
+  color: #ced4da;
+}
+
+.accueil__sauvegarde {
+  margin-top: 2.5rem;
+}
+
+.accueil__sauvegarde h3 {
+  color: #fff;
+}
+
+.sauvegarde {
+  margin-top: 0.75rem;
+}
+
+.sauvegarde__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sauvegarde__confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 70ch;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 6px;
+}
+
+.sauvegarde__confirmation p {
+  flex-basis: 100%;
+  margin: 0 0 4px;
+  color: #fff;
+}
+
+.sauvegarde__message {
+  margin: 10px 0 0;
+}
+
 /* ------------------------------------------------------------ Responsive */
 
 /* Base de données dans un panneau étroit : une seule colonne. */

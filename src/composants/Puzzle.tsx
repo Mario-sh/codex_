@@ -20,17 +20,18 @@ function graineDe(texte: string): number {
 }
 
 interface Props {
+  /** Les lignes à remettre dans l'ordre (toute la solution, ou seulement ce qu'il reste à écrire). */
   solution: string;
   langage: string;
-  /** Affichez la solution entière, sans passer par le puzzle. */
-  surAbandon: () => void;
+  /** true : seules les lignes à ajouter sont proposées, le reste est déjà dans l'éditeur. */
+  partielle?: boolean;
 }
 
 /**
  * La solution en morceaux : l'élève remet les lignes dans l'ordre.
  * On réfléchit encore un peu au lieu de recopier.
  */
-export function Puzzle({ solution, langage, surAbandon }: Props) {
+export function Puzzle({ solution, langage, partielle = false }: Props) {
   const lignesSolution = useMemo(() => solution.split('\n').filter((l) => l.trim() !== ''), [solution]);
   const [ordre, setOrdre] = useState(() => {
     const indices = lignesSolution.map((_, i) => i);
@@ -55,8 +56,12 @@ export function Puzzle({ solution, langage, surAbandon }: Props) {
     <div className="puzzle">
       <p className="puzzle__consigne">
         {resolu
-          ? 'Bravo, les lignes sont dans le bon ordre. Recopiez cette solution dans l’éditeur, puis exécutez-la.'
-          : 'Remettez les lignes dans le bon ordre. Cliquez sur une ligne puis déplacez-la avec les flèches (ou les touches ↑ et ↓).'}
+          ? partielle
+            ? 'Bravo, les lignes sont dans le bon ordre. Écrivez-les à leur place dans l’éditeur, puis exécutez votre code.'
+            : 'Bravo, les lignes sont dans le bon ordre. Recopiez-les dans l’éditeur, puis exécutez votre code.'
+          : partielle
+            ? 'Voici, dans le désordre, les lignes qu’il vous reste à écrire. Remettez-les dans l’ordre : cliquez sur une ligne puis déplacez-la avec les flèches (ou les touches ↑ et ↓).'
+            : 'Remettez les lignes dans le bon ordre. Cliquez sur une ligne puis déplacez-la avec les flèches (ou les touches ↑ et ↓).'}
       </p>
       <ol className="puzzle__lignes" data-resolu={resolu}>
         {ordre.map((indice, position) => (
@@ -99,11 +104,6 @@ export function Puzzle({ solution, langage, surAbandon }: Props) {
           </li>
         ))}
       </ol>
-      {!resolu && (
-        <button type="button" className="lien-bouton" onClick={surAbandon}>
-          Afficher directement la solution
-        </button>
-      )}
     </div>
   );
 }

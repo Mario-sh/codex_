@@ -134,7 +134,11 @@ export const sansErreur =
   (ctx) => {
     const issue = ctx.issue;
     if (!issue) return echec();
-    if (issue.statut === 'arrete') return echec();
+    if (issue.statut === 'arrete') {
+      return echec(
+        "Votre programme a été arrêté avant la fin. Exécutez-le jusqu'au bout (s'il attend une saisie, répondez dans la console) pour qu'il soit vérifié.",
+      );
+    }
     if (issue.statut === 'erreur-compilation') {
       return echec(
         message ??

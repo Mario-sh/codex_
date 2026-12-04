@@ -11,7 +11,8 @@ import { moteurConsole, moteurPhp, moteurPython } from '../runtimes/moteurs';
 import type { Fichiers } from '../runtimes/php/moteur-php';
 
 /** Saisies données au lancement « visible » d'un programme qui pose des questions. */
-const SAISIES_PAR_DEFAUT = ['4', '7', '2', '1', '0', '3', '5'];
+// Les zéros de la fin quittent les menus (« 0 : quitter »).
+const SAISIES_PAR_DEFAUT = ['4', '7', '2', '1', '0', '3', '5', '0', '0', '0', '0'];
 
 interface Resultat {
   ligne: string;
@@ -30,21 +31,24 @@ const parametres = new URLSearchParams(location.search);
 const filtreLigne = parametres.get('ligne');
 const filtrePage = parametres.get('page');
 
-function dernier<T>(page: PageCours, i: number, cle: (e: Etape) => T | undefined, defaut: T): T {
-  for (let k = i; k >= 0; k--) {
-    const v = cle(page.etapes[k]);
-    if (v !== undefined) return v;
-  }
-  return defaut;
-}
-
 /** Fichier PHP que la solution remplace : celui qui lui ressemble le plus. */
 function fichierCible(fichiers: Fichiers, solution: string): string {
-  const lignesSolution = new Set(solution.split('\n').map((l) => l.trim()).filter(Boolean));
+  // Le fichier qui ressemble le plus à la solution (lignes communes rapportées à la taille des deux).
+  const lignes = (texte: string) => texte.split('\n').map((l) => l.trim()).filter(Boolean);
+  const sol = lignes(solution);
   let meilleur = 'index.php';
   let score = -1;
   for (const [nom, contenu] of Object.entries(fichiers)) {
-    const s = contenu.split('\n').filter((l) => lignesSolution.has(l.trim())).length;
+    const restantes = lignes(contenu);
+    let communes = 0;
+    for (const l of sol) {
+      const k = restantes.indexOf(l);
+      if (k !== -1) {
+        communes++;
+        restantes.splice(k, 1);
+      }
+    }
+    const s = (2 * communes) / (sol.length + lignes(contenu).length || 1);
     if (s > score) [meilleur, score] = [nom, s];
   }
   return meilleur;
@@ -125,32 +129,46 @@ function finDeBloc(code: string, debut: number): number {
 /** En-tête d'une définition de fonction C : type, nom, paramètres, accolade ouvrante. */
 const DEFINITION = String.raw`^[A-Za-z_][\w \t*]*?\b(\w+)\s*\([^)]*\)\s*\{`;
 
+/** Une déclaration de fonction seule sur sa ligne : `double moyenne(double a, double b);`. */
+const PROTOTYPE = /^[A-Za-z_][\w \t*]*\b\w+\s*\([^)]*\)\s*;\s*$/;
+
 function completerSolutionC(solution: string, depart: string): string {
-  if (/\bmain\s*\(/.test(solution) || !depart.trim()) return solution;
+  if (!depart.trim()) return solution;
   let code = depart;
   let reste = solution;
+  const nouvelles: string[] = [];
   for (const def of solution.matchAll(new RegExp(DEFINITION, 'gm'))) {
-    const nom = def[1];
     const debutSol = def.index;
     const blocSol = solution.slice(debutSol, finDeBloc(solution, debutSol + def[0].length - 1));
     reste = reste.replace(blocSol, '');
-    const enTete = new RegExp(DEFINITION.replace(String.raw`(\w+)`, nom), 'm').exec(code);
+    const enTete = new RegExp(DEFINITION.replace(String.raw`(\w+)`, def[1]), 'm').exec(code);
     if (enTete) {
       const fin = finDeBloc(code, enTete.index + enTete[0].length - 1);
-      code = code.slice(0, enTete.index) + blocSol + code.slice(fin);
+      // Les fonctions auxiliaires de la solution se placent juste avant la fonction qu'elles servent,
+      // comme l'élève le ferait : après ce que le code de départ définit plus haut.
+      code = code.slice(0, enTete.index) + [...nouvelles, blocSol].join('\n\n') + code.slice(fin);
+      nouvelles.length = 0;
     } else {
-      // Fonction auxiliaire absente du départ : on l'ajoute avant la première fonction du départ.
-      const premiere = new RegExp(DEFINITION, 'm').exec(code);
-      const position = premiere ? premiere.index : code.length;
-      code = `${code.slice(0, position)}${blocSol}\n\n${code.slice(position)}`;
+      nouvelles.push(blocSol);
     }
   }
-  // Les #include de la solution passent en tête.
-  const entete = reste
-    .split('\n')
-    .filter((l) => l.trim().startsWith('#'))
-    .join('\n');
-  return entete ? `${entete}\n${code}` : code;
+  if (nouvelles.length) {
+    // Fonctions qui n'existent pas dans le départ et ne précèdent aucune fonction connue : avant main.
+    const principal = /^int\s+main\s*\(/m.exec(code);
+    const position = principal ? principal.index : code.length;
+    code = `${code.slice(0, position)}${nouvelles.join('\n\n')}\n\n${code.slice(position)}`;
+  }
+  // Les #include et les prototypes de la solution passent en tête.
+  const lignesReste = reste.split('\n');
+  const includes = lignesReste.filter((l) => l.trim().startsWith('#')).join('\n');
+  const prototypes = lignesReste.filter((l) => PROTOTYPE.test(l)).join('\n');
+  if (prototypes) {
+    // Après les #include du code : un prototype peut utiliser leurs types.
+    const derniereInclusion = [...code.matchAll(/^#.*$/gm)].pop();
+    const position = derniereInclusion ? derniereInclusion.index + derniereInclusion[0].length : 0;
+    code = `${code.slice(0, position)}\n${prototypes}\n${code.slice(position)}`;
+  }
+  return includes ? `${includes}\n${code}` : code;
 }
 
 async function essaiEditeur(etape: Etape, langage: LangageCours, code: string): Promise<Verdict> {
@@ -158,8 +176,8 @@ async function essaiEditeur(etape: Etape, langage: LangageCours, code: string): 
   return verifier(etape, contexte(langage, { code, sortie: r.sortie, erreur: r.erreur, issue: r.issue }));
 }
 
-async function essaiWeb(etape: Etape, fichiers: Fichiers): Promise<Verdict> {
-  const r = await moteurPhp().requete(fichiers, 'GET', '/index.php');
+async function essaiWeb(etape: Etape, fichiers: Fichiers, chemin = '/index.php'): Promise<Verdict> {
+  const r = await moteurPhp().requete(fichiers, 'GET', chemin);
   return verifier(
     etape,
     contexte('php', { code: fichiers['index.php'] ?? '', fichiers, sortie: r.corps, erreur: r.erreurs, issue: { statut: 'termine', codeSortie: 0 }, url: r.url }),
@@ -184,14 +202,21 @@ async function testerPage(cours: Cours, page: PageCours) {
   const langage = page.langage ?? cours.langage;
   if (langage === 'python') await moteurPython().viderConsole();
   if (langage === 'php') moteurPhp().nouvelleSession();
+  // Comme dans la page : les fichiers d'une étape à l'autre gardent le travail de l'élève,
+  // sauf quand l'étape fournit ses propres fichiers de départ.
+  let fichiersCourants: Fichiers = { 'index.php': '<?php\n\n' };
+  // Pareil pour le code de l'éditeur : une étape sans code de départ continue le code de l'étape précédente.
+  let codeCourant = '';
   for (let i = 0; i < page.etapes.length; i++) {
     const etape = page.etapes[i];
+    if (etape.fichiersDepart) fichiersCourants = etape.fichiersDepart;
+    if (etape.codeDepart !== undefined) codeCourant = etape.codeDepart;
     if (!etape.verifier) continue;
     const debut = performance.now();
     const outil = etape.outil ?? page.outil;
     const resultat: Resultat = { ligne: cours.ligne, page: page.id, etape: i, solution: 'absente', depart: 'non-teste', duree: 0 };
-    const codeDepart = dernier(page, i, (e) => e.codeDepart, '');
-    const fichiersDepart = dernier<Fichiers>(page, i, (e) => e.fichiersDepart, { 'index.php': '<?php\n\n' });
+    const codeDepart = codeCourant;
+    const fichiersDepart = fichiersCourants;
 
     // Le code de départ ne doit pas suffire (sauf en console, où rien n'est tapé).
     if (outil === 'editeur') {
@@ -207,11 +232,17 @@ async function testerPage(cours: Cours, page: PageCours) {
       if (outil === 'console') v = await essaiConsole(etape, etape.solution);
       else if (outil === 'editeur') {
         const code = langage === 'c' || langage === 'cpp' ? completerSolutionC(etape.solution, codeDepart) : etape.solution;
+        codeCourant = code;
         v = await essaiEditeur(etape, langage, code);
       }
-      else {
-        const cible = fichierCible(fichiersDepart, etape.solution);
-        v = await essaiWeb(etape, { ...fichiersDepart, [cible]: etape.solution });
+      else if (!etape.solution.includes('\n') && !etape.solution.includes('<')) {
+        // Une valeur à taper dans le formulaire GET de la page (recherche…), pas un fichier.
+        const champ = /<form[^>]*method="get"[\s\S]*?<input[^>]*name="([^"]+)"/i.exec(fichiersDepart['index.php'] ?? '')?.[1] ?? 'q';
+        v = await essaiWeb(etape, fichiersDepart, `/index.php?${champ}=${encodeURIComponent(etape.solution)}`);
+      } else {
+        const cible = etape.fichier ?? fichierCible(fichiersDepart, etape.solution);
+        fichiersCourants = { ...fichiersDepart, [cible]: etape.solution };
+        v = await essaiWeb(etape, fichiersCourants);
       }
       resultat.solution = v.ok ? 'ok' : 'ko';
       if (!v.ok) resultat.message = v.message ?? '(refus sans message)';
@@ -247,7 +278,17 @@ async function principal() {
   document.title = `FINI ${ko} KO`;
 }
 
-principal().catch((e) => {
-  document.getElementById('etat')!.textContent = `Erreur : ${e instanceof Error ? e.message : String(e)}`;
-  document.title = 'ERREUR';
-});
+// Une leçon modifiée pendant un essai ne doit pas recharger la page ni relancer les tests.
+import.meta.hot?.accept(() => {});
+const fenetre = window as unknown as { __autotestLance?: boolean };
+if (!fenetre.__autotestLance) {
+  fenetre.__autotestLance = true;
+  lancer();
+}
+
+function lancer() {
+  principal().catch((e) => {
+    document.getElementById('etat')!.textContent = `Erreur : ${e instanceof Error ? e.message : String(e)}`;
+    document.title = 'ERREUR';
+  });
+}

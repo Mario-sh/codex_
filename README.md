@@ -26,15 +26,16 @@ On apprend à programmer en programmant, pas en lisant. Codex_ reprend la métho
 
 - **Des leçons courtes, découpées en étapes.** Chaque étape explique une notion, puis vous demande de l'utiliser tout de suite.
 - **Une vérification automatique.** Votre code est exécuté et testé dès que vous cliquez sur « Exécuter ». Si quelque chose ne va pas, un message vous dit précisément quoi.
-- **Des indices progressifs.** Bloqué ? Les indices arrivent un par un, puis la solution sous forme de puzzle : des lignes mélangées à remettre dans l'ordre.
-- **Rien à installer, rien à payer.** Tout s'exécute dans le navigateur grâce à WebAssembly. Votre progression est enregistrée localement.
+- **Des indices progressifs, jamais de solution toute faite.** Bloqué ? Les indices arrivent un par un. En dernier recours, les lignes qu'il reste à écrire sont proposées dans le désordre : à vous de les remettre dans l'ordre.
+- **Rien à installer, rien à payer, pas de compte.** Tout s'exécute dans le navigateur grâce à WebAssembly. La progression est enregistrée localement ; on peut l'exporter dans un fichier pour la retrouver sur un autre appareil.
+- **Vos solutions vous appartiennent.** « Télécharger mes solutions » donne un dossier rangé par parcours et par chapitre, avec un README qui explique comment le publier sur GitHub avec git.
 
 ## Les parcours
 
 | Parcours | Pour qui | Ce que vous apprenez |
 | --- | --- | --- |
 | **Python** | Débutants complets | Les bases de la programmation, puis trois spécialités : génie logiciel, IA, cybersécurité. |
-| **C / C++** | Ceux qui veulent comprendre la machine | Des exercices courts et exigeants, dans l'esprit des « piscines » de 42 et d'Epitech : moulinette, fonctions interdites, cas limites. |
+| **C / C++** | Ceux qui veulent comprendre la machine | Comprendre et construire : compilation, mémoire, pointeurs, structures, allocation dynamique, avec un mini-projet par chapitre (calculatrice, carnet de contacts, liste de tâches, jeu de la vie). En option, un entraînement façon « piscine » de 42 et d'Epitech. |
 | **PHP + MySQL** | Futurs développeurs web | Pages dynamiques, formulaires, sessions, sécurité (XSS, injection SQL), base de données avec PDO, application CRUD. |
 
 Chaque parcours propose aussi un **éditeur libre** pour expérimenter sans consigne.
@@ -42,7 +43,7 @@ Chaque parcours propose aussi un **éditeur libre** pour expérimenter sans cons
 <table>
   <tr>
     <td><img src="docs/captures/lecon-python.png" alt="Leçon Python avec éditeur"></td>
-    <td><img src="docs/captures/lecon-c.png" alt="Exercice C façon piscine"></td>
+    <td><img src="docs/captures/lecon-c.png" alt="Exercice C"></td>
   </tr>
   <tr>
     <td><img src="docs/captures/lecon-php.png" alt="Leçon PHP avec navigateur simulé"></td>
@@ -94,7 +95,7 @@ src/
 │   ├── progression.ts     Progression enregistrée dans le navigateur
 │   ├── outils/            Console, éditeur et navigateur simulé affichés à droite
 │   ├── python/            Leçons Python
-│   ├── c/                 Leçons C (piscine)
+│   ├── c/                 Leçons C (parcours principal et entraînement piscine)
 │   └── php/               Leçons PHP
 ├── runtimes/              Les moteurs d'exécution (Python, Clang, PHP) et leurs workers
 ├── composants/            Éditeur de code, console, puzzle, rendu du texte des leçons…
@@ -152,13 +153,15 @@ Vous avez trouvé une erreur dans une leçon ou un bug ? Ouvrez une *issue*.
 ## Feuille de route
 
 - [x] Moteurs Python, C/C++ et PHP + MySQL dans le navigateur
-- [x] Moteur de leçons : étapes, vérification, indices, solution en puzzle, progression
-- [x] Premières leçons dans les trois parcours
-- [ ] Python : listes, dictionnaires, erreurs, fichiers, objets, mini-projets
-- [ ] C : pointeurs, chaînes, conversions, mémoire dynamique, puis C++
-- [ ] PHP : formulaires POST, sessions, requêtes préparées, application CRUD
-- [ ] Spécialités Python : génie logiciel, IA, cybersécurité
+- [x] Moteur de leçons : étapes, vérification, indices, puzzle des lignes à écrire, progression
+- [x] Python : bases, listes, texte, dictionnaires, erreurs, modules, fichiers, objets, mini-projets
+- [x] C : « Comprendre et construire » en 8 chapitres, plus l'entraînement piscine
+- [x] PHP : formulaires POST, sessions, connexion, requêtes préparées, application CRUD
+- [x] Export et import de la progression, téléchargement des solutions
 - [ ] Mise en ligne
+- [ ] C++ : classes, références, bibliothèque standard
+- [ ] Spécialités Python : génie logiciel, IA, cybersécurité
+- [ ] Connexion à GitHub : publier ses solutions et synchroniser sa progression
 
 ## Remerciements
 

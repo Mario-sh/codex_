@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { EnteteSite, NOM_SITE } from './composants/Commun';
 import { trouverLigne } from './content/parcours';
-import { localiserPage } from './cours';
+import { localiserPage, type PageLocalisee } from './cours';
+import { pageAFaire, pageOuverte } from './cours/acces';
+import { useProgression } from './cours/progression';
 import { Accueil } from './pages/Accueil';
 import { EditeurLibreConsole } from './pages/EditeurLibreConsole';
 import { EditeurLibrePhp } from './pages/EditeurLibrePhp';
@@ -18,6 +20,35 @@ function Introuvable() {
         Revenir à l'accueil
       </a>
     </main>
+  );
+}
+
+/** Page de cours, ou un mot d'explication si elle n'est pas encore ouverte. */
+function CoursOuVerrou({ localisee, route }: { localisee: PageLocalisee; route: Route }) {
+  const progression = useProgression();
+  const { cours, chapitre, page } = localisee;
+  if (pageOuverte(cours, progression, page.id)) return <PageCours {...localisee} />;
+  const aFaire = pageAFaire(cours, progression, chapitre.module);
+  return (
+    <>
+      <EnteteSite route={route} />
+      <main className="page introuvable">
+        <h1>Cette page n'est pas encore ouverte.</h1>
+        <p>
+          Les pages s'ouvrent dans l'ordre : « {page.titre} » sera accessible une fois les pages précédentes terminées.
+        </p>
+        <p className="introuvable__actions">
+          {aFaire && (
+            <a className="bouton bouton--succes" href={liens.cours(cours.ligne, aFaire.id)}>
+              Continuer : {aFaire.titre}
+            </a>
+          )}
+          <a className="bouton" href={liens.ligne(cours.ligne)}>
+            Table des matières
+          </a>
+        </p>
+      </main>
+    </>
   );
 }
 
@@ -44,7 +75,7 @@ function Contenu({ route }: { route: Route }) {
     }
     case 'cours': {
       const l = localiserPage(route.ligne, route.id);
-      return l ? <PageCours key={`${route.ligne}/${route.id}`} {...l} /> : <Introuvable />;
+      return l ? <CoursOuVerrou key={`${route.ligne}/${route.id}`} localisee={l} route={route} /> : <Introuvable />;
     }
     case 'editeur':
       if (route.langage === 'python' || route.langage === 'c' || route.langage === 'cpp') {

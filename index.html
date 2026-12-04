@@ -6,6 +6,28 @@
     <meta name="description" content="Codex_ : apprenez Python, C/C++ et PHP en écrivant du code, étape par étape, directement dans votre navigateur. Gratuit et open source." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Codex_</title>
+    <script>
+      // Hébergeurs sans en-têtes COOP/COEP (GitHub Pages) : un service worker les ajoute.
+      // À la première visite, la page se recharge une fois pour en profiter.
+      (function () {
+        if (window.crossOriginIsolated) return sessionStorage.removeItem('codex-isolation');
+        if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
+        if (sessionStorage.getItem('codex-isolation')) return; // déjà tenté : pas de boucle
+        var recharger = function () {
+          sessionStorage.setItem('codex-isolation', '1');
+          location.reload();
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', recharger);
+        navigator.serviceWorker.register(new URL('isolation-sw.js', document.baseURI)).then(
+          function () {
+            if (navigator.serviceWorker.controller) recharger();
+          },
+          function (e) {
+            console.error('Isolation cross-origin impossible :', e);
+          },
+        );
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

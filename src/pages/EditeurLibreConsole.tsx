@@ -43,7 +43,7 @@ export function EditeurLibreConsole({ langage }: { langage: LangageConsole }) {
     if (!isolationActive()) {
       setEtat({
         type: 'erreur',
-        message: "Le site n'est pas servi avec les en-têtes COOP/COEP : l'exécution est impossible.",
+        message: "Votre navigateur bloque une fonction nécessaire à l'exécution du code. Rechargez la page ; si le problème persiste, ouvrez le site dans une fenêtre normale (pas en navigation privée) avec un navigateur récent.",
       });
       return;
     }

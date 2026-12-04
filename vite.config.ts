@@ -47,6 +47,8 @@ function wasmPhpCommeUrl(): Plugin {
 }
 
 export default defineConfig({
+  // GitHub Pages publie le site dans un sous-dossier (/codex_/) : voir .github/workflows/deploy.yml.
+  base: process.env.CODEX_BASE ?? '/',
   plugins: [react(), retirerExtensionIntl(), wasmPhpCommeUrl()],
   resolve: {
     alias: phpVersionsNonUtilisees.map((v) => ({
