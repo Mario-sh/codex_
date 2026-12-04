@@ -233,7 +233,8 @@ async function principal() {
   for (const c of cours) {
     for (const chapitre of c.chapitres) {
       for (const page of chapitre.pages) {
-        if (filtrePage && page.id !== filtrePage) continue;
+        // ?page=listes-,dict- : préfixes séparés par des virgules.
+        if (filtrePage && !filtrePage.split(',').some((f) => page.id.startsWith(f))) continue;
         etat.textContent = `Test de ${c.ligne} / ${page.id}…`;
         await testerPage(c, page);
       }
