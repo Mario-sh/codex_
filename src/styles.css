@@ -3157,3 +3157,20 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* Téléphones : les quatre liens de l'en-tête tiennent sur une ligne. */
+@media (max-width: 480px) {
+  .site-nav {
+    gap: 0;
+  }
+
+  .site-nav a {
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: 0.88rem;
+  }
+
+  .site-nav .site-nav__progression {
+    margin-left: 2px;
+  }
+}
