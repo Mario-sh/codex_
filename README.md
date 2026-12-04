@@ -150,7 +150,11 @@ Les contributions sont les bienvenues, en particulier de nouvelles leçons et de
 3. Vérifiez que `npm run typecheck` passe et testez votre leçon dans le navigateur : la solution doit être acceptée, une réponse fausse refusée avec un message clair.
 4. Ouvrez une *pull request* en décrivant ce que vous avez ajouté.
 
-Vous avez trouvé une erreur dans une leçon ou un bug ? Ouvrez une *issue*.
+Vous avez trouvé une erreur dans une leçon ou un bug ? Ouvrez une *issue*, ou écrivez à
+[dylanlokossou@gmail.com](mailto:dylanlokossou@gmail.com). Pour discuter du projet : Discord `mvrio_h4ck`.
+
+Le guide de contribution est dans [CONTRIBUTING.md](CONTRIBUTING.md), et le fonctionnement technique détaillé dans
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Feuille de route
 

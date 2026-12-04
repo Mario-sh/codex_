@@ -94,6 +94,9 @@ export function BoutonsHistorique({ historique }: { historique: Historique }) {
 const copiesInternes: string[] = [];
 const normaliser = (texte: string) => texte.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
 
+/** Vrai si ce texte a été copié ou coupé dans un éditeur du site (la console des cours l'accepte aussi). */
+export const estCopieInterne = (texte: string) => copiesInternes.includes(normaliser(texte));
+
 function retenirCopie(texte: string) {
   const t = normaliser(texte);
   if (!t) return;

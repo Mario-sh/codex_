@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react';
+import { estCopieInterne } from './EditeurCode';
 
 export type TypeSegment = 'sortie' | 'erreur' | 'systeme' | 'saisie';
 
@@ -101,8 +102,9 @@ export function Console({ segments, attenteSaisie, surSaisie, vide, invite, coll
   }, [refus]);
 
   // Cours : les instructions se tapent au clavier (répondre à input() reste libre).
-  function refuserCollage(e: SyntheticEvent) {
+  function refuserCollage(e: ClipboardEvent<HTMLInputElement> | DragEvent<HTMLInputElement>) {
     if (!collageInterdit || attenteSaisie) return;
+    if ('clipboardData' in e && estCopieInterne(e.clipboardData.getData('text/plain'))) return;
     e.preventDefault();
     setRefus(true);
   }
