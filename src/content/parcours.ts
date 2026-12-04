@@ -1,5 +1,5 @@
 /**
- * Les parcours (« lignes ») de Ligne de code.
+ * Les parcours (« lignes ») de Codex_.
  * Chaque ligne est une suite de stations (modules). La ligne Python se divise en branches.
  * Les leçons de chaque station seront ajoutées ici au fur et à mesure.
  */

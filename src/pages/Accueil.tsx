@@ -1,4 +1,4 @@
-import { couleurDe } from '../composants/Commun';
+import { couleurDe, NOM_SITE, SLOGAN } from '../composants/Commun';
 import { LIGNES, type Ligne } from '../content/parcours';
 import { COURS, toutesLesPages } from '../cours';
 import { dernierePage, etatDePage, useProgression } from '../cours/progression';
@@ -50,9 +50,11 @@ export function Accueil() {
     <main className="accueil">
       <section className="accueil__hero">
         <div className="accueil__texte">
-          <h1>Ligne de code</h1>
+          <h1>
+            Codex<span className="curseur">_</span>
+          </h1>
           <p className="accueil__slogan">
-            <span>Apprenez à programmer en programmant.</span>
+            <span lang="en">{SLOGAN}</span>
           </p>
           <ul className="accueil__atouts">
             {ATOUTS.map((a, i) => (
@@ -103,7 +105,7 @@ export function Accueil() {
       </section>
 
       <footer className="pied">
-        <p>Ligne de code : un site gratuit pour apprendre la programmation et la résolution de problèmes.</p>
+        <p>{NOM_SITE} : un site gratuit et open source pour apprendre la programmation et la résolution de problèmes.</p>
         <p>Tout le code s'exécute dans votre navigateur, grâce à Pyodide, Clang (YoWASP) et PHP-wasm.</p>
       </footer>
     </main>

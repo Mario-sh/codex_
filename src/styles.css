@@ -1,4 +1,4 @@
-/* Ligne de code : habillage inspiré de futurecoder.
+/* Codex_ : habillage inspiré de futurecoder.
    Texte clair et sobre (pile système façon Bootstrap), code sur fond Monokai,
    accueil et table des matières sur fond sombre. */
 
@@ -398,14 +398,30 @@ kbd {
 }
 
 /* Logo inversé sur fond sombre. */
-.site-entete .logo svg rect,
-.site-entete .logo svg circle {
+.site-entete .logo .logo__fond {
   fill: #fff;
 }
 
-.site-entete .logo svg path,
-.site-entete .logo svg circle {
+.site-entete .logo .logo__trait {
   stroke: var(--nuit);
+}
+
+/* Le « _ » du nom, comme un curseur de terminal. */
+.curseur {
+  color: var(--vert);
+  animation: curseur-clignote 1.1s steps(1) infinite;
+}
+
+@keyframes curseur-clignote {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curseur {
+    animation: none;
+  }
 }
 
 .site-nav {

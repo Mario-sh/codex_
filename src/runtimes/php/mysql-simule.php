@@ -1,6 +1,6 @@
 <?php
 /**
- * Ligne de code : simulation d'un serveur MySQL.
+ * Codex_ : simulation d'un serveur MySQL.
  *
  * Un navigateur ne peut pas faire tourner un vrai serveur MySQL. On simule donc :
  *  - chaque base de données est un fichier SQLite dans /data/mysql ;
@@ -20,7 +20,7 @@ const UTILISATEUR = 'root';
 const MOT_DE_PASSE = '';
 const HOTES = ['localhost', '127.0.0.1', '::1', 'mysql', 'db'];
 const PORT = '3306';
-const VERSION_SERVEUR = '8.0.36 (simulation Ligne de code)';
+const VERSION_SERVEUR = '8.0.36 (simulation Codex_)';
 
 function cheminBase(string $nom): string
 {

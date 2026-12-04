@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
  * Petites préférences et brouillons gardés dans le navigateur (localStorage).
  * Toute erreur (navigation privée, stockage plein…) est ignorée : la page marche sans.
  */
-const PREFIXE = 'ligne-de-code:';
+const PREFIXE = 'codex:';
 
 export function lire<T>(cle: string, defaut: T): T {
   try {

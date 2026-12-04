@@ -4,7 +4,8 @@ import type { Route } from '../routeur';
 import { liens } from '../routeur';
 import type { Chargement } from '../runtimes/types';
 
-export const NOM_SITE = 'Ligne de code';
+export const NOM_SITE = 'Codex_';
+export const SLOGAN = 'Learn to code by doing.';
 
 export function couleurDe(ligne: Pick<Ligne, 'couleur'>): CSSProperties {
   return { '--couleur': ligne.couleur } as CSSProperties;
@@ -21,9 +22,8 @@ export function Pastille({ ligne }: { ligne: Ligne }) {
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#17212B" />
-      <path d="M6 20h8l4-8h8" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="14" cy="20" r="3" fill="#17212B" stroke="#fff" strokeWidth="2.4" />
+      <rect className="logo__fond" width="32" height="32" rx="8" fill="#17212B" />
+      <path className="logo__trait" d="M8 10l6 6-6 6M17 22h8" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
