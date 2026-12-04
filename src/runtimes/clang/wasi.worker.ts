@@ -56,8 +56,8 @@ function expliquerPlantage(e: unknown): string {
   if (/divide by zero/i.test(brut)) return 'Division entière par zéro.';
   if (/integer overflow/i.test(brut)) return 'Dépassement de capacité lors d\'une opération sur des entiers.';
   if (/call stack|too much recursion/i.test(brut))
-    return 'La pile d\'appels est pleine : ta fonction s\'appelle probablement elle-même sans fin (récursion infinie).';
-  return `Le programme a planté : ${brut}`;
+    return 'La pile d\'appels est pleine : une fonction s\'appelle probablement elle-même sans fin (récursion infinie).';
+  return `Le programme s'est arrêté sur une erreur : ${brut}`;
 }
 
 portee.onmessage = async (event) => {

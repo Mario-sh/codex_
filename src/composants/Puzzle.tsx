@@ -101,7 +101,7 @@ export function Puzzle({ solution, langage, surAbandon }: Props) {
       </ol>
       {!resolu && (
         <button type="button" className="lien-bouton" onClick={surAbandon}>
-          Montrez-moi directement la solution
+          Afficher directement la solution
         </button>
       )}
     </div>

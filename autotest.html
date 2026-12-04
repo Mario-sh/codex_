@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Banc d'essai des leçons | Codex_</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; color: #212529; }
+      table { border-collapse: collapse; width: 100%; }
+      td, th { border: 1px solid #dee2e6; padding: 4px 8px; vertical-align: top; text-align: left; }
+      .ok { color: #157347; } .ko { color: #b02a37; font-weight: 600; } .info { color: #946200; }
+      pre { margin: 0; white-space: pre-wrap; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Banc d'essai des leçons</h1>
+    <p>Chaque solution est passée dans le vérificateur de son étape. Filtres : <code>?ligne=python&amp;page=id</code>.</p>
+    <p id="etat">Préparation…</p>
+    <table><thead><tr><th>Page</th><th>Étape</th><th>Solution</th><th>Code de départ</th><th>Durée</th></tr></thead><tbody id="resultats"></tbody></table>
+    <script type="module" src="/src/autotest/main.ts"></script>
+  </body>
+</html>

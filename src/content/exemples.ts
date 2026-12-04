@@ -2,7 +2,7 @@
 
 export const EXEMPLE_PYTHON = `# Écrivez votre code ici, puis cliquez sur « Exécuter » (ou Ctrl+Entrée).
 prenom = input("Comment vous appelez-vous ? ")
-print(f"Salut {prenom} !")
+print(f"Bonjour {prenom} !")
 
 for i in range(1, 6):
     print(i, "x 7 =", i * 7)
@@ -46,7 +46,7 @@ int main()
     for (int note : notes)
         total += note;
 
-    std::cout << "Salut " << prenom << ", votre moyenne est de "
+    std::cout << "Bonjour " << prenom << ", votre moyenne est de "
               << total / static_cast<double>(notes.size()) << "/20." << std::endl;
     return 0;
 }
@@ -58,7 +58,7 @@ session_start();
 $_SESSION['visites'] = ($_SESSION['visites'] ?? 0) + 1;
 
 // Serveur MySQL simulé : hôte localhost, utilisateur root, mot de passe vide
-// (les mêmes réglages que XAMPP ou Laragon).
+// (les réglages par défaut de XAMPP et de Laragon).
 $serveur = new PDO('mysql:host=localhost', 'root', '');
 $serveur->exec('CREATE DATABASE IF NOT EXISTS livre_dor');
 

@@ -66,7 +66,7 @@ function QuestionQcm({ qcm, resolue, surReussite }: { qcm: Qcm; resolue: boolean
             </button>
             {fausses.length > 0 && choix !== null && fausses.includes(choix) && (
               <span className="qcm__faux" role="status">
-                Ce n'est pas ça. Relisez le texte au-dessus et retentez votre chance.
+                Ce n'est pas la bonne réponse. Relisez le texte ci-dessus, puis réessayez.
               </span>
             )}
           </div>
@@ -92,7 +92,7 @@ function AideEtape({ etape, langage }: { etape: Etape; langage: string }) {
     <details className="volet">
       <summary>Indices et solution</summary>
       <div className="volet__contenu">
-        {indices.length === 0 && <p>Pas d'indice pour cette étape : relis bien la consigne.</p>}
+        {indices.length === 0 && <p>Il n'y a pas d'indice pour cette étape. Relisez attentivement la consigne.</p>}
         {indices.slice(0, vus).map((indice, i) => (
           <div key={i} className="indice">
             <span className="indice__numero">Indice {i + 1}</span>
@@ -101,7 +101,7 @@ function AideEtape({ etape, langage }: { etape: Etape; langage: string }) {
         ))}
         {vus < indices.length ? (
           <button type="button" className="bouton bouton--secondaire" onClick={() => setVus((v) => v + 1)}>
-            {vus === 0 ? 'Afficher un indice' : `Encore un indice (${indices.length - vus} restant${indices.length - vus > 1 ? 's' : ''})`}
+            {vus === 0 ? 'Afficher un indice' : `Afficher un autre indice (${indices.length - vus} restant${indices.length - vus > 1 ? 's' : ''})`}
           </button>
         ) : (
           etape.solution &&
@@ -275,7 +275,7 @@ export function PageCours({ cours, page, chapitre, precedente, suivante, numero,
             <div className="volets" key={faites}>
               {etapeCourante.exigences && (
                 <details className="volet">
-                  <summary>Ce qu'on attend de vous</summary>
+                  <summary>Ce qui est attendu</summary>
                   <div className="volet__contenu">
                     <Texte source={etapeCourante.exigences} />
                   </div>
@@ -285,7 +285,7 @@ export function PageCours({ cours, page, chapitre, precedente, suivante, numero,
             </div>
           ) : (
             <div className="fin-de-page" id="fin-de-page">
-              <p className="fin-de-page__titre">Page terminée, bravo !</p>
+              <p className="fin-de-page__titre">Bravo, vous avez terminé cette page !</p>
               {suivante ? (
                 <a className="bouton bouton--succes" href={liens.cours(cours.ligne, suivante.id)}>
                   Page suivante : {suivante.titre}

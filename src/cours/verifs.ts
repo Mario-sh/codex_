@@ -41,7 +41,7 @@ export function decrireDifference(obtenu: string, attendu: string): string {
       return `${prefixe}attention aux majuscules. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`;
     }
     if (a[i].replace(/\s+/g, '') === o[i].replace(/\s+/g, '')) {
-      return `${prefixe}les espaces ne sont pas bons. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`;
+      return `${prefixe}les espaces ne correspondent pas. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`;
     }
     return `${prefixe}on attend ${guillemets(a[i])}, votre programme affiche ${guillemets(o[i])}.`;
   }
@@ -146,7 +146,7 @@ export const sansErreur =
         message ??
           (ctx.langage === 'python'
             ? `Votre programme s'est arrêté sur une erreur. La dernière ligne en rouge dit ce qui ne va pas : ${guillemets(derniereLigne(ctx.erreur))}`
-            : `Votre programme a planté${issue.message ? ` : ${issue.message}` : '.'}`),
+            : `Votre programme s'est arrêté sur une erreur${issue.message ? ` : ${issue.message}` : '.'}`),
       );
     }
     return reussi;
@@ -187,7 +187,7 @@ function correspond(texte: string, motif: string | RegExp): boolean {
 
 function decrireEntrees(entrees: string[] | undefined): string {
   if (!entrees?.length) return '';
-  return ` quand on tape ${entrees.map(guillemets).join(' puis ')}`;
+  return ` quand on saisit ${entrees.map(guillemets).join(' puis ')}`;
 }
 
 /**
@@ -205,7 +205,7 @@ export function scenarios(liste: Scenario[]): Verificateur {
       }
       if (r.issue.statut === 'erreur' || r.issue.statut === 'erreur-compilation') {
         const detail = ctx.langage === 'python' ? derniereLigne(r.erreur) : r.issue.statut === 'erreur' ? r.issue.message : '';
-        return echec(`Votre programme plante${quand}${detail ? ` : ${guillemets(detail)}` : '.'}`);
+        return echec(`Votre programme s'arrête sur une erreur${quand}${detail ? ` : ${guillemets(detail)}` : '.'}`);
       }
       if (s.attendu !== undefined && normaliser(r.sortie) !== normaliser(s.attendu)) {
         return echec(`Test${quand} : ${decrireDifference(r.sortie, s.attendu)}`);
@@ -249,14 +249,14 @@ print("\\n@@LDC@@" + __ldc_json.dumps(__ldc_resultats))
     if (r.tropLong) return echec('Votre programme ne s\'arrête pas. Y aurait-il une boucle infinie ?');
     const repere = r.sortie.lastIndexOf('@@LDC@@');
     if (repere === -1) {
-      return echec(`Votre programme plante avant même qu'on puisse tester ${nom}() : ${guillemets(derniereLigne(r.erreur))}`);
+      return echec(`Votre programme s'arrête sur une erreur avant que ${nom}() puisse être testée : ${guillemets(derniereLigne(r.erreur))}`);
     }
     const resultats = JSON.parse(r.sortie.slice(repere + 7).trim()) as [string, string][];
     for (let i = 0; i < cas.length; i++) {
       const [statut, valeur] = resultats[i];
       const { appel, attendu } = cas[i];
       if (statut === 'NameError' && valeur.includes(`'${nom}'`)) {
-        return echec(`Je ne trouve pas de fonction ${nom}. Vérifiez son nom (majuscules comprises) après def.`);
+        return echec(`Aucune fonction ${nom} n'a été trouvée. Vérifiez son nom (majuscules comprises) après def.`);
       }
       if (statut !== 'ok') return echec(`${appel} provoque une erreur : ${statut}: ${valeur}`);
       if (valeur !== attendu) {
@@ -276,16 +276,16 @@ export function moulinette(options: { tests: string; attendu: string[]; cas: str
   return async (ctx) => {
     const source = `#define main ldc_main_eleve\n#line 1 "main.c"\n${ctx.code}\n#undef main\n${options.tests}`;
     const r = await ctx.executer(source, []);
-    if (r.tropLong) return echec('Votre fonction ne rend jamais la main : il y a sûrement une boucle infinie.');
+    if (r.tropLong) return echec('Votre fonction ne se termine pas : il y a probablement une boucle infinie.');
     if (r.issue.statut === 'erreur-compilation') {
-      return echec(`La moulinette n'arrive pas à compiler votre code : ${guillemets(premiereErreurCompilation(r.erreur))}`);
+      return echec(`La moulinette ne parvient pas à compiler votre code : ${guillemets(premiereErreurCompilation(r.erreur))}`);
     }
     const obtenu = lignes(r.sortie);
     for (let i = 0; i < options.attendu.length; i++) {
       if (obtenu[i] !== options.attendu[i]) {
         const cas = options.cas[i] ?? `test ${i + 1}`;
         if (r.issue.statut === 'erreur' && obtenu[i] === undefined) {
-          return echec(`Votre fonction fait planter le test ${cas}${r.issue.message ? ` : ${r.issue.message}` : '.'}`);
+          return echec(`Votre fonction provoque une erreur pendant le test ${cas}${r.issue.message ? ` : ${r.issue.message}` : '.'}`);
         }
         return echec(`Test ${cas} : on attend ${guillemets(options.attendu[i])}, votre fonction donne ${guillemets(obtenu[i] ?? 'rien')}.`);
       }
@@ -314,7 +314,7 @@ export function texteDeHtml(html: string): string {
 export const sansErreurPhp: Verificateur = (ctx) => {
   const erreur = ctx.erreur.trim() || (/<b>(Fatal error|Parse error|Warning)<\/b>/.test(ctx.sortie) ? texteDeHtml(ctx.sortie) : '');
   if (!erreur) return reussi;
-  return echec(`PHP signale un problème : ${guillemets(lignes(erreur)[0] ?? erreur)}. Lisez le message, il indique la ligne.`);
+  return echec(`PHP signale un problème : ${guillemets(lignes(erreur)[0] ?? erreur)}. Lisez le message : il indique la ligne concernée.`);
 };
 
 export const pageContient =

@@ -42,7 +42,7 @@ Pour comparer : \`==\` (égal), \`!=\` (différent), \`<\`, \`>\`, \`<=\`, \`>=\
             ]),
           ),
           indices: [
-            'Un nombre est pair si le reste de sa division par 2 vaut 0. Vous vous souvenez de `%` ?',
+            'Un nombre est pair si le reste de sa division par 2 vaut 0. Pensez à l’opérateur `%`.',
             'La condition s’écrit `if nombre % 2 == 0:`',
           ],
           solution: "nombre = int(input('Un nombre ? '))\nif nombre % 2 == 0:\n    print('Pair')\nelse:\n    print('Impair')",
@@ -105,7 +105,7 @@ for i in range(5):
 
 \`range(1, 6)\` va de 1 à 5 : le second nombre est **exclu**.
 
-Exécutez ce programme pour voir, puis modifiez-le pour qu'il affiche les nombres de 1 à 10, un par ligne (juste le nombre).`,
+Exécutez ce programme pour observer le résultat, puis modifiez-le pour qu'il affiche les nombres de 1 à 10, un par ligne (uniquement le nombre).`,
           exigences: 'Afficher 1, 2, … 10, un nombre par ligne, avec une boucle.',
           codeDepart: "for i in range(5):\n    print('Tour numéro', i)\n",
           verifier: toutes(
@@ -124,7 +124,7 @@ Exécutez ce programme pour voir, puis modifiez-le pour qu'il affiche les nombre
           puzzle: false,
         },
         {
-          texte: `Combinons boucle et variable. Pour faire une somme, on part de 0 et on ajoute chaque nombre :
+          texte: `Combinons maintenant une boucle et une variable. Pour calculer une somme, on part de 0 et on ajoute chaque nombre :
 
 \`\`\`python
 total = 0
@@ -141,7 +141,7 @@ Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il
           verifier: toutes(
             sansErreur(),
             codeUtilise(/\bfor\b|\bwhile\b/, 'Calculez la somme avec une boucle.'),
-            codeEvite(/\bsum\s*\(/, 'Pas de `sum()` ici : le but est de construire la somme vous-même avec une boucle.'),
+            codeEvite(/\bsum\s*\(/, '`sum()` n’est pas autorisée ici : le but est de calculer la somme vous-même avec une boucle.'),
             scenarios([
               { entrees: ['3'], contient: [/\b6\s*$/], message: 'Avec n = 3, la dernière chose affichée doit être 6 (1 + 2 + 3).' },
               { entrees: ['100'], contient: [/\b5050\s*$/], message: 'Avec n = 100, votre programme doit afficher 5050 à la fin.' },
@@ -178,7 +178,7 @@ Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il
                 for (let i = 1; i <= 10; i++) {
                   const attendue = `${n} x ${i} = ${n * i}`;
                   if (lignes[i - 1] !== attendue) {
-                    return `Pour la table de ${n}, la ligne ${i} devrait être « ${attendue} », j'obtiens « ${lignes[i - 1] ?? 'rien'} ».`;
+                    return `Pour la table de ${n}, la ligne ${i} devrait être « ${attendue} », mais votre programme affiche « ${lignes[i - 1] ?? 'rien'} ».`;
                   }
                 }
                 if (lignes.length > 10) return 'Votre programme affiche plus de 10 lignes.';
@@ -197,7 +197,7 @@ Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il
       outil: 'editeur',
       etapes: [
         {
-          texte: `\`for\` est parfait quand on sait combien de tours faire. Quand on ne le sait pas, on utilise \`while\` (tant que) :
+          texte: `\`for\` convient quand on sait à l'avance combien de tours faire. Sinon, on utilise \`while\` (tant que) :
 
 \`\`\`python
 reponse = ''
@@ -208,7 +208,7 @@ print('Fini !')
 
 La boucle recommence **tant que** la condition est vraie. Si elle ne devient jamais fausse, c'est une **boucle infinie** : utilisez le bouton Arrêter.
 
-Écrivez un compte à rebours : demande un nombre, affiche chaque nombre de celui-ci jusqu'à 1, puis \`Décollage !\`.`,
+Écrivez un compte à rebours : le programme demande un nombre, affiche tous les nombres de celui-ci jusqu'à 1, puis \`Décollage !\`.`,
           exigences: 'Avec 3 : afficher `3`, `2`, `1`, puis `Décollage !`.',
           codeDepart: "n = int(input('Départ ? '))\n",
           verifier: toutes(
@@ -219,7 +219,7 @@ La boucle recommence **tant que** la condition est vraie. Si elle ne devient jam
               { entrees: ['1'], attendu: 'Départ ? 1\n1\nDécollage !' },
             ]),
           ),
-          indices: ['La boucle tourne tant que `n > 0`.', 'Dans la boucle : affiche `n`, puis diminuez-le de 1 avec `n = n - 1`.'],
+          indices: ['La boucle tourne tant que `n > 0`.', 'Dans la boucle : affichez `n`, puis diminuez-le de 1 avec `n = n - 1`.'],
           solution: "n = int(input('Départ ? '))\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint('Décollage !')",
         },
       ],
@@ -236,7 +236,7 @@ export const chapitreFonctions: Chapitre = {
       outil: 'editeur',
       etapes: [
         {
-          texte: `Vous utilisez déjà des fonctions : \`print()\`, \`input()\`, \`int()\`. Vous pouvez créer les tiennes avec \`def\` :
+          texte: `Vous utilisez déjà des fonctions : \`print()\`, \`input()\`, \`int()\`. Vous pouvez créer les vôtres avec \`def\` :
 
 \`\`\`python
 def double(x):
@@ -246,9 +246,9 @@ print(double(21))
 \`\`\`
 
 - \`x\` est le **paramètre** : la valeur qu'on donne à la fonction.
-- \`return\` renvoie le résultat à celui qui a appelé la fonction.
+- \`return\` renvoie le résultat au code qui a appelé la fonction.
 
-Une fonction, c'est un petit problème résolu une fois pour toutes, que vous réutilisez partout.
+Une fonction résout un petit problème une fois pour toutes : vous pouvez ensuite la réutiliser partout.
 
 Écrivez une fonction \`carre(n)\` qui renvoie \`n\` multiplié par lui-même.`,
           exigences: '`carre(3)` doit renvoyer `9`, `carre(-4)` doit renvoyer `16`.',
@@ -265,13 +265,13 @@ Une fonction, c'est un petit problème résolu une fois pour toutes, que vous r�
           puzzle: false,
         },
         {
-          texte: `\`return\` et \`print\` sont différents : \`print\` affiche pour l'humain, \`return\` donne la valeur au programme, qui peut s'en resservir.
+          texte: `\`return\` et \`print\` sont différents : \`print\` affiche une valeur à l'écran, pour la personne qui utilise le programme ; \`return\` transmet la valeur au programme, qui peut la réutiliser.
 
 Écrivez une fonction \`maximum(a, b)\` qui renvoie le plus grand des deux nombres, **sans utiliser** la fonction \`max()\` de Python.`,
           exigences: '`maximum(3, 8)` → `8`, `maximum(10, 2)` → `10`, sans `max()`.',
           codeDepart: 'def maximum(a, b):\n    \n\nprint(maximum(3, 8))\n',
           verifier: toutes(
-            codeEvite(/\bmax\s*\(/, 'Interdit d’utiliser `max()` : trouve une solution avec `if`.'),
+            codeEvite(/\bmax\s*\(/, '`max()` n’est pas autorisée ici : trouvez une solution avec `if`.'),
             testsFonction('maximum', [
               { appel: 'maximum(3, 8)', attendu: '8' },
               { appel: 'maximum(10, 2)', attendu: '10' },
@@ -279,13 +279,13 @@ Une fonction, c'est un petit problème résolu une fois pour toutes, que vous r�
               { appel: 'maximum(4, 4)', attendu: '4' },
             ]),
           ),
-          indices: ['Avec un `if`, compare `a` et `b`.', 'Une fonction peut avoir plusieurs `return` : le premier exécuté termine la fonction.'],
+          indices: ['Avec un `if`, comparez `a` et `b`.', 'Une fonction peut avoir plusieurs `return` : le premier exécuté termine la fonction.'],
           solution: 'def maximum(a, b):\n    if a > b:\n        return a\n    return b',
         },
         {
-          texte: `Dernier défi de ce chapitre, qui combine tout : une fonction \`compter_voyelles(mot)\` qui renvoie le nombre de voyelles (a, e, i, o, u, y) dans un mot écrit en minuscules.
+          texte: `Dernier exercice de ce chapitre, qui réunit tout ce que vous avez vu : écrivez une fonction \`compter_voyelles(mot)\` qui renvoie le nombre de voyelles (a, e, i, o, u, y) dans un mot écrit en minuscules.
 
-Astuce : une boucle \`for\` peut parcourir une chaîne lettre par lettre, et \`in\` teste si une lettre fait partie d'une chaîne :
+À savoir : une boucle \`for\` peut parcourir une chaîne lettre par lettre, et \`in\` teste si une lettre fait partie d'une chaîne :
 
 \`\`\`python
 for lettre in 'chat':
@@ -303,7 +303,7 @@ for lettre in 'chat':
           ]),
           indices: [
             'Il vous faut un compteur qui commence à 0.',
-            'Parcours `mot` lettre par lettre ; si la lettre est dans `\'aeiouy\'`, ajoutez 1 au compteur.',
+            'Parcourez `mot` lettre par lettre ; si la lettre est dans `\'aeiouy\'`, ajoutez 1 au compteur.',
             'Le `return` vient après la boucle.',
           ],
           solution:

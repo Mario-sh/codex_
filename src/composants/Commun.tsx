@@ -37,7 +37,7 @@ export function EnteteSite({ route }: { route: Route }) {
         <Logo />
         {NOM_SITE}
       </a>
-      <nav className="site-nav" aria-label="Lignes">
+      <nav className="site-nav" aria-label="Parcours">
         {LIGNES.map((ligne) => (
           <a
             key={ligne.id}

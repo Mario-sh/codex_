@@ -13,9 +13,9 @@ function Introuvable() {
   return (
     <main className="page introuvable">
       <h1>Cette page n'existe pas.</h1>
-      <p>Le lien est peut-être incomplet. Repars du plan pour choisir votre ligne.</p>
+      <p>Le lien est peut-être incomplet. Revenez à l'accueil pour choisir un parcours.</p>
       <a className="bouton" href={liens.accueil}>
-        Revenir au plan
+        Revenir à l'accueil
       </a>
     </main>
   );
@@ -24,7 +24,7 @@ function Introuvable() {
 function titreDe(route: Route): string {
   if (route.page === 'ligne') {
     const ligne = trouverLigne(route.id);
-    return ligne ? `Ligne ${ligne.nom} | ${NOM_SITE}` : NOM_SITE;
+    return ligne ? `Parcours ${ligne.nom} | ${NOM_SITE}` : NOM_SITE;
   }
   if (route.page === 'editeur') return `Éditeur libre | ${NOM_SITE}`;
   if (route.page === 'cours') {

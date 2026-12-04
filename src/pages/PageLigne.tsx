@@ -28,7 +28,7 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
             </a>
             {ligne.editeursLibres.map((b) => (
               <a key={b.langage} className="bouton bouton--grand" href={liens.editeur(b.langage)}>
-                Utiliser {b.libelle}
+                Éditeur libre {b.libelle}
               </a>
             ))}
           </div>

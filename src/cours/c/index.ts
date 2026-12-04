@@ -19,7 +19,7 @@ export const coursC: Cours = {
   ligne: 'c',
   langage: 'c',
   introduction:
-    "Comme à la piscine de 42 ou d'Epitech : des exercices courts, une moulinette qui teste automatiquement chaque fonction, et des fonctions interdites. Le but n'est pas d'aller vite, c'est d'apprendre à résoudre un problème avec très peu d'outils.",
+    "Comme à la piscine de 42 ou d'Epitech : des exercices courts, une moulinette qui teste automatiquement chaque fonction, et des fonctions interdites. Le but n'est pas d'aller vite, mais d'apprendre à résoudre un problème avec très peu d'outils.",
   chapitres: [
     {
       titre: 'Jour 00 : les bases du C',
@@ -30,7 +30,7 @@ export const coursC: Cours = {
           outil: 'editeur',
           etapes: [
             {
-              texte: `Contrairement à Python, le C est un langage **compilé** : quand vous cliquez sur Exécuter, un compilateur (Clang) traduit d'abord votre code en programme machine, puis on lance ce programme.
+              texte: `Contrairement à Python, le C est un langage **compilé** : quand vous cliquez sur Exécuter, un compilateur (Clang) traduit d'abord votre code en programme machine, puis ce programme est exécuté.
 
 Tout programme C commence par la fonction \`main\` :
 
@@ -46,8 +46,8 @@ int main(void)
 
 - \`#include <stdio.h>\` donne accès à \`printf\`.
 - Chaque instruction se termine par un point-virgule \`;\`.
-- \`\\n\` est le retour à la ligne : \`printf\` ne l'ajoutez pas tout seul.
-- \`return 0;\` dit au système que tout s'est bien passé.
+- \`\\n\` est le retour à la ligne : \`printf\` ne l'ajoute pas de lui-même.
+- \`return 0;\` indique au système que le programme s'est terminé normalement.
 
 Modifiez le programme pour qu'il affiche \`Bonjour\` puis, sur une deuxième ligne, \`Je code en C\`.`,
               exigences: 'Afficher exactement deux lignes : `Bonjour` et `Je code en C`.',
@@ -66,7 +66,7 @@ printf("J'ai %d ans\\n", age);
 
 Dans \`printf\`, \`%d\` est remplacé par la valeur entière donnée après la virgule.
 
-Pour lire un entier tapé au clavier, on utilise \`scanf\` avec \`&\` devant le nom de la variable (on verra pourquoi avec les pointeurs) :
+Pour lire un entier tapé au clavier, on utilise \`scanf\` avec \`&\` devant le nom de la variable (vous verrez pourquoi avec les pointeurs) :
 
 \`\`\`c
 int n;
@@ -100,12 +100,12 @@ scanf("%d", &n);
 \`\`\`c
 #include <unistd.h>
 
-write(1, "Salut\\n", 6);
+write(1, "Bonjour\\n", 8);
 \`\`\`
 
 - \`1\` : où écrire (1 = la sortie standard, l'écran) ;
-- \`"Salut\\n"\` : l'adresse de ce qu'il faut écrire ;
-- \`6\` : combien d'octets écrire.
+- \`"Bonjour\\n"\` : l'adresse de ce qu'il faut écrire ;
+- \`8\` : combien d'octets écrire.
 
 **Exercice ft_putchar.** Écrivez une fonction qui affiche le caractère passé en paramètre :
 
@@ -292,12 +292,12 @@ int main(void)
               ),
               indices: [
                 'Commencez par les nombres positifs à un seul chiffre : `ft_putchar(\'0\' + nb)`.',
-                'Pour un nombre à plusieurs chiffres, affiche d’abord `nb / 10` (en rappelant `ft_putnbr`), puis le dernier chiffre `nb % 10`.',
-                'Pour un négatif : affiche `-`, puis le nombre opposé `-nb`.',
-                '`-(-2147483648)` ne tient pas dans un `int` ! Traitez ce cas à part, ou travaille avec un `long`.',
+                'Pour un nombre à plusieurs chiffres, affichez d’abord `nb / 10` (en rappelant `ft_putnbr`), puis le dernier chiffre `nb % 10`.',
+                'Pour un nombre négatif : affichez `-`, puis le nombre opposé `-nb`.',
+                '`-(-2147483648)` ne tient pas dans un `int`. Traitez ce cas à part, ou travaillez avec un `long long` (ici, un `long` ne fait que 32 bits).',
               ],
               solution:
-                "void ft_putnbr(int nb)\n{\n    long n;\n\n    n = nb;\n    if (n < 0)\n    {\n        ft_putchar('-');\n        n = -n;\n    }\n    if (n >= 10)\n        ft_putnbr(n / 10);\n    ft_putchar('0' + n % 10);\n}",
+                "void ft_putnbr(int nb)\n{\n    long long n;\n\n    n = nb;\n    if (n < 0)\n    {\n        ft_putchar('-');\n        n = -n;\n    }\n    if (n >= 10)\n        ft_putnbr(n / 10);\n    ft_putchar('0' + n % 10);\n}",
             },
           ],
         },

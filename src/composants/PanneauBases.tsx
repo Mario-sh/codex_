@@ -198,12 +198,12 @@ export function PanneauBases({ moteur, version, pret }: { moteur: MoteurPhp; ver
         ) : (
           <div className="bdd__vide">
             <p>
-              Ici, vous voyez vos bases de données comme dans phpMyAdmin. Créez-en une depuis votre code PHP (<code>CREATE DATABASE</code>) ou
+              Ce panneau affiche vos bases de données, comme phpMyAdmin. Créez-en une depuis votre code PHP (<code>CREATE DATABASE</code>) ou
               avec la console SQL ci-dessous.
             </p>
             <p>
-              Pour vous connecter en PHP : hôte <code>localhost</code>, utilisateur <code>root</code>, mot de passe vide. Les mêmes réglages
-              que XAMPP ou Laragon.
+              Pour vous connecter en PHP : hôte <code>localhost</code>, utilisateur <code>root</code>, mot de passe vide. Ce sont les
+              réglages par défaut de XAMPP et de Laragon.
             </p>
           </div>
         )}

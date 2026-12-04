@@ -40,8 +40,8 @@ function CarteParcours({ ligne }: { ligne: Ligne }) {
 }
 
 const ATOUTS = [
-  'Des cours interactifs : vous écrivez du vrai code dès la première minute',
-  'Votre code est vérifié automatiquement, avec des indices quand vous bloquez',
+  'Des cours interactifs : vous écrivez du code dès la première page',
+  'Votre code est vérifié automatiquement, avec des indices en cas de difficulté',
   'Python, C/C++ et PHP + MySQL, directement dans le navigateur : rien à installer',
 ];
 

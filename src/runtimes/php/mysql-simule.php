@@ -274,7 +274,7 @@ final class Traducteur
                 }
                 if ($cx->baseCourante() !== $nom) {
                     throw Erreurs::creer('HY000', 0, "Simulation : USE ne peut pas changer la base d'une connexion déjà ouverte. "
-                        . "Indique la base à la connexion : new PDO('mysql:host=localhost;dbname=$nom', 'root', '')");
+                        . "Indiquez la base à la connexion : new PDO('mysql:host=localhost;dbname=$nom', 'root', '')");
                 }
             });
         }
@@ -426,7 +426,7 @@ final class Traducteur
             '42000',
             1235,
             "Simulation : cette forme d'ALTER TABLE n'est pas prise en charge (MODIFY, CHANGE, DROP INDEX…). "
-            . 'Tu peux ajouter (ADD), supprimer (DROP) ou renommer (RENAME) une colonne.',
+            . 'Vous pouvez ajouter (ADD), supprimer (DROP) ou renommer (RENAME) une colonne.',
         );
         if (preg_match('/^ADD\s+(UNIQUE\s+)?(?:INDEX|KEY)\s*(`?\w+`?)?\s*\((.*)\)$/is', $action, $m)) {
             $nom = trim($m[2] ?: 'idx', '`');
