@@ -112,7 +112,7 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
           <h2>La suite du parcours</h2>
           {ligne.stations.length > 0 && (
             <>
-              <p>Ces chapitres sont en cours d'écriture :</p>
+              <p>Ces chapitres arriveront dans une prochaine version :</p>
               <ul>
                 {ligne.stations.map((s) => (
                   <li key={s.id}>
@@ -126,7 +126,7 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
           {ligne.branches && (
             <>
               <h3>Ensuite, choisissez votre spécialité</h3>
-              <p>Les spécialités sont en cours d'écriture.</p>
+              <p>Les spécialités arriveront dans une prochaine version.</p>
               <ul className="toc__branches">
                 {ligne.branches.map((b) => (
                   <li key={b.id} style={couleurDe(b)}>
