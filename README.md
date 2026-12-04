@@ -7,6 +7,9 @@
 Une plateforme gratuite et open source pour apprendre à programmer en écrivant du vrai code,
 étape par étape, directement dans le navigateur. Python, C/C++ et PHP + MySQL.
 
+**[apprendre-codex.pages.dev](https://apprendre-codex.pages.dev)**
+
+[![Vérification](https://github.com/Mario-sh/codex_/actions/workflows/verification.yml/badge.svg)](https://github.com/Mario-sh/codex_/actions/workflows/verification.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-Pyodide-3776AB?logo=python&logoColor=white)
 ![C/C++](https://img.shields.io/badge/C%2FC%2B%2B-Clang%20WebAssembly-00599C?logo=c&logoColor=white)
@@ -155,7 +158,8 @@ Vous avez trouvé une erreur dans une leçon ou un bug ? Ouvrez une *issue*, ou 
 [dylanlokossou@gmail.com](mailto:dylanlokossou@gmail.com). Pour discuter du projet : Discord `mvrio_h4ck`.
 
 Le guide de contribution est dans [CONTRIBUTING.md](CONTRIBUTING.md), et le fonctionnement technique détaillé dans
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Chacun s'engage à respecter le [code de conduite](CODE_OF_CONDUCT.md).
+Une faille de sécurité se signale en privé : voir [SECURITY.md](SECURITY.md).
 
 ## Feuille de route
 
@@ -165,7 +169,7 @@ Le guide de contribution est dans [CONTRIBUTING.md](CONTRIBUTING.md), et le fonc
 - [x] C : « Comprendre et construire » en 8 chapitres, plus l'entraînement piscine
 - [x] PHP : formulaires POST, sessions, connexion, requêtes préparées, application CRUD
 - [x] Export et import de la progression, téléchargement des solutions
-- [ ] Mise en ligne
+- [x] Mise en ligne
 - [ ] C++ : classes, références, bibliothèque standard
 - [ ] Spécialités Python : génie logiciel, IA, cybersécurité
 - [ ] Connexion à GitHub : publier ses solutions et synchroniser sa progression

@@ -1,0 +1,35 @@
+name: Bug
+description: Quelque chose ne fonctionne pas sur le site.
+labels: [bug]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page concernée
+      description: Son adresse, par exemple https://apprendre-codex.pages.dev/#/cours/python/print
+    validations:
+      required: true
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Ce qui s'est passé
+      description: Ce que vous avez fait, ce que vous attendiez, et ce qui s'est passé à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Votre code (pour un exercice)
+      render: text
+  - type: input
+    id: navigateur
+    attributes:
+      label: Navigateur et appareil
+      placeholder: Chrome 131 sur Windows, Safari sur iPhone…
+    validations:
+      required: true
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures d'écran
+      description: Facultatif, mais souvent très utile (vous pouvez les glisser ici).

@@ -1,0 +1,17 @@
+name: Erreur ou idée pour une leçon
+description: Une explication peu claire, une faute, un exercice trop dur, ou une leçon à ajouter.
+labels: [leçon]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Leçon concernée
+      description: L'adresse de la page, ou le parcours pour une nouvelle leçon.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Votre remarque ou votre idée
+    validations:
+      required: true

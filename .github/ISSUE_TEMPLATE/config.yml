@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Faille de sécurité
+    url: https://github.com/Mario-sh/codex_/security/advisories/new
+    about: Signalez-la en privé, pas dans une issue publique.
+  - name: Question ou discussion
+    url: mailto:dylanlokossou@gmail.com
+    about: Écrivez à l'auteur (ou sur Discord, mvrio_h4ck).

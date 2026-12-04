@@ -2,10 +2,11 @@
 
 Merci de votre intérêt pour Codex_. Les contributions sont les bienvenues, surtout de nouvelles leçons
 et des corrections de texte. Pour le fonctionnement interne, lisez [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+En participant, vous acceptez le [code de conduite](CODE_OF_CONDUCT.md).
 
 ## Préparer l'environnement
 
-Il vous faut [Node.js](https://nodejs.org) 20 ou plus récent, et git.
+Il vous faut [Node.js](https://nodejs.org) 22 (ou 20.19 au minimum), et git.
 
 ```bash
 git clone https://github.com/<votre-identifiant>/codex_.git
@@ -24,6 +25,8 @@ Ouvrez <http://localhost:5173>. Au premier lancement, Python et le compilateur C
 4. Ouvrez une *pull request* vers `main` : décrivez ce que vous avez changé et pourquoi.
 
 Seul le mainteneur fusionne les *pull requests*. Il peut vous demander des retouches avant.
+À chaque *pull request*, GitHub vérifie automatiquement que le site se construit (TypeScript compris) :
+la vérification doit être verte.
 
 ## Avant d'ouvrir une pull request
 
@@ -49,7 +52,7 @@ La recette complète (fichier, chapitre, vérificateur, indices, solution, test)
 
 ## Signaler un bug
 
-Signalez les bugs par *issue* GitHub ou par e-mail à `dylanlokossou@gmail.com` ; pour discuter, Discord `mvrio_h4ck`.
+Signalez les bugs par *issue* GitHub (un formulaire vous guide) ou par e-mail à `dylanlokossou@gmail.com` ; pour discuter, Discord `mvrio_h4ck`.
 
 Dans votre signalement, précisez :
 
@@ -57,3 +60,5 @@ Dans votre signalement, précisez :
 - ce que vous avez fait, ce que vous attendiez et ce qui s'est passé ;
 - votre navigateur ;
 - pour un exercice, le code qui pose problème.
+
+Une faille de sécurité ne se signale pas dans une *issue* publique : suivez [SECURITY.md](SECURITY.md).
