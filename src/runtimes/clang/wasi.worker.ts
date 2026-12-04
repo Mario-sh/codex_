@@ -6,7 +6,11 @@ import { porteeWorker } from '../worker-scope';
 /** Exécute un programme C/C++ compilé en WebAssembly (WASI). Un worker par exécution. */
 
 type MessageEntrant = { type: 'executer'; wasm: Uint8Array; stdin: SharedArrayBuffer };
-export type MessageExecutionC = MessageWorker | { type: 'fin'; code: number; plantage?: string };
+export type MessageExecutionC =
+  | MessageWorker
+  /** Le programme démarre : la page compte le délai maximal à partir d'ici. */
+  | { type: 'debut' }
+  | { type: 'fin'; code: number; plantage?: string };
 
 const portee = porteeWorker<MessageEntrant, MessageExecutionC>();
 const envoyer = (m: MessageExecutionC) => portee.postMessage(m);
@@ -71,6 +75,7 @@ portee.onmessage = async (event) => {
   try {
     const module = await WebAssembly.compile(wasm as Uint8Array<ArrayBuffer>);
     const instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport });
+    envoyer({ type: 'debut' });
     const code = wasi.start(instance as unknown as Parameters<WASI['start']>[0]);
     envoyer({ type: 'fin', code });
   } catch (e) {

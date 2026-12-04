@@ -56,7 +56,7 @@ export function OutilWeb({ etat, fichiers, surChangement, verrou, surExecution }
     const precedente = courant.current.url;
     const f = courant.current.fichiers;
     try {
-      const r = await moteur.requete(f, methode, cible, corps);
+      const r = await moteur.requete(f, methode, cible, corps, { visible: true });
       if (r.statut === 0) return;
       if (garderHistorique && r.url !== precedente) setHistorique((h) => [...h, precedente]);
       setUrl(r.url);
@@ -66,10 +66,14 @@ export function OutilWeb({ etat, fichiers, surChangement, verrou, surExecution }
         fichiers: f,
         sortie: r.corps,
         erreur: r.erreurs,
-        issue: { statut: 'termine', codeSortie: 0 },
+        // Script coupé après le délai maximal : comme un programme arrêté (voir sansErreurPhp).
+        issue: r.tropLong ? { statut: 'arrete' } : { statut: 'termine', codeSortie: 0 },
         entrees: [],
         url: r.url,
       });
+    } catch (e) {
+      // PHP n'a pas pu (re)démarrer : le message s'affiche sous la page.
+      setReponse({ statut: 500, typeContenu: 'text/html', corps: '', erreurs: e instanceof Error ? e.message : String(e), url: cible });
     } finally {
       setEnCours(false);
     }

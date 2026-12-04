@@ -50,7 +50,9 @@ Fichiers utiles que le README ne mentionne pas :
 
 ```text
 autotest.html, src/autotest/   Banc d'essai des leçons (développement seulement)
-src/cours/index.ts             Registre des cours, localisation d'une page
+src/cours/index.ts             Plans des parcours, chargement d'un parcours, localisation d'une page
+src/cours/plan.ts, contenu.ts  Plan d'un cours ; tout le contenu d'un bloc (banc d'essai, construction)
+src/composants/Chargement.tsx  Écrans de chargement et d'erreur des pages téléchargées à la demande
 src/cours/acces.ts             Ouverture des pages dans l'ordre
 src/cours/execution.ts         Exécution cachée, chargement d'un moteur
 src/profil.ts, src/stockage.ts Nom d'utilisateur ; localStorage, export et import
@@ -81,6 +83,14 @@ public/_headers, isolation-sw.js  En-têtes COOP/COEP (voir 4.7)
 L'ancienne adresse `#/bac-a-sable/<langage>` mène toujours à l'éditeur libre.
 Pour écrire un lien, utilisez l'objet `liens` de `routeur.ts` (`liens.cours('c', 'c-pointeurs')`) plutôt qu'une chaîne.
 
+**Téléchargement à la demande.** Le fichier principal contient React, l'accueil, la table des matières et le plan
+des cours (voir [3.2](#32-registre-accès-et-progression)). `App.tsx` charge avec `React.lazy` la page de cours,
+les éditeurs libres et le tableau de bord : CodeMirror et les moteurs ne sont téléchargés qu'avec eux.
+Le contenu d'un parcours (`src/cours/python|c|php/`) arrive à l'ouverture d'une de ses pages, en même temps que
+le code de `PageCours`. Pendant ce temps, `composants/Chargement.tsx` affiche la mise en page qui va suivre
+(barre, chapitre et titre de la leçon) ; si le téléchargement échoue, il propose de réessayer.
+Une nouvelle page lourde se branche de la même façon : `lazy()` dans `App.tsx`, avec un écran de chargement.
+
 ## 3. Le moteur de cours
 
 ### 3.1 Les types (`src/cours/types.ts`)
@@ -99,8 +109,16 @@ Pour écrire un lien, utilisez l'objet `liens` de `routeur.ts` (`liens.cours('c'
 
 ### 3.2 Registre, accès et progression
 
-- `src/cours/index.ts` : `COURS` associe chaque parcours à son cours. `localiserPage()` trouve une page,
-  sa précédente, sa suivante et son numéro. La numérotation (« Page 3 sur 40 ») reste dans la suite de la page :
+- `src/cours/index.ts` : `PLANS` donne le plan de chaque parcours (chapitres, modules, titre, outil et nombre
+  d'étapes des pages), sans le texte ni les vérificateurs. Il vient du module `virtual:plans-des-cours` :
+  à la construction, le plugin `plansDesCours` de `vite.config.ts` exécute `src/cours/contenu.ts` et n'écrit que
+  le plan (`planDuCours()`, `src/cours/plan.ts`) ; en développement, le plan est calculé dans le navigateur.
+  Il suit donc tout seul les leçons ajoutées ou modifiées. L'accueil, la table des matières, le tableau de bord,
+  les pages verrouillées et « Télécharger mes solutions » n'utilisent que lui.
+  `chargerCours(parcours)` télécharge le contenu complet d'un parcours, une seule fois.
+  `src/cours/contenu.ts` (`COURS`, tout le contenu d'un bloc) ne sert qu'au banc d'essai et à la construction.
+- `localiserPage(cours, id)` (dans `index.ts`) trouve une page dans un plan ou un contenu complet,
+  avec sa précédente, sa suivante et son numéro. La numérotation (« Page 3 sur 40 ») reste dans la suite de la page :
   le parcours principal ou un module.
 - `src/cours/acces.ts` : une page s'ouvre quand la précédente **de la même suite** est terminée.
   Un module facultatif s'ouvre dès le départ. Une page terminée reste ouverte. `pageDeReprise()` choisit la page
@@ -121,8 +139,11 @@ Les indices s'affichent un par un. Après le dernier, `lignesDuPuzzle()` propose
 absentes du code déjà fourni, dans le désordre (`composants/Puzzle.tsx`). En dessous de trois lignes, pas de puzzle.
 
 `src/cours/execution.ts` fournit `executerEnCoulisse()` : il relance un programme sans l'afficher, envoie les saisies
-une à une et les recopie dans la sortie. Il s'arrête après 6 secondes (`tropLong`) ou quand les saisies prévues
-sont épuisées (`saisiesEpuisees`). `useChargement()` charge un moteur et affiche son état.
+une à une et les recopie dans la sortie. Il s'arrête après 6 secondes d'exécution (`tropLong`, `DELAI_EXECUTION_MS`
+dans `runtimes/types.ts`) ou quand les saisies prévues sont épuisées (`saisiesEpuisees`). Les 6 secondes partent de
+`debutExecution()`, que le moteur appelle quand le programme démarre : le chargement et la compilation C n'en font pas
+partie. La compilation est bornée à part (30 s) ; au-delà, l'issue est `erreur-compilation`.
+`useChargement()` charge un moteur et affiche son état.
 
 ### 3.4 Les vérificateurs (`src/cours/verifs.ts`)
 
@@ -168,7 +189,8 @@ dans `python/approfondir.ts`, `essais()` et `deroulement()` dans `c/construire-0
 - `src/runtimes/moteurs.ts` garde **un seul moteur par langage** pour toute la visite : Python n'est chargé qu'une fois.
 - Les workers sont importés avec le suffixe Vite `?worker` (format ES, voir `worker` dans `vite.config.ts`).
   `charger()` crée le worker au premier besoin et envoie `init`. Le worker répond par des messages `progression`,
-  puis `pret` ou `echec-chargement`.
+  puis `pret` ou `echec-chargement`. Si le fichier du worker manque (onglet resté ouvert pendant une nouvelle
+  publication), `onerror` arrive sans message : `demarrageImpossible()` demande alors de recharger la page.
 - `src/runtimes/worker-scope.ts` type la portée du worker sans la bibliothèque `webworker` de TypeScript.
 
 ### 4.2 Attendre la saisie : `input()` et `scanf()`
@@ -184,32 +206,46 @@ et le réveille avec `Atomics.notify()`. Une valeur `null` ferme l'entrée.
   stderr et stdin, puis exécute `executer.py`.
 - `src/runtimes/python/executer.py` exécute le code comme un fichier `main.py` (`_ldc_executer`) ou une ligne de console
   (`_ldc_console`, variables conservées) et retire les lignes internes des traces d'erreur.
-  Codes renvoyés : `>= 0` sortie normale, `-1` exception, `-2` arrêt, `-3` instruction incomplète.
+  Codes renvoyés : de 0 à 255 sortie normale, `-1` exception, `-2` arrêt, `-3` instruction incomplète.
+  Comme pour un vrai processus, `sys.exit(n)` est ramené entre 0 et 255 (`sys.exit(-1)` donne 255) : il ne se confond
+  pas avec les codes internes. `sys.exit("message")` affiche le message sur la sortie d'erreur et donne 1.
 - « Arrêter » écrit 2 (SIGINT) dans un second tampon partagé : Python lève `KeyboardInterrupt`.
   Sans réponse après 1,5 s, `moteur-python.ts` détruit le worker ; il sera recréé au prochain lancement.
 
 ### 4.4 C et C++
 
 - `src/runtimes/clang/moteur-c.ts` : un `ServiceClang` unique compile pour C et C++.
-- `src/runtimes/clang/clang.worker.ts` charge Clang (YoWASP) depuis jsDelivr (`CLANG_VERSION`) et fait une compilation
-  à blanc pour tout préparer. Options : `-std=c17` ou `-std=c++17`, `-Wall -Wextra`, `-O0` en C (pour ne pas masquer
+- `src/runtimes/clang/clang.worker.ts` charge Clang (YoWASP) depuis jsDelivr (`CLANG_VERSION`), télécharge ses fichiers
+  avec `runLLVM(null, {}, { fetchProgress })` (environ 20 Mo compressés ; la taille vient de `Content-Length`), puis fait
+  une compilation à blanc pour tout préparer. Options : `-std=c17` ou `-std=c++17`, `-Wall -Wextra`, `-O0` en C (pour ne pas masquer
   les comportements indéfinis), `-O1` et `-fno-exceptions` en C++, pile de 1 Mio placée en début de mémoire.
   Un petit fichier ajouté (`RUNTIME_LDC`) désactive le tampon de stdout.
 - `src/runtimes/clang/wasi.worker.ts` exécute le `.wasm` avec `@bjorn3/browser_wasi_shim`. **Un worker par exécution** :
   « Arrêter » le détruit. Les plantages WebAssembly sont traduits en français (`expliquerPlantage()`).
+  Il envoie `debut` juste avant de lancer le programme (voir `debutExecution()` en 3.3).
+- « Arrêter » pendant la compilation rend la main tout de suite ; le résultat de cette compilation est ignoré.
 
 ### 4.5 PHP
 
 - `src/runtimes/php/php.worker.ts` démarre PHP 8.4 (`@php-wasm/web`). Les fichiers de l'élève sont écrits dans `/www`,
   servis par `PHPRequestHandler`. Formulaires, cookies et sessions fonctionnent ; les redirections sont suivies (10 au plus).
-- Il n'y a pas de délai maximal : « Arrêter » redémarre le worker (`MoteurPhp.redemarrer()`) ; les bases sont conservées.
+- `MoteurPhp` envoie les demandes une à une (requêtes, SQL du panneau) : chacune a 6 secondes (`DELAI_EXECUTION_MS`).
+  PHP ne peut pas être interrompu de l'intérieur : au-delà, le worker est remplacé et relancé sans bruit.
+  « Arrêter » fait de même (`MoteurPhp.redemarrer()`).
+- Une requête trop longue donne, avec l'option `{ visible: true }` (navigateur simulé), une réponse 500 marquée `tropLong`
+  et expliquée par `MESSAGE_TROP_LONG` ; `OutilWeb` la transmet comme une issue `arrete`, que `sansErreurPhp` explique.
+  Sans l'option (`ctx.requete()` des vérifications), elle lève `ScriptTropLong` : le message arrive à l'élève quel que
+  soit le vérificateur.
+- Après un redémarrage, la session et les cookies sont perdus. Les bases sont rechargées depuis IndexedDB : les
+  modifications faites par le script coupé sont perdues.
 - `vite.config.ts` remplace les autres versions de PHP par `version-stub.ts`, retire l'extension `intl`
   (fichier de 30 Mo) et importe les `.wasm` de php-wasm comme des URL.
 
 ### 4.6 La base MySQL simulée
 
 `src/runtimes/php/mysql-simule.php` est préchargé avant chaque script (dossier `/internal/shared/preload/`).
-Avant l'écriture des fichiers, `php.worker.ts` remplace `new PDO(` par `new \MySQL_Simule\PDO(`.
+Avant l'écriture des fichiers, `php.worker.ts` remplace `new PDO(` par `new \MySQL_Simule\PDO(`, sans tenir compte
+de la casse (`new pdo(` aussi), comme PHP pour les noms de classes.
 
 - Chaque base est un fichier SQLite : `/data/mysql/<nom>.sqlite`.
 - Le SQL « façon MySQL » est traduit (`AUTO_INCREMENT`, `ENGINE=…`, `SHOW TABLES`, `DESCRIBE`…).
@@ -268,8 +304,11 @@ Hors localStorage : les bases MySQL simulées (IndexedDB, clé `mysql-simule/bas
   `src/composants/Bienvenue.tsx` le demande dans un `<dialog>` modal qu'Échap ne ferme pas.
   Le même `FormulaireNom` sert à le modifier dans le tableau de bord.
 - **Export et import** (`composants/SauvegardeProgression.tsx`) : un fichier JSON
-  `{ application: 'Codex_', format: 1, date, donnees }` qui contient toutes les clés `codex:`.
-  L'import remplace tout, puis recharge la page. Les bases MySQL simulées n'y figurent pas.
+  `{ application: 'Codex_', format: 1, date, donnees, bases }`. `donnees` contient toutes les clés `codex:` ;
+  `bases`, les bases MySQL simulées d'IndexedDB (nom du fichier → contenu en base64). `exporterSauvegarde()` et
+  `restaurerSauvegarde()` (`src/stockage.ts`) s'en chargent. L'import remplace tout, puis recharge la page.
+  Les anciens fichiers n'ont pas de `bases` : leur import laisse les bases du navigateur intactes.
+  Le `progression.json` de l'archive des solutions est le même fichier.
 - **Solutions** : `src/solutions.ts`, chargé au clic, range le code dans
   `parcours-codex_/<parcours>/<NN>-<chapitre>/<NN>-<page>.<ext>` (un dossier par page PHP),
   ajoute un `README.md` et `progression.json`. `src/zip.ts` crée l'archive, sans compression.
@@ -370,6 +409,7 @@ Après la modification d'une leçon, rechargez la page du banc : le rechargement
    Ne renommez pas l'`id` d'une page publiée : les élèves perdraient leur progression.
 2. Pour un nouveau chapitre, exportez-le et ajoutez-le à `chapitres` dans `src/cours/<langage>/index.ts`.
    L'ordre du tableau est l'ordre d'ouverture. Pour un module facultatif, voir `enModule()` dans `c/index.ts`.
+   Le plan (accueil, table des matières) se met à jour tout seul : il est tiré du contenu.
 3. Écrivez les étapes : une explication avec un petit exemple, puis la consigne.
 
 ```ts
@@ -412,6 +452,8 @@ Après la modification d'une leçon, rechargez la page du banc : le rechargement
 - Il renvoie un `Verificateur`. Pour un test ponctuel, `regle()` suffit : renvoyer un texte signale un échec.
 - Pour relancer le programme, utilisez `ctx.executer(code, saisies)` et traitez `tropLong`, `saisiesEpuisees`
   et `issue` avant de lire la sortie (voir `scenarios()`).
+- En PHP, `ctx.requete()` lève `ScriptTropLong` si la page dépasse 6 secondes : rien à traiter, le message parvient
+  à l'élève.
 - En PHP, une vérification qui écrit dans la base doit la remettre en état (voir `restaurer()` dans `php/suite.ts`).
 - Pour expliquer une nouvelle erreur, ajoutez un couple `[motif, explication]` à `ERREURS_PYTHON` ou `ERREURS_C`,
   avant les motifs plus généraux.
@@ -439,7 +481,9 @@ Après la modification d'une leçon, rechargez la page du banc : le rechargement
 
 ## 10. Déploiement
 
-- `npm run build` vérifie les types puis construit le site dans `dist/`.
+- `npm run build` vérifie les types puis construit le site dans `dist/`. La construction exécute le contenu des
+  cours pour en tirer le plan (voir [3.2](#32-registre-accès-et-progression)) : une leçon qui lève une erreur à
+  son chargement arrête la construction.
 - `npm run deploy` construit, puis envoie `dist/` vers le projet Cloudflare `codex` (`npx --yes wrangler@4 deploy`).
   `wrangler.jsonc` décrit le projet : des fichiers statiques seulement, sans code serveur. Adresse : <https://codex.dylanelokossousoton.workers.dev>.
   Connectez-vous une fois avec `npx wrangler@4 login`. `public/_headers`, copié dans `dist/`, active l'isolation.

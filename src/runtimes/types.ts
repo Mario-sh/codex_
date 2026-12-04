@@ -1,11 +1,28 @@
 export type LangageConsole = 'python' | 'c' | 'cpp';
 
+/**
+ * Durée maximale d'une exécution cachée (vérifications) et d'une page PHP.
+ * Au-delà, le programme tourne sans doute en rond (boucle infinie) : il est arrêté.
+ */
+export const DELAI_EXECUTION_MS = 6000;
+
+/**
+ * Message quand un worker échoue avant d'être prêt sans rien dire (`onerror` au message vide) :
+ * son fichier n'a sans doute pas pu être chargé, par exemple parce que l'onglet est resté ouvert
+ * pendant une nouvelle publication du site (les fichiers ont changé de nom).
+ */
+export function demarrageImpossible(moteur: string): string {
+  return `${moteur} n'a pas pu démarrer. Rechargez la page : le site a peut-être été mis à jour depuis votre arrivée.`;
+}
+
 /** Ce que la console affiche pendant une exécution. */
 export interface EvenementsExecution {
   sortie(texte: string): void;
   erreur(texte: string): void;
   /** Le programme attend une saisie (input(), scanf(), std::cin...). */
   demandeSaisie(): void;
+  /** Le programme commence à s'exécuter (en C et C++ : après la compilation). */
+  debutExecution?(): void;
 }
 
 export type IssueExecution =

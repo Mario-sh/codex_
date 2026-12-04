@@ -3,10 +3,10 @@ import { FormulaireNom } from '../composants/Bienvenue';
 import { BoutonConfirme, couleurDe } from '../composants/Commun';
 import { SauvegardeProgression } from '../composants/SauvegardeProgression';
 import { LIGNES, type Ligne } from '../content/parcours';
-import { COURS, toutesLesPages } from '../cours';
+import { PLANS, toutesLesPages } from '../cours';
 import { pageDeReprise } from '../cours/acces';
 import { dernierePage, effacerProgression, etatDePage, useProgression, type Progression } from '../cours/progression';
-import type { Chapitre, Cours } from '../cours/types';
+import type { PlanChapitre, PlanCours } from '../cours/types';
 import { useProfil } from '../profil';
 import { liens } from '../routeur';
 
@@ -19,7 +19,7 @@ function Barre({ fait, total, libelle }: { fait: number; total: number; libelle:
   );
 }
 
-function compter(cours: Cours, progression: Progression, chapitres: Chapitre[]) {
+function compter(cours: PlanCours, progression: Progression, chapitres: PlanChapitre[]) {
   let pages = 0;
   let finies = 0;
   let etapes = 0;
@@ -29,14 +29,14 @@ function compter(cours: Cours, progression: Progression, chapitres: Chapitre[]) 
       const etat = etatDePage(progression, cours.ligne, page.id);
       pages++;
       if (etat.terminee) finies++;
-      etapes += page.etapes.length;
-      reussies += Math.min(etat.etapes, page.etapes.length);
+      etapes += page.nombreEtapes;
+      reussies += Math.min(etat.etapes, page.nombreEtapes);
     }
   }
   return { pages, finies, etapes, reussies };
 }
 
-function ListeChapitres({ cours, chapitres, progression }: { cours: Cours; chapitres: Chapitre[]; progression: Progression }) {
+function ListeChapitres({ cours, chapitres, progression }: { cours: PlanCours; chapitres: PlanChapitre[]; progression: Progression }) {
   return (
     <ol className="bilan__chapitres">
       {chapitres.map((chapitre) => {
@@ -56,7 +56,7 @@ function ListeChapitres({ cours, chapitres, progression }: { cours: Cours; chapi
 }
 
 function BilanParcours({ ligne, progression }: { ligne: Ligne; progression: Progression }) {
-  const cours = COURS[ligne.id];
+  const cours = PLANS[ligne.id];
   const principaux = cours.chapitres.filter((c) => !c.module);
   const modules = [...new Set(cours.chapitres.filter((c) => c.module).map((c) => c.module!))];
   const total = compter(cours, progression, principaux);
@@ -103,7 +103,7 @@ function BilanParcours({ ligne, progression }: { ligne: Ligne; progression: Prog
 
 function DernieresPages({ progression }: { progression: Progression }) {
   const terminees = LIGNES.flatMap((ligne) =>
-    toutesLesPages(COURS[ligne.id]).flatMap(({ page }) => {
+    toutesLesPages(PLANS[ligne.id]).flatMap(({ page }) => {
       const fin = etatDePage(progression, ligne.id, page.id).fin;
       return fin ? [{ ligne, page, fin }] : [];
     }),
@@ -139,7 +139,7 @@ export function PageProgression() {
   const profil = useProfil();
   const [modifierNom, setModifierNom] = useState(false);
   const totaux = LIGNES.map((ligne) => {
-    const cours = COURS[ligne.id];
+    const cours = PLANS[ligne.id];
     return compter(cours, progression, cours.chapitres.filter((c) => !c.module));
   });
   const finies = totaux.reduce((t, c) => t + c.finies, 0);

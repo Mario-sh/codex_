@@ -4,8 +4,10 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "codex",
   "compatibility_date": "2026-12-01",
+  // Pas de repli vers index.html : le routage se fait après le « # », et un fichier manquant
+  // (ancienne version d'un script) doit répondre 404 plutôt qu'une page HTML.
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "none"
   }
 }

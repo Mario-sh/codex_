@@ -118,6 +118,32 @@ export interface Cours {
   modules?: ModuleFacultatif[];
 }
 
+/**
+ * Le plan d'un cours : sa structure, sans le texte des étapes ni les vérificateurs (voir cours/plan.ts).
+ * L'accueil, la table des matières et le tableau de bord n'ont besoin que de lui.
+ */
+export interface PlanPage {
+  id: string;
+  titre: string;
+  outil: Outil;
+  langage?: LangageCours;
+  nombreEtapes: number;
+}
+
+export interface PlanChapitre {
+  titre: string;
+  module?: string;
+  pages: PlanPage[];
+}
+
+export interface PlanCours {
+  ligne: IdLigne;
+  langage: LangageCours;
+  introduction: string;
+  chapitres: PlanChapitre[];
+  modules?: ModuleFacultatif[];
+}
+
 /** Un essai caché du programme de l'élève (voir scenarios() dans verifs.ts). */
 export interface Scenario {
   /** Saisies tapées une à une quand le programme les demande. */

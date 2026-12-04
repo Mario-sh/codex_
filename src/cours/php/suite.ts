@@ -1521,8 +1521,13 @@ Exécutez la page, cherchez \`PHP\` et regardez la requête affichée. Cherchez 
             fichiersDepart: { 'index.php': INJECTION_INDEX, 'bdd.php': JOURNAL_BDD },
             verifier: scenario(async (ctx) => {
               if (/SQLSTATE/.test(ctx.sortie + ctx.erreur)) return null;
-              const recherche = rechercheVisible(ctx);
-              if (recherche === null || recherche.trim() === '' || /^php$/i.test(recherche.trim())) return false;
+              const recherche = rechercheVisible(ctx) ?? '';
+              if (recherche.trim() === '') {
+                return "La page est affichée, mais aucune recherche n'a encore été lancée. Dans le navigateur simulé, en bas, tapez `PHP` dans le champ, puis cliquez sur « Rechercher ». Cherchez ensuite `l'été`.";
+              }
+              if (/^php$/i.test(recherche.trim())) {
+                return "Regardez la requête affichée sous le formulaire : le texte cherché s'y retrouve. Cherchez maintenant `l'été`.";
+              }
               if (!recherche.includes("'")) {
                 return `Vous avez cherché ${g(recherche)}. Pour la suite, la recherche doit contenir une apostrophe droite \`'\` : cherchez \`l'été\`.`;
               }
@@ -1558,8 +1563,10 @@ Regardez la requête obtenue, puis la liste des articles.`,
               }
               const page = texteDeHtml(ctx.sortie);
               if (brouillons.some((a) => page.includes(a.titre))) return null;
-              const recherche = rechercheVisible(ctx);
-              if (recherche === null || !recherche.includes("'")) return false;
+              const recherche = rechercheVisible(ctx) ?? '';
+              if (recherche.trim() === '') {
+                return "La page est affichée, mais aucune recherche n'a encore été lancée. Dans le navigateur simulé, en bas, tapez exactement `' OR 1=1 #` dans le champ, puis cliquez sur « Rechercher ».";
+              }
               return `La recherche ${g(recherche)} n'affiche aucun brouillon. Tapez exactement \`' OR 1=1 #\` : une apostrophe, puis \`OR 1=1\`, puis \`#\`.`;
             }),
             indices: [

@@ -1,13 +1,13 @@
 import { couleurDe, Pastille } from '../composants/Commun';
 import type { Ligne } from '../content/parcours';
-import { COURS, toutesLesPages } from '../cours';
+import { PLANS, toutesLesPages } from '../cours';
 import { pageDeReprise, pageOuverte } from '../cours/acces';
 import { dernierePage, etatDePage, useProgression } from '../cours/progression';
 import { liens } from '../routeur';
 
 /** Table des matières d'un parcours, avec la progression de l'élève. */
 export function PageLigne({ ligne }: { ligne: Ligne }) {
-  const cours = COURS[ligne.id];
+  const cours = PLANS[ligne.id];
   const progression = useProgression();
   // Le module facultatif (piscine…) ne compte pas dans l'avancement du parcours.
   const pages = toutesLesPages(cours).filter((p) => !p.chapitre.module).map((p) => p.page);
@@ -95,7 +95,7 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
                       {etat.terminee && <span className="toc__fait">terminée</span>}
                       {!etat.terminee && etat.etapes > 0 && (
                         <span className="toc__encours">
-                          {etat.etapes} / {page.etapes.length} étapes
+                          {etat.etapes} / {page.nombreEtapes} étapes
                         </span>
                       )}
                       {page.id === derniere && <span className="toc__ici">(vous êtes ici)</span>}

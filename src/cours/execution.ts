@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import type { EtatMoteur } from '../composants/Commun';
 import { isolationActive } from '../runtimes/moteurs';
-import type { Chargement, MoteurConsole } from '../runtimes/types';
+import { DELAI_EXECUTION_MS, type Chargement, type MoteurConsole } from '../runtimes/types';
 import type { ResultatCapture } from './types';
 
-/** Au-delà, on considère que le programme testé tourne en rond. */
-const DELAI_TEST_MS = 6000;
+/**
+ * Au-delà, on considère que le programme testé tourne en rond.
+ * Le délai part du début de l'exécution : la compilation C n'est pas comptée.
+ */
+const DELAI_TEST_MS = DELAI_EXECUTION_MS;
+
+/** Borne de la compilation (C, C++) : au-delà, elle est abandonnée. */
+const DELAI_COMPILATION_MS = 30000;
 
 /**
  * Lance un programme sans l'afficher. Les saisies prévues sont envoyées une à une
@@ -16,11 +22,14 @@ export async function executerEnCoulisse(moteur: MoteurConsole, code: string, en
   let erreur = '';
   let tropLong = false;
   let saisiesEpuisees = false;
+  let compilationTropLongue = false;
   const file = entrees.slice();
-  const minuterie = setTimeout(() => {
-    tropLong = true;
+  // Le chargement du moteur n'entre dans aucun délai.
+  await moteur.charger();
+  let minuterie = setTimeout(() => {
+    compilationTropLongue = true;
     moteur.arreter();
-  }, DELAI_TEST_MS);
+  }, DELAI_COMPILATION_MS);
   try {
     const issue = await moteur.executer(code, {
       sortie: (t) => {
@@ -39,7 +48,25 @@ export async function executerEnCoulisse(moteur: MoteurConsole, code: string, en
         sortie += `${ligne}\n`;
         moteur.envoyerSaisie(ligne);
       },
+      debutExecution: () => {
+        // Le programme a démarré : le chronomètre de la boucle infinie part de maintenant.
+        compilationTropLongue = false;
+        clearTimeout(minuterie);
+        minuterie = setTimeout(() => {
+          tropLong = true;
+          moteur.arreter();
+        }, DELAI_TEST_MS);
+      },
     });
+    if (compilationTropLongue) {
+      return {
+        sortie,
+        erreur: `${erreur}erreur : la compilation a duré plus de ${DELAI_COMPILATION_MS / 1000} secondes. Elle a été abandonnée.\n`,
+        issue: { statut: 'erreur-compilation' },
+        tropLong: false,
+        saisiesEpuisees: false,
+      };
+    }
     return { sortie, erreur, issue, tropLong, saisiesEpuisees };
   } finally {
     clearTimeout(minuterie);

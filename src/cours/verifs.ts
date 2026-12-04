@@ -1,3 +1,4 @@
+import { DELAI_EXECUTION_MS } from '../runtimes/types';
 import type { ContexteVerification, LangageCours, Scenario, Verdict, Verificateur } from './types';
 
 /**
@@ -391,6 +392,10 @@ export function texteDeHtml(html: string): string {
 }
 
 export const sansErreurPhp: Verificateur = (ctx) => {
+  // PHP a coupé le script au bout du délai maximal (voir MoteurPhp).
+  if (ctx.issue?.statut === 'arrete') {
+    return echec(`Votre page ne se termine pas : PHP l'a arrêtée au bout de ${DELAI_EXECUTION_MS / 1000} secondes. Y aurait-il une boucle infinie ?`);
+  }
   const erreur = ctx.erreur.trim() || (/<b>(Fatal error|Parse error|Warning)<\/b>/.test(ctx.sortie) ? texteDeHtml(ctx.sortie) : '');
   if (!erreur) return reussi;
   return echec(`PHP signale un problème : ${guillemets(lignes(erreur)[0] ?? erreur)}. Lisez le message : il indique la ligne concernée.`);

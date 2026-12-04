@@ -3,7 +3,7 @@ import { couleurDe, DEPOT_GITHUB, IconeGithub, NOM_SITE, SLOGAN } from '../compo
 import { Constellations } from '../composants/Constellations';
 import { TerminalAnime } from '../composants/TerminalAnime';
 import { LIGNES, type Ligne } from '../content/parcours';
-import { COURS, toutesLesPages } from '../cours';
+import { PLANS, toutesLesPages } from '../cours';
 import { pageDeReprise } from '../cours/acces';
 import { dernierePage, etatDePage, useProgression } from '../cours/progression';
 import { useProfil } from '../profil';
@@ -83,7 +83,7 @@ function BoutonsContact() {
 
 function CarteParcours({ ligne }: { ligne: Ligne }) {
   const progression = useProgression();
-  const cours = COURS[ligne.id];
+  const cours = PLANS[ligne.id];
   // Le module facultatif (piscine…) ne compte pas dans l'avancement du parcours.
   const pages = toutesLesPages(cours).filter((p) => !p.chapitre.module).map((p) => p.page);
   const finies = pages.filter((p) => etatDePage(progression, ligne.id, p.id).terminee).length;

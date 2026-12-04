@@ -163,7 +163,9 @@ export function NavigateurPhp({ reponse, url, chargement, fichiers, peutReculer,
         <iframe
           ref={cadre}
           title="Aperçu de votre site"
-          sandbox="allow-scripts allow-modals"
+          // allow-forms : sans lui, le navigateur bloque l'envoi des formulaires avant même l'événement « submit »
+          // que le script injecté intercepte. L'envoi est ensuite détourné vers le serveur PHP simulé.
+          sandbox="allow-scripts allow-forms allow-modals"
           srcDoc={documentHtml}
         />
       ) : (

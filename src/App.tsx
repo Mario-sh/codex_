@@ -1,18 +1,23 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, use, useEffect } from 'react';
 import { Bienvenue } from './composants/Bienvenue';
+import { AtelierEnChargement, LeconEnChargement, LimiteDeChargement, TableauEnChargement } from './composants/Chargement';
 import { EnteteSite, NOM_SITE } from './composants/Commun';
-import { trouverLigne } from './content/parcours';
-import { localiserPage, type PageLocalisee } from './cours';
+import { ligneDuLangage, trouverLigne, type IdLigne } from './content/parcours';
+import { chargerCours, localiserPage, planDe, type PageLocalisee } from './cours';
 import { pageAFaire, pageOuverte } from './cours/acces';
 import { useProgression } from './cours/progression';
+import type { PlanCours } from './cours/types';
 import { Accueil } from './pages/Accueil';
-import { EditeurLibreConsole } from './pages/EditeurLibreConsole';
-import { EditeurLibrePhp } from './pages/EditeurLibrePhp';
-import { PageCours } from './pages/PageCours';
 import { PageLigne } from './pages/PageLigne';
-import { PageProgression } from './pages/PageProgression';
 import { useProfil } from './profil';
 import { liens, useRoute, type Route } from './routeur';
+
+// Pages téléchargées à la demande : l'accueil n'embarque ni CodeMirror, ni les moteurs, ni le texte des leçons.
+const importerPageCours = () => import('./pages/PageCours');
+const PageCours = lazy(() => importerPageCours().then((m) => ({ default: m.PageCours })));
+const EditeurLibreConsole = lazy(() => import('./pages/EditeurLibreConsole').then((m) => ({ default: m.EditeurLibreConsole })));
+const EditeurLibrePhp = lazy(() => import('./pages/EditeurLibrePhp').then((m) => ({ default: m.EditeurLibrePhp })));
+const PageProgression = lazy(() => import('./pages/PageProgression').then((m) => ({ default: m.PageProgression })));
 
 function Introuvable() {
   return (
@@ -26,11 +31,26 @@ function Introuvable() {
   );
 }
 
+/** La leçon, une fois téléchargés le code de la page et le contenu de son parcours. */
+function LeconChargee({ ligne, id }: { ligne: IdLigne; id: string }) {
+  // Le code de la page se télécharge en même temps que le contenu, pas après. Un échec éventuel est signalé
+  // par le composant PageCours lui-même (React.lazy), d'où le catch vide.
+  importerPageCours().catch(() => {});
+  const localisee = localiserPage(use(chargerCours(ligne)), id);
+  return localisee ? <PageCours {...localisee} /> : <Introuvable />;
+}
+
 /** Page de cours, ou un mot d'explication si elle n'est pas encore ouverte. */
-function CoursOuVerrou({ localisee, route }: { localisee: PageLocalisee; route: Route }) {
+function CoursOuVerrou({ plan, route }: { plan: PageLocalisee<PlanCours>; route: Route }) {
   const progression = useProgression();
-  const { cours, chapitre, page } = localisee;
-  if (pageOuverte(cours, progression, page.id)) return <PageCours {...localisee} />;
+  const { cours, chapitre, page } = plan;
+  if (pageOuverte(cours, progression, page.id)) {
+    return (
+      <Suspense fallback={<LeconEnChargement {...plan} />}>
+        <LeconChargee ligne={cours.ligne} id={page.id} />
+      </Suspense>
+    );
+  }
   const aFaire = pageAFaire(cours, progression, chapitre.module);
   return (
     <>
@@ -55,6 +75,12 @@ function CoursOuVerrou({ localisee, route }: { localisee: PageLocalisee; route: 
   );
 }
 
+/** Une page de cours d'après l'adresse, localisée dans le plan (sans télécharger la leçon). */
+function localiserDansLePlan(ligne: string, id: string): PageLocalisee<PlanCours> | null {
+  const plan = planDe(ligne);
+  return plan ? localiserPage(plan, id) : null;
+}
+
 function titreDe(route: Route): string {
   if (route.page === 'ligne') {
     const ligne = trouverLigne(route.id);
@@ -63,7 +89,7 @@ function titreDe(route: Route): string {
   if (route.page === 'editeur') return `Éditeur libre | ${NOM_SITE}`;
   if (route.page === 'progression') return `Votre progression | ${NOM_SITE}`;
   if (route.page === 'cours') {
-    const l = localiserPage(route.ligne, route.id);
+    const l = localiserDansLePlan(route.ligne, route.id);
     return l ? `${l.page.titre} | ${NOM_SITE}` : NOM_SITE;
   }
   return NOM_SITE;
@@ -78,20 +104,36 @@ function Contenu({ route }: { route: Route }) {
       return ligne ? <PageLigne ligne={ligne} /> : <Introuvable />;
     }
     case 'cours': {
-      const l = localiserPage(route.ligne, route.id);
-      return l ? <CoursOuVerrou key={`${route.ligne}/${route.id}`} localisee={l} route={route} /> : <Introuvable />;
+      const l = localiserDansLePlan(route.ligne, route.id);
+      return l ? <CoursOuVerrou key={`${route.ligne}/${route.id}`} plan={l} route={route} /> : <Introuvable />;
     }
     case 'progression':
-      return <PageProgression />;
+      return (
+        <Suspense fallback={<TableauEnChargement />}>
+          <PageProgression />
+        </Suspense>
+      );
     case 'editeur':
-      if (route.langage === 'python' || route.langage === 'c' || route.langage === 'cpp') {
-        return <EditeurLibreConsole key={route.langage} langage={route.langage} />;
+      if (route.langage === 'python' || route.langage === 'c' || route.langage === 'cpp' || route.langage === 'php') {
+        return (
+          <Suspense fallback={<AtelierEnChargement ligne={ligneDuLangage(route.langage)} />}>
+            {route.langage === 'php' ? (
+              <EditeurLibrePhp />
+            ) : (
+              <EditeurLibreConsole key={route.langage} langage={route.langage} />
+            )}
+          </Suspense>
+        );
       }
-      if (route.langage === 'php') return <EditeurLibrePhp />;
       return <Introuvable />;
     default:
       return <Introuvable />;
   }
+}
+
+/** Identifie la page affichée : une erreur de chargement s'efface quand on en change. */
+function cleDe(route: Route): string {
+  return Object.values(route).join('/');
 }
 
 export function App() {
@@ -103,7 +145,9 @@ export function App() {
   return (
     <>
       {route.page !== 'cours' && <EnteteSite route={route} />}
-      <Contenu route={route} />
+      <LimiteDeChargement cle={cleDe(route)}>
+        <Contenu route={route} />
+      </LimiteDeChargement>
       {!profil && <Bienvenue />}
     </>
   );

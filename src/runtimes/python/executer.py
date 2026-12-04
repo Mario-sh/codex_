@@ -27,9 +27,15 @@ def _ldc_lancer(objet, espace, fichier):
         exec(objet, espace)
         return 0
     except SystemExit as e:
-        if e.code is None or e.code == 0:
+        if e.code is None:
             return 0
-        return e.code if isinstance(e.code, int) else 1
+        if isinstance(e.code, int):
+            # Comme un vrai processus, le code est ramené entre 0 et 255 : sys.exit(-1) donne 255.
+            # Les valeurs négatives restent ainsi réservées aux codes internes (-1, -2, -3).
+            return e.code % 256
+        # sys.exit("message") : Python affiche le message sur la sortie d'erreur et renvoie 1.
+        sys.stderr.write(f"{e.code}\n")
+        return 1
     except KeyboardInterrupt:
         return -2
     except BaseException as e:
@@ -40,7 +46,7 @@ def _ldc_lancer(objet, espace, fichier):
         sys.stderr.flush()
 
 
-# Valeur renvoyée : code de sortie (>= 0), -1 si une exception a été levée,
+# Valeur renvoyée : code de sortie (entre 0 et 255), -1 si une exception a été levée,
 # -2 si l'élève a arrêté le programme.
 def _ldc_executer(code):
     _ldc_memoriser(_LDC_FICHIER, code)

@@ -69,11 +69,15 @@ export function EditeurLibrePhp() {
       setOnglet('navigateur');
       const precedente = etatCourant.current.url;
       try {
-        const r = await moteur.requete(etatCourant.current.fichiers, methode, cible, corps);
+        // Un script trop long (boucle infinie) est coupé : la réponse 500 l'explique dans « Messages de PHP ».
+        const r = await moteur.requete(etatCourant.current.fichiers, methode, cible, corps, { visible: true });
         if (r.statut === 0) return; // script arrêté par l'élève
         if (garderHistorique && r.url !== precedente) setHistorique((h) => [...h, precedente]);
         setUrl(r.url);
         setReponse(r);
+      } catch (e) {
+        // PHP n'a pas pu (re)démarrer : le message s'affiche sous la page.
+        setReponse({ statut: 500, typeContenu: 'text/html', corps: '', erreurs: e instanceof Error ? e.message : String(e), url: cible });
       } finally {
         setRequeteEnCours(false);
       }

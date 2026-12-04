@@ -1,9 +1,9 @@
-import { COURS } from './cours';
+import { PLANS } from './cours';
 import { etatDePage, type Progression } from './cours/progression';
-import type { PageCours } from './cours/types';
+import type { PlanPage } from './cours/types';
 import { LIGNES } from './content/parcours';
 import { lireProfil } from './profil';
-import { exporterDonnees, lire } from './stockage';
+import { exporterDonnees, exporterSauvegarde, lire, type Sauvegarde } from './stockage';
 import { creerZip } from './zip';
 
 /**
@@ -31,18 +31,18 @@ interface PageExportee {
   terminee: boolean;
 }
 
-export function fichiersDesSolutions(date = new Date()): Record<string, string> {
+export function fichiersDesSolutions(date = new Date(), sauvegarde: Sauvegarde = exporterDonnees()): Record<string, string> {
   const progression = lire<Progression>('progression', {});
   const fichiers: Record<string, string> = {};
   const sommaire: { nom: string; pages: PageExportee[] }[] = [];
 
   for (const ligne of LIGNES) {
-    const cours = COURS[ligne.id];
+    const cours = PLANS[ligne.id];
     const exportees: PageExportee[] = [];
     let numero = 0;
     cours.chapitres.forEach((chapitre, c) => {
       const dossierChapitre = `${ligne.id}/${deux(c + 1)}-${enSlug(chapitre.titre)}`;
-      chapitre.pages.forEach((page: PageCours) => {
+      chapitre.pages.forEach((page: PlanPage) => {
         numero++;
         const etat = etatDePage(progression, ligne.id, page.id);
         const nom = `${deux(numero)}-${page.id}`;
@@ -64,7 +64,7 @@ export function fichiersDesSolutions(date = new Date()): Record<string, string> 
 
   fichiers[`${DOSSIER}/README.md`] = readme(sommaire, date);
   // La progression voyage avec les solutions : « Importer une progression » la restaure.
-  fichiers[`${DOSSIER}/progression.json`] = `${JSON.stringify(exporterDonnees(), null, 2)}\n`;
+  fichiers[`${DOSSIER}/progression.json`] = `${JSON.stringify(sauvegarde, null, 2)}\n`;
   return fichiers;
 }
 
@@ -124,9 +124,10 @@ function readme(sommaire: { nom: string; pages: PageExportee[] }[], date: Date):
   return lignes.join('\n');
 }
 
-export function telechargerSolutions(): number {
+export async function telechargerSolutions(): Promise<number> {
   const date = new Date();
-  const fichiers = fichiersDesSolutions(date);
+  // Avec les bases PHP : « Importer une progression » les restaure aussi.
+  const fichiers = fichiersDesSolutions(date, await exporterSauvegarde());
   const exercices = Object.keys(fichiers).filter((f) => !f.endsWith('/README.md') && !f.endsWith('/progression.json')).length;
   if (exercices === 0) return 0;
   const url = URL.createObjectURL(creerZip(fichiers, date));

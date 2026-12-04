@@ -2847,6 +2847,62 @@ kbd {
   color: var(--muet);
 }
 
+/* ------------------------------------------------------------ Chargement d'une page */
+
+/* Leçon, éditeur libre ou tableau de bord en cours de téléchargement (composants/Chargement.tsx).
+   Le message n'apparaît qu'au bout d'un instant : sur une bonne connexion, on ne le voit pas. */
+.chargement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muet);
+  animation: chargement-apparait 0.2s ease-out 0.4s both;
+}
+
+.chargement::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--filet-fort);
+  border-top-color: var(--bleu);
+  border-radius: 50%;
+  animation: tourne 0.8s linear infinite;
+}
+
+@keyframes chargement-apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+.lecon__contenu > .chargement {
+  margin-top: 1.1rem;
+}
+
+/* Même hauteur que les boutons de la barre qui vont arriver. */
+.barre .chargement {
+  min-height: 38px;
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+
+.toc .chargement {
+  margin-top: 0.75rem;
+  color: #adb5bd;
+}
+
+.toc .chargement::before {
+  border-color: rgb(255 255 255 / 0.2);
+  border-top-color: var(--vert-toc);
+}
+
+.chargement__outil {
+  flex: 1;
+  border-radius: var(--rayon);
+  background: var(--monokai);
+}
+
 /* ------------------------------------------------------------ Pages verrouillées, modules, sauvegarde */
 
 .invisible {

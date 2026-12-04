@@ -32,19 +32,26 @@ export function OutilConsole({ etat, verrou, surExecution }: Props) {
     let sortie = '';
     let erreur = '';
     setEnCours(true);
-    const issue = await moteur.executerConsole(source, {
-      sortie: (t) => {
-        sortie += t;
-        ajouter('sortie', t);
-      },
-      erreur: (t) => {
-        erreur += t;
-        ajouter('erreur', t);
-      },
-      demandeSaisie: () => setAttente(true),
-    });
+    const issue = await moteur
+      .executerConsole(source, {
+        sortie: (t) => {
+          sortie += t;
+          ajouter('sortie', t);
+        },
+        erreur: (t) => {
+          erreur += t;
+          ajouter('erreur', t);
+        },
+        demandeSaisie: () => setAttente(true),
+      })
+      // Le moteur n'a pas pu (re)démarrer : son message dit quoi faire.
+      .catch((e: unknown) => (e instanceof Error ? e : new Error(String(e))));
     setEnCours(false);
     setAttente(false);
+    if (issue instanceof Error) {
+      ajouter('erreur', `${issue.message}\n`);
+      return;
+    }
     if (issue.statut === 'incomplet') {
       setBloc((b) => [...b, ligne]);
       return;

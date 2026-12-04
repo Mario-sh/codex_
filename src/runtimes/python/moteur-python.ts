@@ -1,5 +1,5 @@
 import { creerTamponStdin, ecrireStdin } from '../stdin-channel';
-import type { Chargement, EvenementsExecution, IssueExecution, MoteurConsole } from '../types';
+import { demarrageImpossible, type Chargement, type EvenementsExecution, type IssueExecution, type MoteurConsole } from '../types';
 import type { MessagePython } from './python.worker';
 import PythonWorker from './python.worker?worker';
 
@@ -32,6 +32,7 @@ export class MoteurPython implements MoteurConsole {
     return new Promise((resoudre, rejeter) => {
       const worker = new PythonWorker();
       this.worker = worker;
+      let pret = false;
       worker.onmessage = (event: MessageEvent<MessagePython>) => {
         const m = event.data;
         switch (m.type) {
@@ -39,6 +40,7 @@ export class MoteurPython implements MoteurConsole {
             this.surProgression?.({ etape: m.etape, progression: m.progression });
             break;
           case 'pret':
+            pret = true;
             resoudre();
             break;
           case 'echec-chargement':
@@ -69,7 +71,7 @@ export class MoteurPython implements MoteurConsole {
       };
       worker.onerror = (e) => {
         this.chargement = null;
-        rejeter(new Error(e.message || 'Le moteur Python ne répond plus.'));
+        rejeter(new Error(e.message || (pret ? 'Le moteur Python ne répond plus.' : demarrageImpossible('Le moteur Python'))));
       };
       worker.postMessage({ type: 'init', stdin: this.stdin, interruption: this.interruption });
     });
@@ -97,6 +99,7 @@ export class MoteurPython implements MoteurConsole {
     return new Promise((resoudre) => {
       this.execution = { evenements, resoudre };
       this.worker!.postMessage({ type, code });
+      evenements.debutExecution?.();
     });
   }
 

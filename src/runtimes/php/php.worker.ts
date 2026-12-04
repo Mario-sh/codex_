@@ -25,6 +25,8 @@ export interface ReponseHttp {
   erreurs: string;
   /** URL finale, après d'éventuelles redirections (header('Location: …')). */
   url: string;
+  /** Le script a dépassé le délai maximal et a été arrêté (boucle infinie probable). */
+  tropLong?: boolean;
 }
 
 type MessageEntrant =
@@ -48,9 +50,12 @@ let serveur: PHPRequestHandler;
 let fichiersEcrits = new Set<string>();
 let empreinteBases = '';
 
-/** L'élève écrit `new PDO('mysql:…')` : on le redirige vers la simulation MySQL. */
+/**
+ * L'élève écrit `new PDO('mysql:…')` : on le redirige vers la simulation MySQL.
+ * En PHP, les noms de classes ignorent la casse : `new pdo(` et `NEW \Pdo (` sont aussi concernés.
+ */
 function brancherSimulation(source: string): string {
-  return source.replace(/\bnew\s+\\?PDO\s*\(/g, 'new \\MySQL_Simule\\PDO(');
+  return source.replace(/\bnew\s+\\?PDO\s*\(/gi, 'new \\MySQL_Simule\\PDO(');
 }
 
 function creerServeur() {

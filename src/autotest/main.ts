@@ -4,7 +4,7 @@
  * - la solution doit être acceptée ;
  * - le code de départ, lui, devrait être refusé (sinon l'étape se valide sans rien faire).
  */
-import { COURS } from '../cours';
+import { COURS } from '../cours/contenu';
 import { executerEnCoulisse } from '../cours/execution';
 import type { ContexteVerification, Cours, Etape, LangageCours, PageCours, Verdict } from '../cours/types';
 import { moteurConsole, moteurPhp, moteurPython } from '../runtimes/moteurs';
@@ -179,10 +179,18 @@ async function essaiEditeur(etape: Etape, langage: LangageCours, code: string): 
 }
 
 async function essaiWeb(etape: Etape, fichiers: Fichiers, chemin = '/index.php'): Promise<Verdict> {
-  const r = await moteurPhp().requete(fichiers, 'GET', chemin);
+  // Comme l'exécution visible de OutilWeb.
+  const r = await moteurPhp().requete(fichiers, 'GET', chemin, undefined, { visible: true });
   return verifier(
     etape,
-    contexte('php', { code: fichiers['index.php'] ?? '', fichiers, sortie: r.corps, erreur: r.erreurs, issue: { statut: 'termine', codeSortie: 0 }, url: r.url }),
+    contexte('php', {
+      code: fichiers['index.php'] ?? '',
+      fichiers,
+      sortie: r.corps,
+      erreur: r.erreurs,
+      issue: r.tropLong ? { statut: 'arrete' } : { statut: 'termine', codeSortie: 0 },
+      url: r.url,
+    }),
   );
 }
 

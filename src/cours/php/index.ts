@@ -278,7 +278,7 @@ Le code de connexion est prêt ; sa ligne \`$pdo->setAttribute(…)\` demande à
               texte: `Le code se connecte maintenant directement à la base \`boutique\` (avec \`dbname=\` dans l'adresse). Il reste à créer une **table** : un tableau dont chaque colonne a un nom et un type de données.
 
 \`\`\`sql
-CREATE TABLE IF NOT EXISTS produits (
+CREATE TABLE produits (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prix DECIMAL(6, 2) NOT NULL
@@ -290,15 +290,20 @@ CREATE TABLE IF NOT EXISTS produits (
 - \`DECIMAL(6, 2)\` : un nombre de 6 chiffres au plus, dont 2 après la virgule ;
 - \`NOT NULL\` : la colonne doit toujours avoir une valeur.
 
+La base est conservée d'une exécution à l'autre. Le code commence donc par \`DROP TABLE IF EXISTS produits\`, qui supprime la table si elle existe : chaque exécution repart d'une table vide, sans produits en double.
+
 Ajoutez la création de la table \`produits\` avec ces trois colonnes, puis insérez au moins deux produits avec \`INSERT INTO produits (nom, prix) VALUES ('Clavier', 29.90)\`. En SQL, comme en PHP, un nombre à virgule s'écrit avec un point : \`29.90\`.
 
 Chaque instruction s'envoie avec \`$pdo->exec(…)\`, comme à l'étape précédente. L'instruction \`INSERT\` contient des apostrophes : écrivez-la entre guillemets doubles en PHP.`,
-              exigences: 'La table `produits` existe et contient au moins 2 lignes.',
+              exigences: 'La table `produits` existe et contient au moins 2 lignes. Une nouvelle exécution ne les ajoute pas en double.',
               solution: `<?php
 $pdo = new PDO('mysql:host=localhost;dbname=boutique;charset=utf8mb4', 'root', '');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-$pdo->exec('CREATE TABLE IF NOT EXISTS produits (
+// Chaque exécution repart d'une table vide
+$pdo->exec('DROP TABLE IF EXISTS produits');
+
+$pdo->exec('CREATE TABLE produits (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prix DECIMAL(6, 2) NOT NULL
@@ -309,20 +314,34 @@ $pdo->exec("INSERT INTO produits (nom, prix) VALUES ('Souris', 14.50)");
 echo 'Table prête';`,
               fichiersDepart: {
                 'index.php':
-                  "<?php\n$pdo = new PDO('mysql:host=localhost;dbname=boutique;charset=utf8mb4', 'root', '');\n$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n\n// 1. Créez la table produits\n\n// 2. Insérez deux produits\n\necho 'Table prête';\n",
+                  "<?php\n$pdo = new PDO('mysql:host=localhost;dbname=boutique;charset=utf8mb4', 'root', '');\n$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n\n// Chaque exécution repart d'une table vide\n$pdo->exec('DROP TABLE IF EXISTS produits');\n\n// 1. Créez la table produits\n\n// 2. Insérez deux produits\n\necho 'Table prête';\n",
               },
               verifier: toutes(
                 sansErreurPhp,
                 regle(async (ctx) => {
-                  const r = await ctx.sql('boutique', 'SELECT COUNT(*) AS n FROM produits');
-                  const res = r.resultats[0];
-                  if (!res || res.erreur) return 'La table `produits` n’existe pas encore dans la base `boutique` : créez-la avec `$pdo->exec(\'CREATE TABLE IF NOT EXISTS produits (…)\');`.';
-                  const n = Number(res.lignes[0]?.n ?? 0);
-                  return n >= 2 ? null : `La table contient ${n} produit${n > 1 ? 's' : ''} : il en faut au moins 2.`;
+                  /** Nombre de produits, ou null si la table n'existe pas. */
+                  const compter = async () => {
+                    const res = (await ctx.sql('boutique', 'SELECT COUNT(*) AS n FROM produits')).resultats[0];
+                    return !res || res.erreur ? null : Number(res.lignes[0]?.n ?? 0);
+                  };
+                  const n = await compter();
+                  if (n === null) return 'La table `produits` n’existe pas encore dans la base `boutique` : créez-la avec `$pdo->exec(\'CREATE TABLE produits (…)\');`.';
+                  if (n < 2) return `La table contient ${n} produit${n > 1 ? 's' : ''} : il en faut au moins 2.`;
+                  // La base est conservée : une nouvelle exécution ne doit ni échouer, ni ajouter les produits en double.
+                  const r = await ctx.requete('GET', '/index.php');
+                  const erreur = r.erreurs.trim() || (/<b>(Fatal error|Parse error|Warning)<\/b>/.test(r.corps) ? texteDeHtml(r.corps) : '');
+                  if (erreur) {
+                    return `Test avec une seconde exécution de la page : PHP signale un problème, « ${erreur.split('\n')[0]} ». Gardez la ligne \`DROP TABLE IF EXISTS produits\` au début du script.`;
+                  }
+                  const apres = await compter();
+                  if (apres !== n) {
+                    return `Test avec une seconde exécution de la page : la table passe de ${n} à ${apres ?? 0} produits, les produits sont ajoutés une nouvelle fois. Gardez la ligne \`DROP TABLE IF EXISTS produits\` au début du script.`;
+                  }
+                  return null;
                 }),
               ),
               indices: [
-                "Utilisez `$pdo->exec('CREATE TABLE IF NOT EXISTS produits (…)');`",
+                "Sous le commentaire 1, créez la table : `$pdo->exec('CREATE TABLE produits (…)');`, avec les trois colonnes de l’exemple entre les parenthèses.",
                 "Puis deux insertions sur ce modèle : `$pdo->exec(\"INSERT INTO produits (nom, prix) VALUES ('Clavier', 29.90)\");`",
               ],
             },

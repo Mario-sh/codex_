@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { del } from 'idb-keyval';
-import { CLE_BASES } from '../runtimes/php/moteur-php';
+import { CLE_BASES } from '../runtimes/php/cles';
 import { effacerCles, ecrire, lire } from '../stockage';
 
 /**

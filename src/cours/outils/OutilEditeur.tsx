@@ -34,19 +34,26 @@ export function OutilEditeur({ langage, etat, code, surChangement, verrou, surEx
     execution.current = { sortie: '', entrees: [] };
     let erreur = '';
     if (langage !== 'python') ajouter('systeme', 'Compilation…\n');
-    const issue = await moteur.executer(code, {
-      sortie: (t) => {
-        execution.current.sortie += t;
-        ajouter('sortie', t);
-      },
-      erreur: (t) => {
-        erreur += t;
-        ajouter('erreur', t);
-      },
-      demandeSaisie: () => setAttente(true),
-    });
+    const issue = await moteur
+      .executer(code, {
+        sortie: (t) => {
+          execution.current.sortie += t;
+          ajouter('sortie', t);
+        },
+        erreur: (t) => {
+          erreur += t;
+          ajouter('erreur', t);
+        },
+        demandeSaisie: () => setAttente(true),
+      })
+      // Le moteur n'a pas pu (re)démarrer : son message dit quoi faire.
+      .catch((e: unknown) => (e instanceof Error ? e : new Error(String(e))));
     setEnCours(false);
     setAttente(false);
+    if (issue instanceof Error) {
+      ajouter('erreur', `${issue.message}\n`);
+      return;
+    }
     const fin = messageFin(issue);
     if (fin) ajouter(issue.statut === 'erreur' ? 'erreur' : 'systeme', `${fin}\n`);
     await surExecution({ code, sortie: execution.current.sortie, erreur, issue, entrees: execution.current.entrees });

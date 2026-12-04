@@ -6,7 +6,8 @@ import { porteeWorker } from '../worker-scope';
  * Servi par jsDelivr (~20 Mo compressés, mis en cache par le navigateur après la 1re fois).
  */
 const CLANG_VERSION = '22.0.0-git20695-13';
-const CLANG_URL = `https://cdn.jsdelivr.net/npm/@yowasp/clang@${CLANG_VERSION}/gen/bundle.js`;
+const CLANG_DOSSIER = `https://cdn.jsdelivr.net/npm/@yowasp/clang@${CLANG_VERSION}/gen/`;
+const CLANG_URL = `${CLANG_DOSSIER}bundle.js`;
 
 export type LangageC = 'c' | 'cpp';
 
@@ -17,6 +18,7 @@ export type MessageClang =
   | { type: 'compile'; id: number; ok: boolean; diagnostics: string; wasm: Uint8Array | null };
 
 type Arbre = { [nom: string]: Arbre | string | Uint8Array };
+type ProgressionYowasp = (e: { totalLength: number; doneLength: number }) => void;
 interface ModuleClang {
   runClang: (
     args: string[],
@@ -24,9 +26,10 @@ interface ModuleClang {
     options?: {
       stdout?: ((o: Uint8Array | null) => void) | null;
       stderr?: ((o: Uint8Array | null) => void) | null;
-      fetchProgress?: (e: { totalLength: number; doneLength: number }) => void;
     },
   ) => Promise<Arbre>;
+  /** Avec `args` à null : télécharge seulement les fichiers du compilateur, en suivant la progression. */
+  runLLVM: (args: null, fichiers: Arbre, options: { fetchProgress: ProgressionYowasp }) => Promise<unknown>;
   Exit: new (...args: never[]) => Error & { code: number };
 }
 
@@ -48,7 +51,36 @@ const OPTIONS: Record<LangageC, { pilote: string; source: string; runtime: strin
 
 let clang: ModuleClang | null = null;
 
-async function compiler(langage: LangageC, code: string, surProgression?: (fait: number, total: number) => void) {
+/**
+ * Taille téléchargée de chaque fichier du compilateur (compressé : environ 20 Mo en tout), lue dans
+ * l'en-tête Content-Length. YoWASP ne compte que les octets décompressés (environ 100 Mo) : on s'en sert
+ * pour la proportion, et de ces tailles pour afficher les Mo réellement téléchargés.
+ * Le remplacement de fetch doit précéder l'import de YoWASP, qui garde la fonction à son chargement.
+ */
+const taillesTelechargees = new Map<string, number>();
+const fetchNatif = globalThis.fetch.bind(globalThis);
+globalThis.fetch = async (entree: RequestInfo | URL, init?: RequestInit) => {
+  const reponse = await fetchNatif(entree, init);
+  const url = typeof entree === 'string' ? entree : entree instanceof URL ? entree.href : entree.url;
+  const taille = Number(reponse.headers.get('content-length'));
+  if (url.startsWith(CLANG_DOSSIER) && taille > 0) taillesTelechargees.set(url, taille);
+  return reponse;
+};
+
+const enMo = (octets: number) => Math.round(octets / 1e6);
+
+/**
+ * « Téléchargement du compilateur C/C++ : 8 / 20 Mo (une seule fois) », ou sans les Mo si la taille est inconnue.
+ * Court : l'indicateur tient dans la barre d'outils, à côté du bouton Exécuter.
+ * « Une seule fois » : le navigateur garde ensuite les fichiers dans son cache.
+ */
+function etapeTelechargement(proportion: number | null): string {
+  const total = [...taillesTelechargees.values()].reduce((a, b) => a + b, 0);
+  if (proportion === null || total === 0) return 'Téléchargement du compilateur C/C++…';
+  return `Téléchargement du compilateur C/C++ : ${enMo(proportion * total)} / ${enMo(total)} Mo (une seule fois)`;
+}
+
+async function compiler(langage: LangageC, code: string) {
   const o = OPTIONS[langage];
   const decodeur = new TextDecoder();
   let diagnostics = '';
@@ -82,7 +114,6 @@ async function compiler(langage: LangageC, code: string, surProgression?: (fait:
         stderr: (octets) => {
           if (octets) diagnostics += decodeur.decode(octets, { stream: true });
         },
-        fetchProgress: surProgression ? (e) => surProgression(e.doneLength, e.totalLength) : undefined,
       },
     );
     const wasm = fichiers['programme.wasm'];
@@ -97,14 +128,23 @@ portee.onmessage = async (event) => {
   const message = event.data;
   if (message.type === 'init') {
     try {
-      envoyer({ type: 'progression', etape: 'Téléchargement du compilateur C/C++…', progression: null });
+      envoyer({ type: 'progression', etape: etapeTelechargement(null), progression: null });
       clang = (await import(/* @vite-ignore */ CLANG_URL)) as ModuleClang;
-      // Compilation « à blanc » : télécharge et prépare le compilateur une fois pour toutes.
-      await compiler('c', 'int main(void) { return 0; }\n', (fait, total) => {
-        const progression = total > 0 ? fait / total : null;
-        const etape = progression !== null && progression >= 1 ? 'Préparation du compilateur…' : 'Téléchargement du compilateur C/C++…';
-        envoyer({ type: 'progression', etape, progression });
+      // Téléchargement d'abord, à part : runClang ne transmet pas la progression à YoWASP.
+      let dernierCentieme = -1;
+      await clang.runLLVM(null, {}, {
+        fetchProgress: ({ doneLength, totalLength }) => {
+          const progression = totalLength > 0 ? Math.min(doneLength / totalLength, 1) : null;
+          // Un message par centième au plus : la page n'a pas à se redessiner à chaque morceau reçu.
+          const centieme = progression === null ? -1 : Math.floor(progression * 100);
+          if (centieme === dernierCentieme) return;
+          dernierCentieme = centieme;
+          envoyer({ type: 'progression', etape: etapeTelechargement(progression), progression });
+        },
       });
+      // Compilation « à blanc » : prépare le compilateur une fois pour toutes.
+      envoyer({ type: 'progression', etape: 'Préparation du compilateur…', progression: null });
+      await compiler('c', 'int main(void) { return 0; }\n');
       envoyer({ type: 'pret' });
     } catch (e) {
       envoyer({ type: 'echec-chargement', message: String(e) });
