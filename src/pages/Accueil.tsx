@@ -1,10 +1,15 @@
 import { couleurDe, NOM_SITE, SLOGAN } from '../composants/Commun';
+import { TerminalAnime } from '../composants/TerminalAnime';
 import { LIGNES, type Ligne } from '../content/parcours';
 import { COURS, toutesLesPages } from '../cours';
 import { pageDeReprise } from '../cours/acces';
 import { dernierePage, etatDePage, useProgression } from '../cours/progression';
 import { useProfil } from '../profil';
 import { liens } from '../routeur';
+
+const DEPOT = 'https://github.com/Mario-sh/codex_';
+const FUTURECODER = 'https://futurecoder.io';
+const AUTEUR = 'https://mariolokossou.com';
 
 function CarteParcours({ ligne }: { ligne: Ligne }) {
   const progression = useProgression();
@@ -49,6 +54,80 @@ const ATOUTS = [
   'Python, C/C++ et PHP + MySQL, directement dans le navigateur : rien à installer',
 ];
 
+/** Les fonctions du site, chacune avec une vraie capture d'écran. */
+const FONCTIONS = [
+  {
+    titre: 'Du code dès la première page',
+    texte:
+      "Quelques lignes d'explication, puis c'est à vous : vous écrivez votre programme dans l'éditeur, à côté de la leçon, et vous l'exécutez. Chaque étape est vérifiée automatiquement, et la suite s'ouvre quand votre code fait ce qui est demandé.",
+    image: '1-lecon',
+    alt: 'Une leçon de C : le texte à gauche, le programme et sa console à droite, et la page terminée.',
+  },
+  {
+    titre: 'Des indices, jamais la solution toute faite',
+    texte:
+      "Bloqué ? Les indices arrivent un par un. S'ils ne suffisent pas, seules les lignes qui vous restent à écrire s'affichent, dans le désordre : à vous de les remettre en ordre.",
+    image: '2-indices',
+    alt: "Trois indices, puis les lignes restantes d'une fonction Python, mélangées, à remettre dans l'ordre.",
+  },
+  {
+    titre: "Des erreurs qui s'expliquent",
+    texte:
+      "Le vrai message de Python ou du compilateur reste affiché, et les erreurs les plus fréquentes sont expliquées en une phrase : ce qui ne va pas, et où regarder.",
+    image: '3-erreur',
+    alt: "Une IndentationError dans la console, et son explication en français sous l'exercice.",
+  },
+  {
+    titre: 'PHP et MySQL, sans serveur à installer',
+    texte:
+      "Votre site s'affiche dans un navigateur intégré, et une base MySQL simulée garde vos tables d'une exécution à l'autre. L'éditeur libre permet aussi d'essayer vos propres programmes en Python, en C, en C++ ou en PHP.",
+    image: '4-php',
+    alt: "L'éditeur libre PHP : le code d'un livre d'or à gauche, la page produite à droite.",
+  },
+  {
+    titre: 'Votre progression, sans compte',
+    texte:
+      'Le tableau de bord montre où vous en êtes dans chaque parcours. Exportez votre progression pour la retrouver sur un autre appareil, ou téléchargez vos solutions pour les publier sur GitHub.',
+    image: '5-progression',
+    alt: 'Le tableau de bord : avancement du parcours Python, chapitre par chapitre.',
+  },
+];
+
+const QUESTIONS = [
+  {
+    question: 'Faut-il créer un compte ?',
+    reponse:
+      "Non. À la première visite, Codex_ vous demande seulement un nom d'utilisateur. Ce nom et votre progression restent dans ce navigateur : rien n'est envoyé à un serveur.",
+  },
+  {
+    question: 'Comment retrouver ma progression sur un autre appareil ?',
+    reponse:
+      "Depuis le tableau de bord, exportez votre progression dans un fichier, puis importez-le sur l'autre appareil. Pensez-y aussi avant d'effacer les données de votre navigateur.",
+  },
+  {
+    question: 'Par quel parcours commencer ?',
+    reponse:
+      "Si vous n'avez jamais programmé, commencez par Python : le parcours part de zéro. Le C convient si vous voulez comprendre la mémoire et la machine ; PHP et MySQL, si vous voulez construire des sites. Les parcours sont indépendants.",
+  },
+  {
+    question: 'Ai-je quelque chose à installer ?',
+    reponse:
+      "Non. Python, le compilateur C et PHP fonctionnent dans le navigateur, grâce à WebAssembly. Un navigateur récent suffit : Chrome, Edge, Firefox ou Safari. Un ordinateur reste plus confortable qu'un téléphone pour écrire du code.",
+  },
+  {
+    question: 'Est-ce vraiment gratuit ?',
+    reponse: 'Oui, entièrement et sans publicité. Le code du site est open source, sous licence MIT, et publié sur GitHub.',
+  },
+];
+
+function IconeGithub() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="icone-github">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
+
 export function Accueil() {
   const profil = useProfil();
   return (
@@ -87,16 +166,10 @@ export function Accueil() {
             </a>
           </div>
         </div>
-        <svg className="accueil__terminal" viewBox="0 0 160 120" aria-hidden="true">
-          <rect x="6" y="6" width="148" height="108" rx="12" />
-          <path d="M6 30h148" />
-          <circle cx="118" cy="18" r="5" />
-          <circle cx="134" cy="18" r="5" />
-          <path d="M28 56l16 14-16 14M54 88h30" className="accueil__invite" />
-        </svg>
+        <TerminalAnime />
       </section>
 
-      <section id="parcours" className="accueil__parcours">
+      <section id="parcours" className="accueil__parcours accueil__section">
         <h2>{profil ? `${profil.nom}, choisissez votre parcours` : 'Choisissez votre parcours'}</h2>
         <p className="accueil__intro">
           Chaque parcours est indépendant. Votre progression est enregistrée dans ce navigateur : vous pouvez fermer la page et
@@ -118,9 +191,106 @@ export function Accueil() {
         </div>
       </section>
 
+      <section className="accueil__section" aria-labelledby="fonctions">
+        <h2 id="fonctions">Apprendre en écrivant du code</h2>
+        <p className="accueil__intro">Chaque page alterne de courtes explications et des exercices. Voici ce qui vous attend.</p>
+        <div className="fonctions">
+          {FONCTIONS.map((f) => (
+            <article key={f.image} className="fonction">
+              <div className="fonction__texte">
+                <h3>{f.titre}</h3>
+                <p>{f.texte}</p>
+              </div>
+              <figure className="fonction__capture">
+                <img src={`${import.meta.env.BASE_URL}accueil/${f.image}.webp`} alt={f.alt} width={1440} height={900} loading="lazy" decoding="async" />
+              </figure>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="accueil__section accueil__pourquoi" aria-labelledby="pourquoi">
+        <h2 id="pourquoi">Pourquoi Codex_</h2>
+        <div className="accueil__colonnes">
+          <p>
+            On apprend à programmer en programmant. Lire un cours ou regarder une vidéo ne suffit pas : il faut écrire du code,
+            se tromper, comprendre pourquoi, puis recommencer.
+          </p>
+          <p>
+            <a href={FUTURECODER} target="_blank" rel="noopener noreferrer">
+              futurecoder
+            </a>{' '}
+            applique cette méthode à Python. Codex_ l'étend à trois langages, en français, avec un objectif : apprendre la
+            programmation, la logique et la résolution de problèmes.
+          </p>
+          <p>
+            Le site est gratuit, sans publicité et open source. Tout s'exécute dans votre navigateur : rien à installer, aucun
+            compte à créer.
+          </p>
+        </div>
+      </section>
+
+      <section className="accueil__section" aria-labelledby="questions">
+        <h2 id="questions">Questions fréquentes</h2>
+        <div className="questions">
+          {QUESTIONS.map((q) => (
+            <details key={q.question} className="question">
+              <summary>
+                {q.question}
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </summary>
+              <p>{q.reponse}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="accueil__section" aria-labelledby="contribuer">
+        <div className="contribuer">
+          <div>
+            <h2 id="contribuer">Contribuer</h2>
+            <p>
+              Codex_ est open source. Une erreur dans une leçon, une explication à améliorer, un exercice à proposer ? Ouvrez
+              un ticket ou proposez une modification sur GitHub.
+            </p>
+          </div>
+          <a className="bouton bouton--clair bouton--grand" href={DEPOT} target="_blank" rel="noopener noreferrer">
+            <IconeGithub />
+            Voir le dépôt sur GitHub
+          </a>
+        </div>
+      </section>
+
       <footer className="pied">
-        <p>{NOM_SITE} : un site gratuit et open source pour apprendre la programmation et la résolution de problèmes.</p>
-        <p>Tout le code s'exécute dans votre navigateur, grâce à Pyodide, Clang (YoWASP) et PHP-wasm.</p>
+        <div className="pied__haut">
+          <p className="pied__marque">
+            {NOM_SITE} : un site gratuit et open source pour apprendre la programmation et la résolution de problèmes.
+          </p>
+          <ul className="pied__liens">
+            <li>
+              <a href={DEPOT} target="_blank" rel="noopener noreferrer">
+                <IconeGithub />
+                Code source sur GitHub
+              </a>
+            </li>
+            <li>
+              <a href={FUTURECODER} target="_blank" rel="noopener noreferrer">
+                Inspiré de futurecoder
+              </a>
+            </li>
+            <li>
+              <a href={liens.progression}>Votre progression</a>
+            </li>
+          </ul>
+        </div>
+        <div className="pied__bas">
+          <a className="pied__auteur" href={AUTEUR} target="_blank" rel="noopener noreferrer">
+            Réalisé par Mario Dylane LOKOSSOU
+          </a>
+          <p>Le code s'exécute dans votre navigateur grâce à Pyodide, Clang (YoWASP) et PHP-wasm.</p>
+        </div>
       </footer>
     </main>
   );
