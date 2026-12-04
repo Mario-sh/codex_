@@ -367,7 +367,7 @@ kbd {
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   height: var(--hauteur-entete);
   padding-inline: var(--gouttiere);
   background: var(--nuit);
@@ -426,21 +426,26 @@ kbd {
 
 .site-nav {
   display: flex;
+  flex: 1;
+  align-items: center;
   gap: 4px;
-  margin-left: auto;
-  overflow-x: auto;
+  min-width: 0;
 }
 
 .site-nav a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-radius: 999px;
   color: #d6d2e3;
   font-size: 0.92rem;
   font-weight: 500;
   white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .site-nav a:hover {
@@ -455,6 +460,27 @@ kbd {
   color: #fff;
 }
 
+/* Les trois parcours, groupés comme un sélecteur. */
+.site-nav__parcours {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+  margin-left: 12px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.site-nav__parcours a {
+  padding: 5px 12px;
+}
+
+.site-nav__parcours a[aria-current='page'] {
+  background: color-mix(in srgb, var(--couleur) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--couleur) 70%, transparent);
+}
+
 .site-nav .point {
   width: 9px;
   height: 9px;
@@ -462,6 +488,143 @@ kbd {
   border-radius: 50%;
   background: var(--couleur);
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.12);
+}
+
+.site-nav__lien svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-nav__progression {
+  padding-left: 5px !important;
+}
+
+.site-nav .avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--vert);
+  color: var(--nuit);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.site-nav .site-nav__github {
+  padding: 8px;
+}
+
+.site-nav__github .icone-github {
+  width: 19px;
+  height: 19px;
+}
+
+.site-nav__libelle-menu {
+  display: none;
+}
+
+.site-menu {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.site-menu:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.site-menu svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* Téléphones et petites tablettes : la navigation passe dans un menu déroulant. */
+@media (max-width: 860px) {
+  .site-menu {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px var(--gouttiere) 16px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    background: var(--nuit);
+    box-shadow: 0 24px 40px -16px rgb(0 0 0 / 0.7);
+  }
+
+  .site-entete[data-menu='ouvert'] .site-nav {
+    display: flex;
+    animation: menu-apparait 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .site-nav__parcours {
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 6px;
+    padding: 0 0 8px;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 0;
+    background: none;
+  }
+
+  .site-nav a,
+  .site-nav__parcours a {
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  .site-nav .site-nav__github {
+    padding: 11px 12px;
+  }
+
+  .site-nav__libelle-menu {
+    display: inline;
+  }
+}
+
+@keyframes menu-apparait {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-entete[data-menu='ouvert'] .site-nav {
+    animation: none;
+  }
 }
 
 /* ---------------------------------------------------------------- Accueil */
@@ -476,51 +639,27 @@ kbd {
   color-scheme: dark;
 }
 
-/* Trois « lignes » de métro qui dérivent lentement derrière le titre. */
+/* Ciel étoilé : voir composants/Constellations.tsx. Fixe, derrière tout le contenu de l'accueil. */
+.constellations {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Un halo très léger derrière l'intro, pour lui donner du relief sur le ciel. */
 .accueil::before {
   content: '';
   position: absolute;
   z-index: -1;
-  top: -160px;
-  right: -12%;
-  width: 78%;
-  height: 860px;
+  top: -200px;
+  right: -10%;
+  width: 70%;
+  height: 900px;
   pointer-events: none;
-  background:
-    linear-gradient(
-      118deg,
-      transparent 34%,
-      rgb(45 107 214 / 0.3) calc(34% + 1px),
-      rgb(45 107 214 / 0.3) calc(34% + 3px),
-      transparent calc(34% + 4px)
-    ),
-    linear-gradient(
-      118deg,
-      transparent 41%,
-      rgb(15 132 104 / 0.34) calc(41% + 1px),
-      rgb(15 132 104 / 0.34) calc(41% + 3px),
-      transparent calc(41% + 4px)
-    ),
-    linear-gradient(
-      118deg,
-      transparent 48%,
-      rgb(106 79 200 / 0.38) calc(48% + 1px),
-      rgb(106 79 200 / 0.38) calc(48% + 3px),
-      transparent calc(48% + 4px)
-    ),
-    radial-gradient(closest-side at 62% 42%, rgb(106 79 200 / 0.16), transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
-  mask-image: linear-gradient(to bottom, #000 45%, transparent 92%);
-  animation: lignes-derive 26s ease-in-out infinite alternate;
-}
-
-@keyframes lignes-derive {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-48px, 28px, 0);
-  }
+  background: radial-gradient(closest-side, rgb(106 79 200 / 0.14), transparent);
 }
 
 .accueil__hero {
@@ -2794,9 +2933,6 @@ kbd {
 
 /* ------------------------------------------------------------ Tableau de bord de la progression */
 
-.site-nav .site-nav__progression {
-  margin-left: 8px;
-}
 
 .jauge {
   height: 6px;
@@ -3063,26 +3199,8 @@ kbd {
 }
 
 @media (max-width: 560px) {
-  .site-entete {
-    position: relative;
-    flex-wrap: wrap;
-    height: auto;
-    padding-block: 8px;
-    row-gap: 6px;
-  }
-
-  .site-nav {
-    width: 100%;
-    margin-left: -6px;
-  }
-
-  .site-nav a {
-    padding-inline: 9px;
-  }
-
   .accueil::before {
     width: 120%;
-    opacity: 0.6;
   }
 
   .accueil__actions .bouton--grand {
@@ -3121,22 +3239,6 @@ kbd {
   }
 }
 
-/* Téléphones : les quatre liens de l'en-tête tiennent sur une ligne. */
-@media (max-width: 480px) {
-  .site-nav {
-    gap: 0;
-  }
-
-  .site-nav a {
-    gap: 6px;
-    padding: 5px 8px;
-    font-size: 0.88rem;
-  }
-
-  .site-nav .site-nav__progression {
-    margin-left: 2px;
-  }
-}
 
 /* ------------------------------------------------------------ Nom d'utilisateur */
 
@@ -3652,4 +3754,9 @@ kbd {
 .accueil ::selection {
   background: color-mix(in srgb, var(--vert) 40%, transparent);
   color: #fff;
+}
+
+/* Dans l'en-tête, le « _ » reste fixe : un seul curseur clignote à l'écran, celui du titre. */
+.logo .curseur {
+  animation: none;
 }
