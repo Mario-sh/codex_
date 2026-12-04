@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { FormulaireNom } from '../composants/Bienvenue';
 import { BoutonConfirme, couleurDe } from '../composants/Commun';
 import { SauvegardeProgression } from '../composants/SauvegardeProgression';
 import { LIGNES, type Ligne } from '../content/parcours';
@@ -5,6 +7,7 @@ import { COURS, toutesLesPages } from '../cours';
 import { pageDeReprise } from '../cours/acces';
 import { dernierePage, effacerProgression, etatDePage, useProgression, type Progression } from '../cours/progression';
 import type { Chapitre, Cours } from '../cours/types';
+import { useProfil } from '../profil';
 import { liens } from '../routeur';
 
 function Barre({ fait, total, libelle }: { fait: number; total: number; libelle: string }) {
@@ -133,6 +136,8 @@ function DernieresPages({ progression }: { progression: Progression }) {
 /** Tableau de bord : avancement de chaque parcours, sauvegarde et remise à zéro. */
 export function PageProgression() {
   const progression = useProgression();
+  const profil = useProfil();
+  const [modifierNom, setModifierNom] = useState(false);
   const totaux = LIGNES.map((ligne) => {
     const cours = COURS[ligne.id];
     return compter(cours, progression, cours.chapitres.filter((c) => !c.module));
@@ -151,6 +156,18 @@ export function PageProgression() {
       <header className="toc__entete">
         <div className="toc__largeur">
           <h1>Votre progression</h1>
+          {profil &&
+            (modifierNom ? (
+              <FormulaireNom initial={profil.nom} libelleBouton="Enregistrer" autoFocus surFin={() => setModifierNom(false)} />
+            ) : (
+              <p className="tableau__profil">
+                <strong>{profil.nom}</strong>, sur Codex_ depuis le{' '}
+                {new Date(profil.depuis).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.{' '}
+                <button type="button" className="lien-bouton" onClick={() => setModifierNom(true)}>
+                  Modifier le nom
+                </button>
+              </p>
+            ))}
           <p className="toc__intro">
             {finies === 0
               ? "Vous n'avez pas encore terminé de page. Choisissez un parcours pour commencer."
@@ -179,8 +196,9 @@ export function PageProgression() {
         <section aria-labelledby="zero">
           <h2 id="zero">Recommencer à zéro</h2>
           <p className="tableau__texte">
-            Efface la progression et le code enregistrés dans ce navigateur. Exportez d'abord votre progression si vous voulez
-            pouvoir la retrouver. Cliquez une seconde fois pour confirmer.
+            Efface la progression et le code enregistrés dans ce navigateur (« Tout effacer » efface aussi votre nom
+            d'utilisateur). Exportez d'abord votre progression si vous voulez pouvoir la retrouver. Cliquez une seconde fois
+            pour confirmer.
           </p>
           <div className="tableau__effacer">
             {LIGNES.map((ligne) => (

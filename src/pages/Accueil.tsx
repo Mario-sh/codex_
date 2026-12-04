@@ -3,6 +3,7 @@ import { LIGNES, type Ligne } from '../content/parcours';
 import { COURS, toutesLesPages } from '../cours';
 import { pageDeReprise } from '../cours/acces';
 import { dernierePage, etatDePage, useProgression } from '../cours/progression';
+import { useProfil } from '../profil';
 import { liens } from '../routeur';
 
 function CarteParcours({ ligne }: { ligne: Ligne }) {
@@ -49,6 +50,7 @@ const ATOUTS = [
 ];
 
 export function Accueil() {
+  const profil = useProfil();
   return (
     <main className="accueil">
       <section className="accueil__hero">
@@ -95,7 +97,7 @@ export function Accueil() {
       </section>
 
       <section id="parcours" className="accueil__parcours">
-        <h2>Choisissez votre parcours</h2>
+        <h2>{profil ? `${profil.nom}, choisissez votre parcours` : 'Choisissez votre parcours'}</h2>
         <p className="accueil__intro">
           Chaque parcours est indépendant. Votre progression est enregistrée dans ce navigateur : vous pouvez fermer la page et
           reprendre plus tard.

@@ -2,6 +2,7 @@ import { COURS } from './cours';
 import { etatDePage, type Progression } from './cours/progression';
 import type { PageCours } from './cours/types';
 import { LIGNES } from './content/parcours';
+import { lireProfil } from './profil';
 import { exporterDonnees, lire } from './stockage';
 import { creerZip } from './zip';
 
@@ -69,8 +70,9 @@ export function fichiersDesSolutions(date = new Date()): Record<string, string> 
 
 function readme(sommaire: { nom: string; pages: PageExportee[] }[], date: Date): string {
   const jour = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const nom = lireProfil()?.nom;
   const lignes = [
-    '# Parcours Codex_',
+    nom ? `# Parcours Codex_ de ${nom}` : '# Parcours Codex_',
     '',
     `Mes solutions aux exercices de Codex_, un site pour apprendre à programmer en écrivant du code (https://github.com/Mario-sh/codex_).`,
     '',

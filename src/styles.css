@@ -3174,3 +3174,96 @@ kbd {
     margin-left: 2px;
   }
 }
+
+/* ------------------------------------------------------------ Nom d'utilisateur */
+
+.bienvenue {
+  width: min(460px, calc(100vw - 32px));
+  margin: auto;
+  padding: 28px 28px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+  color: var(--encre, #212529);
+}
+
+.bienvenue::backdrop {
+  background: rgb(15 13 24 / 0.75);
+}
+
+.bienvenue h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+}
+
+.bienvenue p {
+  margin: 0 0 1rem;
+}
+
+.bienvenue .bienvenue__note {
+  margin: 1rem 0 0;
+  color: var(--muet);
+  font-size: 0.88rem;
+}
+
+.formulaire-nom label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.formulaire-nom__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.formulaire-nom input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #ced4da;
+  border-radius: var(--rayon);
+  background: #fff;
+  color: #212529;
+  font: inherit;
+}
+
+.formulaire-nom input:focus-visible {
+  outline: 2px solid var(--bleu);
+  outline-offset: 1px;
+}
+
+.formulaire-nom input[aria-invalid='true'] {
+  border-color: var(--rouge);
+}
+
+.formulaire-nom__erreur {
+  margin: 6px 0 0;
+  color: var(--rouge);
+  font-size: 0.9rem;
+}
+
+.toc__entete .formulaire-nom {
+  max-width: 460px;
+  margin-top: 0.75rem;
+}
+
+.toc__entete .formulaire-nom__erreur {
+  color: #ffa8a8;
+}
+
+.tableau__profil {
+  margin-top: 0.5rem;
+  color: #ced4da;
+}
+
+.tableau__profil strong {
+  color: #fff;
+}
+
+.tableau__profil .lien-bouton {
+  color: #fff;
+}

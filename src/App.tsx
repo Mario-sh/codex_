@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Bienvenue } from './composants/Bienvenue';
 import { EnteteSite, NOM_SITE } from './composants/Commun';
 import { trouverLigne } from './content/parcours';
 import { localiserPage, type PageLocalisee } from './cours';
@@ -10,6 +11,7 @@ import { EditeurLibrePhp } from './pages/EditeurLibrePhp';
 import { PageCours } from './pages/PageCours';
 import { PageLigne } from './pages/PageLigne';
 import { PageProgression } from './pages/PageProgression';
+import { useProfil } from './profil';
 import { liens, useRoute, type Route } from './routeur';
 
 function Introuvable() {
@@ -94,6 +96,7 @@ function Contenu({ route }: { route: Route }) {
 
 export function App() {
   const route = useRoute();
+  const profil = useProfil();
   useEffect(() => {
     document.title = titreDe(route);
   }, [route]);
@@ -101,6 +104,7 @@ export function App() {
     <>
       {route.page !== 'cours' && <EnteteSite route={route} />}
       <Contenu route={route} />
+      {!profil && <Bienvenue />}
     </>
   );
 }
