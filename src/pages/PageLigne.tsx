@@ -140,10 +140,14 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
         </section>
         )}
 
-        <p className="toc__sauvegarde">
-          Votre progression reste dans ce navigateur.{' '}
-          <a href={liens.progression}>Voir le tableau de bord, la sauvegarder ou la remettre à zéro</a>
-        </p>
+        <div className="bandeau-progression">
+          <p>
+            Votre progression reste dans ce navigateur. Le tableau de bord permet de la sauvegarder ou de la remettre à zéro.
+          </p>
+          <a className="bouton bouton--clair" href={liens.progression}>
+            Voir votre progression
+          </a>
+        </div>
       </div>
     </main>
   );

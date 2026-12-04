@@ -107,10 +107,15 @@ export function Accueil() {
             <CarteParcours key={ligne.id} ligne={ligne} />
           ))}
         </div>
-        <p className="accueil__sauvegarde">
-          Pas besoin de compte : votre progression reste dans ce navigateur.{' '}
-          <a href={liens.progression}>Voir votre progression, la sauvegarder ou la remettre à zéro</a>
-        </p>
+        <div className="bandeau-progression">
+          <p>
+            Pas besoin de compte : votre progression reste dans ce navigateur. Le tableau de bord permet aussi de la sauvegarder
+            ou de la remettre à zéro.
+          </p>
+          <a className="bouton bouton--clair" href={liens.progression}>
+            Voir votre progression
+          </a>
+        </div>
       </section>
 
       <footer className="pied">
