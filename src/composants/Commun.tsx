@@ -49,6 +49,9 @@ export function EnteteSite({ route }: { route: Route }) {
             {ligne.pastille}
           </a>
         ))}
+        <a className="site-nav__progression" href={liens.progression} aria-current={route.page === 'progression' ? 'page' : undefined}>
+          Progression
+        </a>
       </nav>
     </header>
   );

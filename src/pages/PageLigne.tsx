@@ -1,6 +1,5 @@
 import { couleurDe, Pastille } from '../composants/Commun';
 import type { Ligne } from '../content/parcours';
-import { SauvegardeProgression } from '../composants/SauvegardeProgression';
 import { COURS, toutesLesPages } from '../cours';
 import { pageDeReprise, pageOuverte } from '../cours/acces';
 import { dernierePage, etatDePage, useProgression } from '../cours/progression';
@@ -10,7 +9,8 @@ import { liens } from '../routeur';
 export function PageLigne({ ligne }: { ligne: Ligne }) {
   const cours = COURS[ligne.id];
   const progression = useProgression();
-  const pages = toutesLesPages(cours).map((p) => p.page);
+  // Le module facultatif (piscine…) ne compte pas dans l'avancement du parcours.
+  const pages = toutesLesPages(cours).filter((p) => !p.chapitre.module).map((p) => p.page);
   const finies = pages.filter((p) => etatDePage(progression, ligne.id, p.id).terminee).length;
   const derniere = dernierePage(ligne.id);
   const reprise = pageDeReprise(cours, progression, derniere);
@@ -55,6 +55,7 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
         <h2>Table des matières</h2>
         <p className="toc__compte">
           {finies} page{finies > 1 ? 's' : ''} terminée{finies > 1 ? 's' : ''} sur {pages.length}
+          {cours.modules?.length ? ' (hors module facultatif)' : ''}
         </p>
         <p className="toc__aide">Les pages s'ouvrent dans l'ordre : terminez une page pour ouvrir la suivante.</p>
         {cours.chapitres.map((chapitre, c) => {
@@ -139,14 +140,10 @@ export function PageLigne({ ligne }: { ligne: Ligne }) {
         </section>
         )}
 
-        <section className="toc__sauvegarde" aria-labelledby="sauvegarde">
-          <h2 id="sauvegarde">Votre progression</h2>
-          <p>
-            Pas besoin de compte : elle reste dans ce navigateur. Exportez-la pour la retrouver sur un autre appareil, ou
-            téléchargez vos solutions pour les publier sur GitHub.
-          </p>
-          <SauvegardeProgression />
-        </section>
+        <p className="toc__sauvegarde">
+          Votre progression reste dans ce navigateur.{' '}
+          <a href={liens.progression}>Voir le tableau de bord, la sauvegarder ou la remettre à zéro</a>
+        </p>
       </div>
     </main>
   );

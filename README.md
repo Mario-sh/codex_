@@ -133,11 +133,13 @@ pour PHP, `ctx.requete()` et `ctx.sql()` interrogent le serveur et la base simul
 
 ## Mettre le site en ligne gratuitement
 
-Le site est 100 % statique. Sur [Cloudflare Pages](https://pages.cloudflare.com) (ou Netlify) :
+Le site est 100 % statique. Il est publié sur [Cloudflare Pages](https://pages.cloudflare.com), dont l'offre gratuite suffit.
 
-1. Reliez ce dépôt GitHub.
-2. Commande de build : `npm run build`, dossier publié : `dist`.
-3. Le fichier `public/_headers` active automatiquement l'isolation cross-origin.
+1. Connectez-vous une fois avec `npx wrangler@4 login`.
+2. Publiez avec `npm run deploy` (construction, puis envoi du dossier `dist` vers le projet Cloudflare Pages `codex`).
+3. Le fichier `public/_headers` active l'isolation cross-origin, nécessaire pour que `input()` et `scanf` attendent la saisie.
+
+Sur un hébergeur qui ne permet pas de régler les en-têtes (GitHub Pages…), `public/isolation-sw.js` les ajoute : la page se recharge une fois à la première visite. Pour publier dans un sous-dossier, construisez avec `CODEX_BASE=/nom-du-dossier/ npm run build`.
 
 ## Contribuer
 

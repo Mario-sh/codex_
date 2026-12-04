@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { ecrire, lire } from '../stockage';
+import { del } from 'idb-keyval';
+import { CLE_BASES } from '../runtimes/php/moteur-php';
+import { effacerCles, ecrire, lire } from '../stockage';
 
 /**
  * Progression de l'élève, gardée dans le navigateur (localStorage), comme sur futurecoder.
@@ -9,6 +11,8 @@ export interface EtatPage {
   /** Nombre d'étapes réussies sur cette page. */
   etapes: number;
   terminee: boolean;
+  /** Date (ISO) à laquelle la page a été terminée. */
+  fin?: string;
 }
 
 export type Progression = Record<string, EtatPage>;
@@ -52,7 +56,25 @@ export function validerEtape(ligne: string, page: string, nombreEtapes: number) 
   const cle = cleDePage(ligne, page);
   const actuel = cache[cle] ?? { etapes: 0, terminee: false };
   const etapes = Math.min(actuel.etapes + 1, nombreEtapes);
-  publier({ ...cache, [cle]: { etapes, terminee: etapes >= nombreEtapes } });
+  const terminee = etapes >= nombreEtapes;
+  const fin = terminee ? (actuel.fin ?? new Date().toISOString()) : undefined;
+  publier({ ...cache, [cle]: { etapes, terminee, ...(fin ? { fin } : {}) } });
+}
+
+/**
+ * Remet à zéro un parcours (ou tout le site si `ligne` est absent) : progression, dernière page ouverte,
+ * code enregistré des pages et, pour PHP, les bases de données simulées.
+ */
+export async function effacerProgression(ligne?: string) {
+  if (ligne) {
+    publier(Object.fromEntries(Object.entries(cache).filter(([cle]) => !cle.startsWith(`${ligne}/`))));
+    effacerCles(`derniere-page/${ligne}`);
+    effacerCles(`cours/${ligne}/`);
+  } else {
+    effacerCles('');
+    publier({});
+  }
+  if (!ligne || ligne === 'php') await del(CLE_BASES).catch(() => {});
 }
 
 export function recommencerPage(ligne: string, page: string) {

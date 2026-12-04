@@ -56,6 +56,15 @@ function clesDuSite(): string[] {
   return cles;
 }
 
+/** Efface les données du site dont la clé commence par `debut` (toutes si `debut` est vide). */
+export function effacerCles(debut: string): void {
+  try {
+    for (const cle of clesDuSite()) if (cle.startsWith(PREFIXE + debut)) window.localStorage.removeItem(cle);
+  } catch {
+    // Stockage indisponible : rien à effacer.
+  }
+}
+
 export function exporterDonnees(): Sauvegarde {
   const donnees: Record<string, unknown> = {};
   try {

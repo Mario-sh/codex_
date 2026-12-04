@@ -5,7 +5,7 @@ import PhpWorker from './php.worker?worker';
 
 export type { Fichiers, ReponseHttp };
 
-const CLE_BASES = 'mysql-simule/bases';
+export const CLE_BASES = 'mysql-simule/bases';
 
 export interface ColonneTable {
   Field: string;

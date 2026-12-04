@@ -9,6 +9,7 @@ import { EditeurLibreConsole } from './pages/EditeurLibreConsole';
 import { EditeurLibrePhp } from './pages/EditeurLibrePhp';
 import { PageCours } from './pages/PageCours';
 import { PageLigne } from './pages/PageLigne';
+import { PageProgression } from './pages/PageProgression';
 import { liens, useRoute, type Route } from './routeur';
 
 function Introuvable() {
@@ -58,6 +59,7 @@ function titreDe(route: Route): string {
     return ligne ? `Parcours ${ligne.nom} | ${NOM_SITE}` : NOM_SITE;
   }
   if (route.page === 'editeur') return `Éditeur libre | ${NOM_SITE}`;
+  if (route.page === 'progression') return `Votre progression | ${NOM_SITE}`;
   if (route.page === 'cours') {
     const l = localiserPage(route.ligne, route.id);
     return l ? `${l.page.titre} | ${NOM_SITE}` : NOM_SITE;
@@ -77,6 +79,8 @@ function Contenu({ route }: { route: Route }) {
       const l = localiserPage(route.ligne, route.id);
       return l ? <CoursOuVerrou key={`${route.ligne}/${route.id}`} localisee={l} route={route} /> : <Introuvable />;
     }
+    case 'progression':
+      return <PageProgression />;
     case 'editeur':
       if (route.langage === 'python' || route.langage === 'c' || route.langage === 'cpp') {
         return <EditeurLibreConsole key={route.langage} langage={route.langage} />;

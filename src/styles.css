@@ -2804,22 +2804,187 @@ kbd {
 
 .toc__sauvegarde {
   margin-top: 3rem;
-  padding-top: 1.75rem;
+  padding-top: 1.5rem;
   border-top: 1px solid rgb(255 255 255 / 0.15);
-}
-
-.toc__sauvegarde p,
-.accueil__sauvegarde p {
-  max-width: 70ch;
   color: #ced4da;
 }
 
 .accueil__sauvegarde {
-  margin-top: 2.5rem;
+  margin-top: 2rem;
+  color: var(--nuit-texte);
 }
 
-.accueil__sauvegarde h3 {
+.toc__sauvegarde a,
+.accueil__sauvegarde a {
   color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ Tableau de bord de la progression */
+
+.site-nav .site-nav__progression {
+  margin-left: 6px;
+  border-left: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 0 999px 999px 0;
+}
+
+.jauge {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.jauge > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vert);
+}
+
+.bilan {
+  margin-top: 1.5rem;
+  padding: 20px 22px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: var(--rayon);
+  background: var(--ardoise-carte);
+}
+
+.toc__corps > .bilan:first-child {
+  margin-top: 0;
+}
+
+.bilan__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.toc__corps .bilan__tete h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.bilan .point,
+.tableau__dernieres .point {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--couleur);
+}
+
+.bilan__chiffres {
+  margin: 10px 0 0;
+  color: #ced4da;
+}
+
+.bilan__chiffres strong {
+  color: #fff;
+}
+
+.bilan__chapitres {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bilan__chapitres li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 160px) 3.5rem;
+  align-items: center;
+  gap: 12px;
+  color: #ced4da;
+  font-size: 0.92rem;
+}
+
+.bilan__chapitres li[data-fini='true'] .bilan__chapitre {
+  color: #fff;
+}
+
+.bilan__chapitre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bilan__nombre {
+  color: #adb5bd;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bilan__module {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.bilan__module h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.tableau__texte,
+.tableau__vide {
+  max-width: 70ch;
+  color: #ced4da;
+}
+
+.tableau__dernieres {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tableau__dernieres li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.tableau__dernieres a {
+  color: var(--vert-toc);
+}
+
+.tableau__date {
+  color: #adb5bd;
+  font-size: 0.88rem;
+}
+
+.tableau__effacer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .bilan__chapitres li {
+    grid-template-columns: minmax(0, 1fr) 3.5rem;
+  }
+
+  .bilan__chapitres .jauge {
+    display: none;
+  }
 }
 
 .sauvegarde {

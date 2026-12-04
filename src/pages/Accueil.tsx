@@ -1,5 +1,4 @@
 import { couleurDe, NOM_SITE, SLOGAN } from '../composants/Commun';
-import { SauvegardeProgression } from '../composants/SauvegardeProgression';
 import { LIGNES, type Ligne } from '../content/parcours';
 import { COURS, toutesLesPages } from '../cours';
 import { pageDeReprise } from '../cours/acces';
@@ -9,7 +8,8 @@ import { liens } from '../routeur';
 function CarteParcours({ ligne }: { ligne: Ligne }) {
   const progression = useProgression();
   const cours = COURS[ligne.id];
-  const pages = toutesLesPages(cours).map((p) => p.page);
+  // Le module facultatif (piscine…) ne compte pas dans l'avancement du parcours.
+  const pages = toutesLesPages(cours).filter((p) => !p.chapitre.module).map((p) => p.page);
   const finies = pages.filter((p) => etatDePage(progression, ligne.id, p.id).terminee).length;
   const derniere = dernierePage(ligne.id);
   const reprise = pageDeReprise(cours, progression, derniere);
@@ -105,14 +105,10 @@ export function Accueil() {
             <CarteParcours key={ligne.id} ligne={ligne} />
           ))}
         </div>
-        <section className="accueil__sauvegarde" aria-labelledby="changer-appareil">
-          <h3 id="changer-appareil">Votre progression</h3>
-          <p>
-            Pas besoin de compte : elle reste dans ce navigateur. Exportez-la pour la retrouver sur un autre appareil, ou
-            téléchargez vos solutions pour les publier sur GitHub.
-          </p>
-          <SauvegardeProgression />
-        </section>
+        <p className="accueil__sauvegarde">
+          Pas besoin de compte : votre progression reste dans ce navigateur.{' '}
+          <a href={liens.progression}>Voir votre progression, la sauvegarder ou la remettre à zéro</a>
+        </p>
       </section>
 
       <footer className="pied">
