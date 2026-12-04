@@ -492,6 +492,9 @@ Après la modification d'une leçon, rechargez la page du banc : le rechargement
   Si l'envoi échoue avec « Failed to upload files » alors que les deux fichiers `php_8_4-*.wasm` (20 Mo chacun) ont
   changé, la connexion a lâché sur un envoi groupé trop gros : publiez d'abord une copie de `dist/` sans l'un des deux
   (`--branch essai`), puis `dist/` en entier. Cloudflare garde les fichiers déjà reçus.
+- L'ancienne adresse, <https://codex.dylanelokossousoton.workers.dev>, est un petit Worker Cloudflare nommé `codex` qui
+  renvoie (302) chaque demande vers la même page de <https://apprendre-codex.pages.dev>. Le navigateur garde la partie
+  après « # », donc la leçon ouverte.
   Connectez-vous une fois avec `npx wrangler@4 login`. `public/_headers`, copié dans `dist/`, active l'isolation.
 - Pour publier dans un sous-dossier : `CODEX_BASE=/nom-du-dossier/ npm run build` (option `base` de `vite.config.ts`).
   Le service worker est enregistré par rapport à `document.baseURI`, et les images de l'accueil utilisent
