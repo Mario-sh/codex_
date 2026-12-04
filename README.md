@@ -16,7 +16,7 @@ Une plateforme gratuite et open source pour apprendre à programmer en écrivant
 ![PHP](https://img.shields.io/badge/PHP%208.4-php--wasm-777BB4?logo=php&logoColor=white)
 ![Statut](https://img.shields.io/badge/statut-en%20construction-orange)
 
-<img src="docs/captures/accueil.png" alt="Page d'accueil de Codex_" width="860">
+<img src="docs/captures/demo.gif" alt="Démonstration : on écrit un programme C dans une leçon, on l'exécute, on répond à sa question dans la console, et l'exercice est validé" width="860">
 
 </div>
 
