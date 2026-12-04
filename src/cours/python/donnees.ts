@@ -4,6 +4,7 @@ import {
   codeUtilise,
   derniereLigne,
   echec,
+  expliquerErreurPython,
   normaliser,
   regle,
   reussi,
@@ -63,7 +64,7 @@ async function controlerLigne(ctx: ContexteVerification, a: AttenteConsole): Pro
   for (const [nom, definition] of Object.entries(variables)) {
     if (!affecte(ctx.code, nom)) continue;
     if (ctx.issue?.statut === 'erreur') {
-      return `Python signale une erreur : « ${derniereLigne(ctx.erreur)} ». Vérifiez les crochets, les guillemets et les virgules.`;
+      return `Python signale une erreur : « ${derniereLigne(ctx.erreur)} ». Vérifiez les crochets, les accolades, les guillemets et les virgules.`;
     }
     const identique = await rejouer(ctx, `${ctx.code}\n__ldc_eleve = ${nom}\n${definition}\n__ldc_valeur = __ldc_eleve == ${nom}`);
     return identique === 'True' ? false : `\`${nom}\` ne contient pas les valeurs prévues. Pour repartir sur de bonnes bases, tapez exactement : \`${definition}\``;
@@ -72,7 +73,7 @@ async function controlerLigne(ctx: ContexteVerification, a: AttenteConsole): Pro
   if (ctx.issue?.statut === 'erreur') {
     for (const [nom, definition] of Object.entries(variables)) {
       if (ctx.erreur.includes(`name '${nom}' is not defined`)) {
-        return `La variable \`${nom}\` n'existe pas dans la console : elle est oubliée quand la page est rechargée. Recréez-la en tapant \`${definition}\`, puis recommencez.`;
+        return `La variable \`${nom}\` n'existe pas dans la console (les variables sont effacées quand la page est rechargée). Recréez-la en tapant \`${definition}\`, puis recommencez.`;
       }
     }
     for (const [motif, message] of a.exceptions ?? []) if (motif.test(ctx.erreur)) return message;
@@ -82,8 +83,10 @@ async function controlerLigne(ctx: ContexteVerification, a: AttenteConsole): Pro
   return null;
 }
 
-function comparer(ctx: ContexteVerification, valeur: string | null, a: AttenteConsole, siIllisible: string): string | null {
+function comparer(ctx: ContexteVerification, valeur: string | null, a: AttenteConsole, siIllisible: string): string | false | null {
   if (valeur === a.attendu) return null;
+  // L'élève tape le nom d'une variable pour revoir son contenu : ce n'est pas une réponse, rien à signaler.
+  if (/^\s*[A-Za-z_]\w*\s*$/.test(ctx.code) && ctx.issue?.statut !== 'erreur') return false;
   if (valeur !== null && a.connus?.[valeur]) return a.connus[valeur];
   if (/^\s*print\s*\(/.test(ctx.code)) {
     return "Dans la console, `print()` est inutile : tapez directement l'expression, et Python affiche sa valeur.";
@@ -139,19 +142,19 @@ print("\\n@@LDC@@" + __ldc_json.dumps(__ldc_resultats))
     if (r.tropLong) return echec("Votre programme ne s'arrête pas. Y aurait-il une boucle infinie ?");
     const repere = r.sortie.lastIndexOf('@@LDC@@');
     if (repere === -1) {
-      return echec(`Votre programme s'arrête sur une erreur avant que ${nom}() puisse être testée : « ${derniereLigne(r.erreur)} »`);
+      return echec(`Votre programme s'arrête sur une erreur avant que \`${nom}()\` puisse être testée : « ${derniereLigne(r.erreur)} ».${expliquerErreurPython(derniereLigne(r.erreur))}`);
     }
     const resultats = JSON.parse(r.sortie.slice(repere + 7).trim()) as [string, string, boolean][];
     for (let i = 0; i < cas.length; i++) {
       const [statut, valeur, egal] = resultats[i];
       const { appel, attendu } = cas[i];
       if (statut === 'NameError' && valeur.includes(`'${nom}'`)) {
-        return echec(`Aucune fonction ${nom} n'a été trouvée. Vérifiez son nom (majuscules comprises) après def.`);
+        return echec(`Aucune fonction \`${nom}\` n'a été trouvée. Vérifiez son nom (majuscules comprises) après \`def\`.`);
       }
-      if (statut !== 'ok') return echec(`${appel} provoque une erreur : ${statut}: ${valeur}`);
+      if (statut !== 'ok') return echec(`\`${appel}\` provoque une erreur : \`${statut}: ${valeur}\`.${expliquerErreurPython(`${statut}: ${valeur}`)}`);
       if (!egal) {
-        const oubliReturn = valeur === 'None' ? ' Avez-vous oublié return ?' : '';
-        return echec(`${appel} devrait renvoyer ${attendu}, mais votre fonction renvoie ${valeur}.${oubliReturn}`);
+        const oubliReturn = valeur === 'None' ? ' Avez-vous oublié `return` ?' : '';
+        return echec(`\`${appel}\` devrait renvoyer \`${attendu}\`, mais votre fonction renvoie \`${valeur}\`.${oubliReturn}`);
       }
     }
     return reussi;
@@ -235,7 +238,7 @@ Obtenez le dernier élément de \`courses\`, \`'beurre'\`, en écrivant son indi
               "'pain'": "Vous obtenez `'pain'`, le premier élément. Le troisième a l'indice 2.",
             },
           }),
-          indices: ["Comptez à partir de 0 : `'pain'` a l'indice 0, `'lait'` l'indice 1.", 'Tapez `courses[2]`.'],
+          indices: ["Comptez à partir de 0 : `'pain'` a l'indice 0, `'lait'` l'indice 1.", "`'beurre'` vient juste après `'lait'` : écrivez son indice entre les crochets, après `courses`."],
           solution: 'courses[2]',
           puzzle: false,
         },
@@ -272,7 +275,7 @@ Avec un indice négatif, obtenez l'avant-dernier élément de \`courses\`.`,
               "'pain'": "Vous obtenez le premier élément. L'avant-dernier est juste avant le dernier, qui a l'indice -1.",
             },
           }),
-          indices: ['`courses[-1]` donne le dernier élément.', "L'avant-dernier se lit avec `courses[-2]`."],
+          indices: ['`courses[-1]` donne le dernier élément.', "L'avant-dernier est juste avant le dernier : son indice négatif vaut un de moins que `-1`."],
           solution: 'courses[-2]',
           puzzle: false,
         },
@@ -296,7 +299,7 @@ Puisque les indices commencent à 0, le dernier élément d'une liste a toujours
             exceptions: [[/IndexError/, "`len(courses)` vaut 3, et l'indice 3 n'existe pas. Le dernier indice vaut `len(courses) - 1`."]],
             attendu: "'beurre'",
           }),
-          indices: ["`len(courses)` vaut 3, mais l'indice 3 n'existe pas.", "L'indice du dernier élément est `len(courses) - 1`.", 'Tapez `courses[len(courses) - 1]`.'],
+          indices: ["`len(courses)` vaut 3, mais l'indice 3 n'existe pas.", "L'indice du dernier élément est `len(courses) - 1`.", 'Écrivez ce calcul entre les crochets, à la place d’un nombre : `courses[…]`.'],
           solution: 'courses[len(courses) - 1]',
           puzzle: false,
         },
@@ -308,7 +311,7 @@ Puisque les indices commencent à 0, le dernier élément d'une liste a toujours
       outil: 'console',
       etapes: [
         {
-          texte: `Une liste n'est pas figée. Pour remplacer un élément, on affecte une nouvelle valeur à sa position, comme on le ferait pour une variable :
+          texte: `Une liste n'est pas figée. Pour remplacer un élément, on range une nouvelle valeur à sa position, comme on le ferait pour une variable :
 
 \`\`\`python
 notes = [12, 8, 15]
@@ -329,7 +332,7 @@ Créez la liste \`temperatures = [18, 21, 19, 25]\`. Le thermomètre s'est tromp
               '[18, 21, 22, 25]': "Vous avez remplacé la troisième mesure, qui a l'indice 2. La deuxième a l'indice 1.",
             },
           }),
-          indices: ["La deuxième mesure a l'indice 1.", 'Tapez `temperatures[1] = 22`.'],
+          indices: ["La deuxième mesure a l'indice 1.", 'Écrivez cet indice entre les crochets, puis `= 22` : `temperatures[…] = 22`.'],
           solution: `${TEMPERATURES}\ntemperatures[1] = 22`,
           puzzle: false,
         },
@@ -344,7 +347,7 @@ notes.append(15)
 notes    # donne [12, 8, 15]
 \`\`\`
 
-\`append\` s'écrit après le nom de la liste et un point. C'est une **méthode** : une fonction attachée à une valeur, qui agit sur elle. \`notes.append(15)\` n'affiche rien, car la liste est modifiée directement.
+\`append\` s'écrit après le nom de la liste et un point. C'est une **méthode** : une fonction attachée à une valeur, qui agit sur elle. \`notes.append(15)\` n'affiche rien : la méthode modifie la liste elle-même, sans renvoyer de valeur.
 
 Une nouvelle mesure vient d'arriver : ajoutez \`23\` à la fin de \`temperatures\`.`,
           exigences: 'Utiliser `temperatures.append(…)` pour ajouter `23`.',
@@ -353,14 +356,14 @@ Une nouvelle mesure vient d'arriver : ajoutez \`23\` à la fin de \`temperatures
             interdits: [
               [
                 /^\s*temperatures\s*=\s*temperatures\s*\.\s*append/,
-                "`append()` modifie la liste directement et ne renvoie rien (la valeur spéciale `None`). En écrivant `temperatures = …`, vous avez remplacé votre liste par `None`. Recréez-la avec `temperatures = [18, 22, 19, 25]`, puis tapez seulement `temperatures.append(23)`.",
+                "`append()` modifie la liste directement et renvoie `None`, une valeur spéciale qui signifie « rien ». En écrivant `temperatures = …`, vous avez remplacé votre liste par `None`. Recréez-la avec `temperatures = [18, 22, 19, 25]`, puis tapez seulement `temperatures.append(23)`.",
               ],
             ],
             requis: [[/temperatures\s*\.\s*append\s*\(/, 'Utilisez la méthode `append()` : `temperatures.append(…)`.']],
             controle: 'temperatures',
             attendu: '[18, 22, 19, 25, 23]',
           }),
-          indices: ['La méthode s’écrit après la liste et un point : `temperatures.append(…)`.', 'Tapez `temperatures.append(23)`.'],
+          indices: ['La méthode s’écrit après la liste et un point : `temperatures.append(…)`.', 'Entre les parenthèses, mettez la valeur à ajouter.'],
           solution: 'temperatures.append(23)',
           puzzle: false,
         },
@@ -383,7 +386,7 @@ Demandez à Python si la valeur \`19\` fait partie de \`temperatures\`.`,
             attendu: 'True',
             connus: { False: 'Python répond `False` : cette valeur ne fait pas partie de la liste. Vérifiez que vous cherchez bien le nombre `19`.' },
           }),
-          indices: ['La valeur cherchée vient avant `in`, la liste après.', 'Tapez `19 in temperatures`.'],
+          indices: ['La valeur cherchée vient avant `in`, la liste après.', 'La valeur cherchée est le nombre `19`, écrit sans guillemets.'],
           solution: '19 in temperatures',
           puzzle: false,
         },
@@ -411,7 +414,7 @@ Calculez la moyenne des températures : leur somme divisée par leur nombre. Uti
             attendu: '21.4',
             connus: { '21': 'Vous avez utilisé la division entière `//`, qui supprime la partie décimale. Pour une moyenne, utilisez `/`.' },
           }),
-          indices: ['La somme : `sum(temperatures)`. Le nombre de mesures : `len(temperatures)`.', 'Tapez `sum(temperatures) / len(temperatures)`.'],
+          indices: ['La somme : `sum(temperatures)`. Le nombre de mesures : `len(temperatures)`.', 'Divisez la somme par le nombre de mesures avec `/`.'],
           solution: 'sum(temperatures) / len(temperatures)',
           puzzle: false,
         },
@@ -429,7 +432,7 @@ Calculez l'amplitude de \`temperatures\` avec \`max()\` et \`min()\`.`,
             attendu: '7',
             connus: { '-7': 'Le résultat est négatif : écrivez la plus haute température en premier, puis retirez la plus basse.' },
           }),
-          indices: ['Il faut retirer la plus petite valeur de la plus grande.', 'Tapez `max(temperatures) - min(temperatures)`.'],
+          indices: ['Il faut retirer la plus petite valeur de la plus grande.', '`max(temperatures)` donne la température la plus haute, `min(temperatures)` la plus basse.'],
           solution: 'max(temperatures) - min(temperatures)',
           puzzle: false,
         },
@@ -534,7 +537,7 @@ Réfléchissez bien à la valeur de départ de cette variable. Que se passerait-
             'def plus_grand(nombres):\n    maxi = nombres[0]\n    for nombre in nombres:\n        if nombre > maxi:\n            maxi = nombre\n    return maxi\n\nprint(plus_grand([3, 9, 2]))',
         },
         {
-          texte: `Dernier modèle de boucle à connaître : **compter** les éléments qui remplissent une condition. Vous l'avez déjà fait avec \`compter_voyelles\` : un compteur part de 0, et on lui ajoute 1 seulement quand la condition du \`if\` est vraie.
+          texte: `Autre modèle de boucle à connaître : **compter** les éléments qui remplissent une condition. Vous l'avez déjà fait avec \`compter_voyelles\` : un compteur part de 0, et on lui ajoute 1 seulement quand la condition du \`if\` est vraie.
 
 Écrivez une fonction \`nombre_admis(notes)\` qui renvoie combien de notes de la liste sont supérieures ou égales à 10.`,
           exigences: '`nombre_admis([12, 8, 10, 15])` renvoie `3` : la note 10 compte.',
@@ -562,7 +565,7 @@ Réfléchissez bien à la valeur de départ de cette variable. Que se passerait-
       outil: 'console',
       etapes: [
         {
-          texte: `Une **tranche** extrait un morceau d'une liste. On écrit deux indices séparés par deux-points : \`liste[debut:fin]\`. Comme avec \`range()\`, l'élément d'indice \`fin\` est **exclu**.
+          texte: `Une **tranche** extrait un morceau d'une liste. On écrit deux indices séparés par un deux-points : \`liste[debut:fin]\`. Comme avec \`range()\`, l'élément d'indice \`fin\` est **exclu**.
 
 \`\`\`python
 lettres = ['a', 'b', 'c', 'd', 'e']
@@ -591,7 +594,7 @@ Puis, avec une tranche, obtenez la liste des jours du mardi au jeudi inclus.`,
               "['mar', 'mer', 'jeu', 'ven']": "Vous allez jusqu'au vendredi. L'élément d'indice `fin` est exclu : le jeudi a l'indice 3, il faut donc s'arrêter à 4.",
             },
           }),
-          indices: ["Le mardi a l'indice 1, le jeudi l'indice 3.", 'La fin est exclue : il faut aller jusqu’à 4. Tapez `jours[1:4]`.'],
+          indices: ["Le mardi a l'indice 1, le jeudi l'indice 3.", 'La fin est exclue : l’indice de fin doit donc être celui du jour qui suit le jeudi.'],
           solution: `${JOURS}\njours[1:4]`,
           puzzle: false,
         },
@@ -614,7 +617,7 @@ Obtenez la liste des jours du week-end, \`['sam', 'dim']\`, avec un indice de d�
               "['ven', 'sam', 'dim']": 'Vous obtenez trois jours. Partez un jour plus tard.',
             },
           }),
-          indices: ["Le samedi est l'avant-dernier jour : son indice négatif est -2.", 'Tapez `jours[-2:]`.'],
+          indices: ["Le samedi est l'avant-dernier jour : son indice négatif est -2.", 'Écrivez cet indice avant le deux-points, et rien après.'],
           solution: 'jours[-2:]',
           puzzle: false,
         },
@@ -653,7 +656,7 @@ Créez la liste \`${SCORES}\`. Puis, sans modifier \`scores\`, obtenez ses valeu
             attendu: '[88, 63, 42, 25, 17]',
             connus: { '[17, 25, 42, 63, 88]': 'La liste est triée du plus petit au plus grand. Ajoutez `reverse=True` dans les parenthèses de `sorted()`.' },
           }),
-          indices: ['`sorted(scores)` trie du plus petit au plus grand.', 'Tapez `sorted(scores, reverse=True)`.'],
+          indices: ['`sorted(scores)` trie du plus petit au plus grand.', 'Pour l’ordre inverse, ajoutez `reverse=True` dans les parenthèses, après `scores` et une virgule.'],
           solution: `${SCORES}\nsorted(scores, reverse=True)`,
           puzzle: false,
         },
@@ -675,7 +678,11 @@ Obtenez les trois meilleurs scores, du meilleur au moins bon, en une seule expre
               '[88, 63]': 'Il manque un score : la fin de la tranche est exclue.',
             },
           }),
-          indices: ['Partez de `sorted(scores, reverse=True)`.', 'Ajoutez la tranche des trois premiers éléments : `[:3]`.', 'Tapez `sorted(scores, reverse=True)[:3]`.'],
+          indices: [
+            'Partez de `sorted(scores, reverse=True)`.',
+            'Les trois premiers éléments forment une tranche sans indice de début, qui s’arrête avant l’indice 3.',
+            'Les crochets de la tranche se placent juste après la parenthèse fermante de `sorted(…)`.',
+          ],
           solution: 'sorted(scores, reverse=True)[:3]',
           puzzle: false,
         },
@@ -777,7 +784,7 @@ Vous pouvez supposer qu'au moins une note est saisie.`,
             ]),
           ),
           indices: [
-            "Demandez une première saisie avant la boucle, puis répétez avec `while saisie != '':`.",
+            "Avant la boucle, rangez une première réponse de `input()` dans une variable `saisie`, puis répétez avec `while saisie != '':`.",
             'Dans la boucle : ajoutez `int(saisie)` à la liste, puis demandez la saisie suivante.',
             'Après la boucle, affichez `sum(notes) / len(notes)`.',
           ],
@@ -951,7 +958,7 @@ mot[0] = 'p'
             choix: ["`mot` vaut maintenant `'pare'`", "`mot` vaut maintenant `'pgare'`", 'Python affiche une erreur'],
             bonne: 2,
             explication:
-              "Python répond `TypeError: 'str' object does not support item assignment` : on ne peut pas modifier un caractère d'une chaîne. Une chaîne ne change jamais. Pour obtenir un texte différent, on en **construit un nouveau**, par exemple `'p' + mot[1:]`, qui donne `'pare'`.",
+              "Python répond `TypeError: 'str' object does not support item assignment` : on ne peut pas modifier un caractère d'une chaîne. Une chaîne, une fois créée, ne change plus. Pour obtenir un texte différent, on en **construit un nouveau**, par exemple `'p' + mot[1:]`, qui donne `'pare'`.",
           },
         },
         {
@@ -1043,7 +1050,7 @@ Dans la console, écrivez une expression qui donne \`'ATTENTION !'\` à partir d
               "'ATTENTION'": "Il manque la fin : ajoutez `' !'` avec `+`.",
             },
           }),
-          indices: ["`'attention'.upper()` donne `'ATTENTION'`.", "Ajoutez la fin avec `+` : `'attention'.upper() + ' !'`."],
+          indices: ["`'attention'.upper()` donne `'ATTENTION'`.", "Il reste à coller la fin, un espace suivi du point d'exclamation, avec `+`."],
           solution: "'attention'.upper() + ' !'",
           puzzle: false,
         },
@@ -1071,7 +1078,7 @@ Un utilisateur a saisi son adresse e-mail ainsi : \`'  Lina.Martin@Exemple.FR '\
             ],
             attendu: "'lina.martin@exemple.fr'",
           }),
-          indices: ["Partez de la chaîne `'  Lina.Martin@Exemple.FR '`, puis ajoutez `.strip()`.", "Ajoutez ensuite `.lower()` : `'  Lina.Martin@Exemple.FR '.strip().lower()`."],
+          indices: ["Partez de la chaîne `'  Lina.Martin@Exemple.FR '`, puis ajoutez `.strip()`.", 'Appelez ensuite `lower()` sur le résultat, juste après `.strip()`.'],
           solution: "'  Lina.Martin@Exemple.FR '.strip().lower()",
           puzzle: false,
         },
@@ -1087,9 +1094,9 @@ Les dates s'écrivent tantôt avec des tirets, tantôt avec des barres obliques.
           verifier: expression({
             requis: [[/\.\s*replace\s*\(/, 'Utilisez la méthode `replace()`.']],
             attendu: "'17/05/2024'",
-            connus: { "'17-05-2024'": "Rien n'a été remplacé : le premier argument de `replace()` est le morceau à chercher, `'-'`." },
+            connus: { "'17-05-2024'": "Rien n'a été remplacé : entre les parenthèses de `replace()`, le morceau à chercher, `'-'`, vient en premier." },
           }),
-          indices: ["Le morceau à remplacer est `'-'`, le nouveau est `'/'`.", "Tapez `'17-05-2024'.replace('-', '/')`."],
+          indices: ["Le morceau à remplacer est `'-'`, le nouveau est `'/'`.", "Appelez `replace()` sur la chaîne `'17-05-2024'`, avec ces deux morceaux dans l'ordre, séparés par une virgule."],
           solution: "'17-05-2024'.replace('-', '/')",
           puzzle: false,
         },
@@ -1111,7 +1118,7 @@ Faites des essais dans la console si vous le souhaitez, puis répondez à la que
           },
         },
         {
-          texte: `\`split()\` découpe une chaîne en une **liste** de morceaux. Sans argument, elle coupe aux espaces ; avec un argument, elle coupe à chaque apparition de ce séparateur :
+          texte: `\`split()\` découpe une chaîne en une **liste** de morceaux. Avec des parenthèses vides, elle coupe aux espaces ; si on lui donne un séparateur entre les parenthèses, elle coupe à chaque apparition de celui-ci :
 
 \`\`\`python
 'pain lait beurre'.split()    # ['pain', 'lait', 'beurre']
@@ -1127,10 +1134,10 @@ Les tableurs exportent souvent leurs données en séparant les colonnes par des 
             attendu: "['Lina', 'Martin', 'lina@exemple.fr']",
             connus: {
               "['Lina,Martin,lina@exemple.fr']":
-                "Sans argument, `split()` coupe aux espaces, et cette chaîne n'en contient pas. Indiquez le séparateur entre les parenthèses : `split(',')`.",
+                "Avec des parenthèses vides, `split()` coupe aux espaces, et cette chaîne n'en contient pas. Indiquez le séparateur entre les parenthèses.",
             },
           }),
-          indices: ['Le séparateur est la virgule.', "Tapez `'Lina,Martin,lina@exemple.fr'.split(',')`."],
+          indices: ['Le séparateur est la virgule.', "Donnez ce séparateur à `split()` sous la forme d'une chaîne : `','`."],
           solution: "'Lina,Martin,lina@exemple.fr'.split(',')",
           puzzle: false,
         },
@@ -1150,7 +1157,7 @@ Avec \`join()\`, recollez la liste \`['2024', '05', '17']\` pour obtenir \`'2024
             attendu: "'2024-05-17'",
             connus: { "'20240517'": "Les morceaux sont collés sans séparateur. Appelez `join()` sur `'-'`." },
           }),
-          indices: ["Le séparateur est `'-'` : c'est sur lui qu'on appelle `join()`.", "Tapez `'-'.join(['2024', '05', '17'])`."],
+          indices: ["Le séparateur est `'-'` : c'est sur lui qu'on appelle `join()`.", 'La liste à recoller se place entre les parenthèses de `join()`.'],
           solution: "'-'.join(['2024', '05', '17'])",
           puzzle: false,
         },
@@ -1162,7 +1169,7 @@ Avec \`join()\`, recollez la liste \`['2024', '05', '17']\` pour obtenir \`'2024
       outil: 'editeur',
       etapes: [
         {
-          texte: `Assembler un texte avec \`+\` devient vite pénible, surtout avec des nombres qu'il faut convertir avec \`str()\`. Python offre une écriture plus lisible : la **f-string**. On place un \`f\` juste avant les guillemets, puis on écrit des expressions entre accolades \`{ }\` à l'intérieur du texte :
+          texte: `Assembler un texte avec \`+\` devient vite fastidieux, surtout avec des nombres qu'il faut convertir avec \`str()\`. Python offre une écriture plus lisible : la **f-string**. On place un \`f\` juste avant les guillemets, puis on écrit des expressions entre accolades \`{ }\` à l'intérieur du texte :
 
 \`\`\`python
 prenom = 'Lina'
@@ -1192,14 +1199,14 @@ ligne_facture('stylo', 3, 2)    # 'stylo x 3 : 6 euros'
           indices: [
             "La f-string commence par `f'{article} x {quantite} : `.",
             'Le total se calcule directement entre accolades : `{quantite * prix}`.',
-            "`return f'{article} x {quantite} : {quantite * prix} euros'`",
+            'La f-string se termine par le mot `euros`. La fonction la renvoie avec `return`, sans `print()`.',
           ],
           solution: "def ligne_facture(article, quantite, prix):\n    return f'{article} x {quantite} : {quantite * prix} euros'\n\nprint(ligne_facture('stylo', 3, 2))",
         },
         {
-          texte: `Bravo ! Passons à un petit problème qui combine plusieurs outils de ce chapitre : \`split()\`, les indices, les tranches, \`upper()\`, \`lower()\` et \`join()\`.
+          texte: `Passons à un petit problème qui combine plusieurs outils de ce chapitre : \`split()\`, les indices, les tranches, \`upper()\`, \`lower()\` et \`join()\`.
 
-Écrivez une fonction \`titre(phrase)\` qui met en majuscule la première lettre de chaque mot, et en minuscules toutes les autres lettres. Les mots sont séparés par un seul espace.
+Écrivez une fonction \`titre(phrase)\` qui renvoie la phrase avec la première lettre de chaque mot en majuscule et toutes les autres lettres en minuscules. Les mots sont séparés par un seul espace.
 
 \`\`\`python
 titre('le petit PRINCE')    # 'Le Petit Prince'
@@ -1293,7 +1300,7 @@ Dans la console, créez un dictionnaire \`stock\` qui associe \`'pommes'\` à \`
           }),
           indices: [
             'Les clés sont des chaînes, avec leurs guillemets ; les valeurs sont des nombres, sans guillemets.',
-            `Tapez \`${STOCK}\`.`,
+            "Chaque paire s'écrit `clé: valeur`, par exemple `'pommes': 12`. Les paires sont séparées par des virgules, et l'ensemble est entouré d'accolades.",
           ],
           solution: STOCK,
           puzzle: false,
@@ -1316,7 +1323,7 @@ Obtenez le nombre de poires en stock.`,
             ],
             attendu: '5',
           }),
-          indices: ["La clé est la chaîne `'poires'`.", "Tapez `stock['poires']`."],
+          indices: ["La clé est la chaîne `'poires'`.", 'Écrivez cette clé entre crochets, juste après `stock`.'],
           solution: "stock['poires']",
           puzzle: false,
         },
@@ -1331,7 +1338,7 @@ Obtenez le nombre de poires en stock.`,
           },
         },
         {
-          texte: `Pour modifier une valeur, on affecte une nouvelle valeur à sa clé :
+          texte: `Pour modifier une valeur, on range une nouvelle valeur sous sa clé :
 
 \`\`\`python
 capitales['Italie'] = 'Roma'
@@ -1353,7 +1360,7 @@ Vous venez de vendre 2 pommes. Mettez à jour \`stock\` en retirant 2 à la vale
             attendu: '10',
             connus: { '14': 'Vous avez ajouté 2 pommes au lieu de les retirer.' },
           }),
-          indices: ["La partie droite part de la valeur actuelle : `stock['pommes'] - 2`.", "Tapez `stock['pommes'] = stock['pommes'] - 2`."],
+          indices: ["La partie droite part de la valeur actuelle : `stock['pommes'] - 2`.", "À gauche du `=`, écrivez l'emplacement à mettre à jour : la clé `'pommes'` de `stock`."],
           solution: "stock['pommes'] = stock['pommes'] - 2",
           puzzle: false,
         },
@@ -1365,7 +1372,7 @@ capitales['Espagne'] = 'Madrid'
 \`\`\`
 
 Une livraison de bananes arrive : ajoutez à \`stock\` la clé \`'bananes'\`, avec la valeur \`6\`.`,
-          exigences: "Ajouter l'entrée avec `stock['bananes'] = 6`.",
+          exigences: "Ajouter à `stock` la clé `'bananes'` avec la valeur `6`, sans recréer le dictionnaire.",
           verifier: instruction({
             variables: { stock: STOCK_VENTE },
             interdits: [[/^\s*stock\s*=.*bananes/, "Inutile de recréer tout le dictionnaire : ajoutez seulement la nouvelle entrée, avec `stock['bananes'] = …`."]],
@@ -1374,7 +1381,7 @@ Une livraison de bananes arrive : ajoutez à \`stock\` la clé \`'bananes'\`, av
             attendu: "{'pommes': 10, 'poires': 5, 'kiwis': 0, 'bananes': 6}",
             connus: { "{'pommes': 10, 'poires': 5, 'kiwis': 0, 'bananes': '6'}": 'La quantité est un nombre : écrivez `6` sans guillemets.' },
           }),
-          indices: ['Même écriture que pour modifier : la clé entre crochets, puis `=` et la valeur.', "Tapez `stock['bananes'] = 6`."],
+          indices: ['Même écriture que pour modifier : la clé entre crochets, puis `=` et la valeur.', 'La quantité est un nombre : écrivez `6` sans guillemets.'],
           solution: "stock['bananes'] = 6",
           puzzle: false,
         },
@@ -1398,7 +1405,7 @@ Demandez à Python si \`stock\` contient la clé \`'cerises'\`.`,
             ],
             attendu: 'False',
           }),
-          indices: ['La clé cherchée vient avant `in`, le dictionnaire après.', "Tapez `'cerises' in stock`."],
+          indices: ['La clé cherchée vient avant `in`, le dictionnaire après.', "La clé `'cerises'` est une chaîne : n'oubliez pas ses guillemets."],
           solution: "'cerises' in stock",
           puzzle: false,
         },
@@ -1494,7 +1501,7 @@ print(compteur)    # affiche {'b': 1, 'a': 3, 'n': 2, 'e': 1}
             'def compter_mots(phrase):\n    compteur = {}\n    for mot in phrase.split():\n        if mot in compteur:\n            compteur[mot] = compteur[mot] + 1\n        else:\n            compteur[mot] = 1\n    return compteur',
         },
         {
-          texte: `Bravo ! Servons-nous de ce comptage pour répondre à une question courante : quel est l'élément le plus fréquent ?
+          texte: `Servons-nous de ce comptage pour répondre à une question courante : quel est l'élément le plus fréquent ?
 
 Écrivez une fonction \`plus_frequent(mots)\` qui reçoit une liste non vide de mots et renvoie celui qui apparaît le plus souvent. En cas d'égalité, elle renvoie celui des mots à égalité qui apparaît en premier dans la liste.
 
@@ -1572,7 +1579,7 @@ Gardez la fonction \`noms\` et ajoutez la nouvelle fonction à la suite de votre
             { appel: 'moyennes([])', attendu: '{}' },
           ]),
           indices: [
-            "Partez d'un dictionnaire vide `{}`.",
+            "Partez d'un dictionnaire vide : `resultat = {}`.",
             "Pour chaque `eleve` du carnet, calculez `sum(eleve['notes']) / len(eleve['notes'])`.",
             "Rangez ce résultat sous la clé du nom de l'élève : `resultat[eleve['nom']] = …`.",
           ],
@@ -1584,7 +1591,7 @@ Gardez la fonction \`noms\` et ajoutez la nouvelle fonction à la suite de votre
 
 Écrivez une fonction \`meilleur_eleve(carnet)\` qui renvoie le nom de l'élève qui a la meilleure moyenne, pour un carnet qui contient au moins un élève. En cas d'égalité, elle renvoie le premier de ces élèves dans le carnet.
 
-Une fonction peut en appeler une autre : profitez de \`moyennes()\`, que vous venez d'écrire.`,
+Une fonction peut en appeler une autre : servez-vous de \`moyennes()\`, que vous venez d'écrire.`,
           exigences: "Avec le carnet du programme, `meilleur_eleve(carnet)` renvoie `'Sami'`. C'est la moyenne qui compte, pas la meilleure note.",
           verifier: testsFonction('meilleur_eleve', [
             { appel: `meilleur_eleve(${CARNET_A})`, attendu: "'Lina'" },

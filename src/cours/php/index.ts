@@ -29,7 +29,7 @@ export const coursPhp: Cours = {
 <p><?php echo 'Bonjour le web'; ?></p>
 \`\`\`
 
-\`echo\` écrit du texte dans la page. Comme en C, chaque instruction se termine par \`;\`.
+\`echo\` écrit du texte dans la page. Chaque instruction PHP se termine par un point-virgule \`;\`.
 
 Cliquez sur **Exécuter** : la page s'affiche dans le navigateur simulé, en bas. Modifiez ensuite le code pour que le paragraphe affiche \`Bonjour le web\` au lieu de \`…\`.`,
               exigences: 'La page doit afficher « Bonjour le web », écrit avec `echo`.',
@@ -45,7 +45,7 @@ Cliquez sur **Exécuter** : la page s'affiche dans le navigateur simulé, en bas
               ),
             },
             {
-              texte: `Les variables PHP commencent toutes par \`$\`. Pour coller des chaînes, PHP utilise le **point** \`.\` (et non \`+\`) :
+              texte: `En PHP, le nom d'une variable commence toujours par \`$\`. Pour mettre des chaînes bout à bout (les **concaténer**), PHP utilise le **point** \`.\`, et non \`+\` :
 
 \`\`\`php
 <?php
@@ -54,7 +54,7 @@ echo 'Bienvenue ' . $prenom;
 ?>
 \`\`\`
 
-Entre guillemets doubles, PHP remplace même directement les variables : \`"Bienvenue $prenom"\`.
+Entre guillemets doubles, PHP remplace aussi directement les variables par leur valeur : \`"Bienvenue $prenom"\` donne le même résultat. Entre apostrophes, en revanche, \`$prenom\` reste écrit tel quel.
 
 Créez une variable \`$ville\` qui contient \`Marseille\`, puis affichez \`Vous venez de Marseille\` dans un paragraphe, en utilisant la variable.`,
               exigences: 'Afficher « Vous venez de Marseille » à partir de `$ville`.',
@@ -82,7 +82,7 @@ $ville = 'Marseille';
           outil: 'web',
           etapes: [
             {
-              texte: `PHP sert notamment à produire automatiquement du HTML répétitif. La boucle \`for\` ressemble à celle du C :
+              texte: `PHP sert notamment à produire automatiquement du HTML répétitif, par exemple avec une boucle \`for\` :
 
 \`\`\`php
 <ul>
@@ -92,7 +92,7 @@ $ville = 'Marseille';
 </ul>
 \`\`\`
 
-\`$i++\` signifie « ajouter 1 à \`$i\` ».
+La boucle part de \`$i = 1\` et continue tant que \`$i <= 3\` ; \`$i++\` ajoute 1 à \`$i\` après chaque tour. Le HTML placé entre \`{ ?>\` et \`<?php }\` est répété à chaque tour.
 
 Un tableau PHP s'écrit entre crochets, et \`foreach\` le parcourt :
 
@@ -102,6 +102,8 @@ foreach ($fruits as $fruit) {
     echo "<li>$fruit</li>";
 }
 \`\`\`
+
+À chaque tour, \`$fruit\` prend la valeur de l'élément suivant du tableau.
 
 Complétez la page pour afficher le menu sous forme de liste \`<ul>\`, avec un \`<li>\` par plat du tableau \`$menu\`.`,
               exigences: 'Une liste `<ul>` avec un `<li>` par plat, générée avec `foreach`.',
@@ -116,12 +118,15 @@ Complétez la page pour afficher le menu sous forme de liste \`<ul>\`, avec un \
                   const doc = new DOMParser().parseFromString(ctx.sortie, 'text/html');
                   const items = [...doc.querySelectorAll('ul li')].map((li) => li.textContent?.trim());
                   const attendus = ['Pizza', 'Tacos', 'Salade', 'Couscous'];
-                  if (items.length !== attendus.length) return `La liste devrait contenir ${attendus.length} éléments <li>, elle en contient ${items.length}.`;
+                  if (items.length !== attendus.length) return `La liste devrait contenir ${attendus.length} éléments \`<li>\`, mais elle en contient ${items.length}.`;
                   if (items.some((t, i) => t !== attendus[i])) return 'Chaque `<li>` doit contenir exactement le nom d’un plat, dans l’ordre du tableau.';
                   return null;
                 }),
               ),
-              indices: ['Entre `<ul>` et `</ul>`, ouvrez un bloc `<?php … ?>`.', '`foreach ($menu as $plat) { echo "<li>$plat</li>"; }`'],
+              indices: [
+                'Entre `<ul>` et `</ul>`, ouvrez un bloc `<?php … ?>`.',
+                'Dans ce bloc, `foreach ($menu as $plat) { … }` : à chaque tour, `$plat` contient un plat. Dans la boucle, un `echo` produit son `<li>`, comme dans l’exemple des fruits.',
+              ],
               solution:
                 "<?php\n$menu = ['Pizza', 'Tacos', 'Salade', 'Couscous'];\n?>\n<h1>Menu du jour</h1>\n<ul>\n<?php foreach ($menu as $plat) {\n    echo \"<li>$plat</li>\";\n} ?>\n</ul>",
             },
@@ -138,9 +143,9 @@ Complétez la page pour afficher le menu sous forme de liste \`<ul>\`, avec un \
           outil: 'web',
           etapes: [
             {
-              texte: `Quand on envoie un formulaire, le navigateur transmet les champs au serveur. Avec la méthode \`get\`, ils apparaissent dans l'adresse : \`index.php?prenom=Sam\`.
+              texte: `Quand un visiteur envoie un formulaire, le navigateur transmet les champs au serveur. Avec la méthode \`get\`, ils apparaissent dans l'adresse : \`index.php?prenom=Sam\`.
 
-PHP les range dans le tableau \`$_GET\`. Comme le champ peut être absent (première visite), on vérifie avec \`isset()\` :
+PHP les range dans le tableau \`$_GET\` : \`$_GET['prenom']\` contient la valeur du champ dont l'attribut \`name\` vaut \`prenom\`. À la première visite, rien n'a encore été envoyé et ce champ est absent : on vérifie donc d'abord qu'il existe, avec \`isset()\` :
 
 \`\`\`php
 if (isset($_GET['prenom'])) {
@@ -187,13 +192,15 @@ if (isset($_GET['prenom'])) {
 <b>Sam</b>
 \`\`\`
 
-Le texte s'affiche en gras : le navigateur a interprété le HTML envoyé par l'utilisateur. Un attaquant pourrait de la même façon injecter du JavaScript dans votre page. C'est la faille **XSS**, l'une des plus courantes du web.
+Le texte s'affiche en gras : le navigateur a interprété le HTML envoyé par l'utilisateur. Un attaquant pourrait de la même façon injecter du JavaScript dans votre page. C'est la faille **XSS** (*cross-site scripting*), l'une des plus courantes du web.
 
 La règle à retenir : **tout ce qui vient de l'utilisateur doit être échappé avant d'être affiché**, avec \`htmlspecialchars()\` :
 
 \`\`\`php
 echo 'Bonjour ' . htmlspecialchars($_GET['prenom']);
 \`\`\`
+
+« Échapper » signifie ici remplacer les caractères spéciaux du HTML, comme \`<\` et \`>\`, par des codes (\`&lt;\`, \`&gt;\`) que le navigateur affiche tels quels au lieu de les interpréter.
 
 Corrigez votre code.`,
               exigences: 'Le prénom est affiché avec `htmlspecialchars()`.',
@@ -213,7 +220,7 @@ if (isset($_GET['prenom'])) {
                 regle(async (ctx) => {
                   const r = await ctx.requete('GET', `/index.php?prenom=${encodeURIComponent('<b>Sam</b>')}`);
                   if (/<b>Sam<\/b>/.test(r.corps)) return 'Avec le prénom `<b>Sam</b>`, le HTML est encore interprété. Utilisez `htmlspecialchars()`.';
-                  if (!r.corps.includes('&lt;b&gt;Sam')) return 'Le prénom envoyé doit toujours s’afficher, mais échappé.';
+                  if (!r.corps.includes('&lt;b&gt;Sam')) return 'Avec le prénom `<b>Sam</b>`, la page doit toujours afficher « Bonjour » suivi du prénom, échappé avec `htmlspecialchars()`.';
                   return null;
                 }),
               ),
@@ -245,9 +252,9 @@ $pdo = new PDO('mysql:host=localhost;charset=utf8mb4', 'root', '');
 $pdo->exec('CREATE DATABASE IF NOT EXISTS boutique');
 \`\`\`
 
-\`exec()\` envoie une instruction SQL au serveur.
+\`new PDO(…)\` reçoit l'adresse du serveur, l'utilisateur et le mot de passe ; la variable \`$pdo\` représente ensuite la connexion. La flèche \`->\` appelle une de ses fonctions : \`exec()\` envoie une instruction SQL au serveur. \`IF NOT EXISTS\` évite une erreur si la base existe déjà, par exemple quand vous exécutez le code une seconde fois.
 
-Le code de connexion est prêt. Ajoutez l'instruction qui crée la base \`boutique\`, puis exécutez. Vous pouvez vérifier dans l'onglet **Base de données**.`,
+Le code de connexion est prêt ; sa ligne \`$pdo->setAttribute(…)\` demande à PDO de signaler clairement les erreurs SQL. Ajoutez l'instruction qui crée la base \`boutique\`, puis exécutez. Vous pouvez vérifier dans l'onglet **Base de données**.`,
               exigences: 'Créer la base `boutique`.',
               fichiersDepart: {
                 'index.php':
@@ -258,7 +265,9 @@ Le code de connexion est prêt. Ajoutez l'instruction qui crée la base \`boutiq
                 regle(async (ctx) => {
                   const r = await ctx.sql(null, 'SHOW DATABASES');
                   const bases = r.resultats[0]?.lignes.map((l) => String(Object.values(l)[0])) ?? [];
-                  return bases.includes('boutique') ? null : 'La base `boutique` n’existe pas encore. Avez-vous ajouté le `CREATE DATABASE` puis cliqué sur Exécuter ?';
+                  return bases.includes('boutique')
+                    ? null
+                    : 'La base `boutique` n’existe pas encore. Ajoutez l’instruction `CREATE DATABASE` de l’exemple, envoyée avec `$pdo->exec(…)`, avant le `echo`.';
                 }),
               ),
               solution:
@@ -266,7 +275,7 @@ Le code de connexion est prêt. Ajoutez l'instruction qui crée la base \`boutiq
               puzzle: false,
             },
             {
-              texte: `Le code se connecte maintenant directement à la base \`boutique\` (avec \`dbname=\` dans l'adresse). Il reste à créer une **table** : un tableau avec des colonnes typées.
+              texte: `Le code se connecte maintenant directement à la base \`boutique\` (avec \`dbname=\` dans l'adresse). Il reste à créer une **table** : un tableau dont chaque colonne a un nom et un type de données.
 
 \`\`\`sql
 CREATE TABLE IF NOT EXISTS produits (
@@ -276,11 +285,14 @@ CREATE TABLE IF NOT EXISTS produits (
 )
 \`\`\`
 
-- \`id\` : un numéro unique, attribué automatiquement (\`AUTO_INCREMENT\`) ;
+- \`id\` : un numéro unique qui identifie chaque ligne (\`PRIMARY KEY\`), attribué automatiquement (\`AUTO_INCREMENT\`) ;
 - \`VARCHAR(100)\` : un texte de 100 caractères maximum ;
-- \`DECIMAL(6, 2)\` : un nombre avec 2 chiffres après la virgule.
+- \`DECIMAL(6, 2)\` : un nombre de 6 chiffres au plus, dont 2 après la virgule ;
+- \`NOT NULL\` : la colonne doit toujours avoir une valeur.
 
-Ajoutez la création de la table \`produits\` avec ces trois colonnes, puis insérez au moins deux produits avec \`INSERT INTO produits (nom, prix) VALUES ('Clavier', 29.90)\`.`,
+Ajoutez la création de la table \`produits\` avec ces trois colonnes, puis insérez au moins deux produits avec \`INSERT INTO produits (nom, prix) VALUES ('Clavier', 29.90)\`. En SQL, comme en PHP, un nombre à virgule s'écrit avec un point : \`29.90\`.
+
+Chaque instruction s'envoie avec \`$pdo->exec(…)\`, comme à l'étape précédente. L'instruction \`INSERT\` contient des apostrophes : écrivez-la entre guillemets doubles en PHP.`,
               exigences: 'La table `produits` existe et contient au moins 2 lignes.',
               solution: `<?php
 $pdo = new PDO('mysql:host=localhost;dbname=boutique;charset=utf8mb4', 'root', '');
@@ -304,14 +316,14 @@ echo 'Table prête';`,
                 regle(async (ctx) => {
                   const r = await ctx.sql('boutique', 'SELECT COUNT(*) AS n FROM produits');
                   const res = r.resultats[0];
-                  if (!res || res.erreur) return 'La table `produits` n’existe pas encore dans la base `boutique`.';
+                  if (!res || res.erreur) return 'La table `produits` n’existe pas encore dans la base `boutique` : créez-la avec `$pdo->exec(\'CREATE TABLE IF NOT EXISTS produits (…)\');`.';
                   const n = Number(res.lignes[0]?.n ?? 0);
                   return n >= 2 ? null : `La table contient ${n} produit${n > 1 ? 's' : ''} : il en faut au moins 2.`;
                 }),
               ),
               indices: [
                 "Utilisez `$pdo->exec('CREATE TABLE IF NOT EXISTS produits (…)');`",
-                "Puis deux `$pdo->exec(\"INSERT INTO produits (nom, prix) VALUES ('Clavier', 29.90)\");`",
+                "Puis deux insertions sur ce modèle : `$pdo->exec(\"INSERT INTO produits (nom, prix) VALUES ('Clavier', 29.90)\");`",
               ],
             },
             {
@@ -323,6 +335,8 @@ foreach ($produits as $p) {
     echo '<li>' . htmlspecialchars($p['nom']) . ' : ' . $p['prix'] . ' €</li>';
 }
 \`\`\`
+
+Avec \`PDO::FETCH_ASSOC\`, chaque ligne est un tableau dont les clés sont les noms des colonnes : \`$p['nom']\`, \`$p['prix']\`.
 
 Affichez tous les produits de la table dans une liste \`<ul>\`, un \`<li>\` par produit, avec son nom et son prix.`,
               exigences: 'Une liste `<ul>` avec un `<li>` par produit de la table.',
@@ -346,13 +360,13 @@ foreach ($produits as $p) {
               verifier: toutes(
                 sansErreurPhp,
                 codeContient(/\bSELECT\b/i, 'Récupérez les produits avec une requête `SELECT`.'),
-                htmlContient(/<li>/i, 'Chaque produit doit être affiché dans un `<li>`.'),
+                htmlContient(/<li[\s>]/i, 'Chaque produit doit être affiché dans un `<li>`.'),
                 regle(async (ctx) => {
                   const r = await ctx.sql('boutique', 'SELECT nom FROM produits');
                   const noms = r.resultats[0]?.lignes.map((l) => String(l.nom)) ?? [];
                   const texte = texteDeHtml(ctx.sortie);
                   const manquant = noms.find((nom) => !texte.includes(nom));
-                  return manquant ? `Le produit « ${manquant} » est dans la table mais pas sur la page.` : null;
+                  return manquant ? `Le produit « ${manquant} » est dans la table, mais pas sur la page.` : null;
                 }),
               ),
             },

@@ -24,12 +24,12 @@ else:
 
 Deux règles importantes :
 
-- la ligne du \`if\` et celle du \`else\` se terminent par deux-points \`:\`
-- les instructions « dedans » sont décalées de 4 espaces (touche Tab). Ce décalage s'appelle l'**indentation** : c'est lui qui dit à Python ce qui dépend du \`if\`.
+- la ligne du \`if\` et celle du \`else\` se terminent par un deux-points \`:\` ;
+- les instructions qui en dépendent sont décalées de 4 espaces (touche Tab). Ce décalage s'appelle l'**indentation** : c'est lui qui indique à Python ce qui dépend du \`if\` et ce qui dépend du \`else\`.
 
-Pour comparer : \`==\` (égal), \`!=\` (différent), \`<\`, \`>\`, \`<=\`, \`>=\`. Attention : \`=\` range une valeur, \`==\` compare.
+Pour comparer deux valeurs : \`==\` (égal), \`!=\` (différent), \`<\`, \`>\`, \`<=\`, \`>=\`. Attention : \`=\` range une valeur, \`==\` compare.
 
-Écrivez un programme qui demande un nombre et affiche \`Pair\` s'il est pair, \`Impair\` sinon.`,
+Le programme demande déjà un nombre. Complétez-le pour qu'il affiche \`Pair\` si ce nombre est pair, \`Impair\` sinon.`,
           exigences: 'Demander un nombre, afficher `Pair` ou `Impair`.',
           codeDepart: "nombre = int(input('Un nombre ? '))\n",
           verifier: toutes(
@@ -59,9 +59,9 @@ else:
     print('Peut mieux faire')
 \`\`\`
 
-Python teste les conditions dans l'ordre et s'arrête à la **première** qui est vraie.
+Python teste les conditions dans l'ordre et n'exécute que le bloc de la **première** condition vraie.
 
-Écrivez un programme qui demande une température et affiche :
+Le programme demande déjà une température. Complétez-le pour qu'il affiche :
 
 - \`Glacial\` en dessous de 0 (strictement)
 - \`Frais\` de 0 à 19
@@ -103,6 +103,8 @@ for i in range(5):
     print('Tour numéro', i)
 \`\`\`
 
+À chaque tour de boucle, la variable \`i\` prend le nombre suivant, puis les instructions indentées sous le \`for\` sont exécutées.
+
 \`range(1, 6)\` va de 1 à 5 : le second nombre est **exclu**.
 
 Exécutez ce programme pour observer le résultat, puis modifiez-le pour qu'il affiche les nombres de 1 à 10, un par ligne (uniquement le nombre).`,
@@ -135,7 +137,7 @@ print(total)
 
 Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il s'exécute une seule fois, après la boucle.
 
-Écrivez un programme qui demande un nombre \`n\`, puis affiche la somme de tous les entiers de 1 à \`n\`.`,
+Le programme demande déjà un nombre \`n\`. Complétez-le pour qu'il affiche la somme de tous les entiers de 1 à \`n\`.`,
           exigences: 'Lire `n`, afficher `1 + 2 + … + n` calculé avec une boucle.',
           codeDepart: "n = int(input('n ? '))\n",
           verifier: toutes(
@@ -145,7 +147,7 @@ Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il
             scenarios([
               { entrees: ['3'], contient: [/\b6\s*$/], message: 'Avec n = 3, la dernière chose affichée doit être 6 (1 + 2 + 3).' },
               { entrees: ['100'], contient: [/\b5050\s*$/], message: 'Avec n = 100, votre programme doit afficher 5050 à la fin.' },
-              { entrees: ['1'], contient: [/\b1\s*$/], message: 'Avec n = 1, la somme vaut 1.' },
+              { entrees: ['1'], contient: [/\b1\s*$/], message: 'Avec n = 1, votre programme doit afficher 1 à la fin.' },
             ]),
           ),
           indices: [
@@ -158,7 +160,7 @@ Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il
         {
           texte: `Exercice de logique : la table de multiplication.
 
-Écrivez un programme qui demande un nombre et affiche sa table de 1 à 10, au format exact :
+Le programme demande déjà un nombre. Complétez-le pour qu'il affiche la table de multiplication de ce nombre, de 1 à 10, exactement sous cette forme :
 
 \`\`\`texte
 7 x 1 = 7
@@ -166,11 +168,11 @@ Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il
 …
 7 x 10 = 70
 \`\`\``,
-          exigences: 'Dix lignes au format `n x i = résultat`.',
+          exigences: 'Dix lignes de la forme `7 x 1 = 7` pour le nombre saisi (la lettre `x`, entourée d’espaces).',
           codeDepart: "nombre = int(input('Quelle table ? '))\n",
           verifier: toutes(
             sansErreur(),
-            codeUtilise(/\bfor\b|\bwhile\b/, 'Utilisez une boucle plutôt que dix `print()`.'),
+            codeUtilise(/\bfor\b|\bwhile\b/, 'Utilisez une boucle pour afficher les dix lignes, plutôt que dix `print()`.'),
             regle(async (ctx) => {
               for (const n of [7, 3]) {
                 const r = await ctx.executer(ctx.code, [String(n)]);
@@ -206,10 +208,10 @@ while reponse != 'stop':
 print('Fini !')
 \`\`\`
 
-La boucle recommence **tant que** la condition est vraie. Si elle ne devient jamais fausse, c'est une **boucle infinie** : utilisez le bouton Arrêter.
+La condition est vérifiée avant chaque tour : la boucle recommence **tant qu'elle est vraie**. Si elle ne devient jamais fausse, le programme ne s'arrête pas : c'est une **boucle infinie**. Dans ce cas, cliquez sur le bouton **Arrêter**.
 
-Écrivez un compte à rebours : le programme demande un nombre, affiche tous les nombres de celui-ci jusqu'à 1, puis \`Décollage !\`.`,
-          exigences: 'Avec 3 : afficher `3`, `2`, `1`, puis `Décollage !`.',
+Écrivez un compte à rebours. Le programme demande déjà le nombre de départ : il doit ensuite afficher chaque nombre, de celui-ci jusqu'à 1, un par ligne, puis \`Décollage !\`.`,
+          exigences: 'Avec 3 : afficher `3`, `2`, `1`, puis `Décollage !`, un par ligne.',
           codeDepart: "n = int(input('Départ ? '))\n",
           verifier: toutes(
             sansErreur(),
@@ -245,12 +247,14 @@ def double(x):
 print(double(21))
 \`\`\`
 
-- \`x\` est le **paramètre** : la valeur qu'on donne à la fonction.
+- \`x\` est le **paramètre** : il reçoit la valeur donnée à la fonction lors de l'appel (ici, \`21\`).
 - \`return\` renvoie le résultat au code qui a appelé la fonction.
+
+Comme pour \`if\`, la ligne du \`def\` se termine par un deux-points, et les instructions de la fonction (son **corps**) sont indentées.
 
 Une fonction résout un petit problème une fois pour toutes : vous pouvez ensuite la réutiliser partout.
 
-Écrivez une fonction \`carre(n)\` qui renvoie \`n\` multiplié par lui-même.`,
+Écrivez une fonction \`carre(n)\` qui renvoie \`n\` multiplié par lui-même. Son corps va sur la ligne vide, sous le \`def\`. Tant que cette ligne est vide, Python signale une \`IndentationError\` : il attend au moins une instruction indentée.`,
           exigences: '`carre(3)` doit renvoyer `9`, `carre(-4)` doit renvoyer `16`.',
           codeDepart: 'def carre(n):\n    \n\nprint(carre(3))\n',
           verifier: toutes(

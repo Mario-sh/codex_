@@ -36,14 +36,15 @@ export function decrireDifference(obtenu: string, attendu: string): string {
     if (a[i] === o[i]) continue;
     if (a[i] === undefined) return `Votre programme affiche une ligne en trop : ${guillemets(o[i])}.`;
     if (o[i] === undefined) return `Il manque une ligne à la fin : on attend encore ${guillemets(a[i])}.`;
-    const prefixe = a.length > 1 ? `Ligne ${i + 1} : ` : '';
+    // « Ligne 2 : on attend… » sur plusieurs lignes, « On attend… » sur une seule.
+    const debut = (suite: string) => (a.length > 1 ? `Ligne ${i + 1} : ${suite}` : suite[0].toUpperCase() + suite.slice(1));
     if (a[i].toLowerCase() === o[i].toLowerCase()) {
-      return `${prefixe}attention aux majuscules. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`;
+      return debut(`attention aux majuscules. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`);
     }
     if (a[i].replace(/\s+/g, '') === o[i].replace(/\s+/g, '')) {
-      return `${prefixe}les espaces ne correspondent pas. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`;
+      return debut(`les espaces ne correspondent pas. On attend ${guillemets(a[i])}, vous affichez ${guillemets(o[i])}.`);
     }
-    return `${prefixe}on attend ${guillemets(a[i])}, votre programme affiche ${guillemets(o[i])}.`;
+    return debut(`on attend ${guillemets(a[i])}, votre programme affiche ${guillemets(o[i])}.`);
   }
   return '';
 }
@@ -129,6 +130,54 @@ export function regle(f: (ctx: ContexteVerification) => Reponse | Promise<Repons
 
 // ——— Exécution ———
 
+/** Les erreurs Python les plus fréquentes chez un débutant, expliquées en une phrase. */
+const ERREURS_PYTHON: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^IndentationError: expected an indented block/, () => "Après une ligne qui se termine par « : » (def, if, for, while…), Python attend au moins une instruction décalée de 4 espaces."],
+  [/^IndentationError: unexpected indent/, () => "Une ligne est décalée vers la droite alors que rien ne l'exige : alignez-la sur la ligne précédente."],
+  [/^IndentationError: unindent does not match/, () => 'Les décalages ne sont pas cohérents : alignez cette ligne exactement sur un bloc existant.'],
+  [/^NameError: name '([^']+)' is not defined/, (m) => `Python ne connaît pas le nom « ${m[1]} » : vérifiez son orthographe, ou que la variable est créée avant cette ligne. Un texte s'écrit entre guillemets.`],
+  [/^SyntaxError: unterminated string literal/, () => "Un texte commence par un guillemet qui n'est jamais fermé."],
+  [/^SyntaxError: '\(' was never closed/, () => "Une parenthèse ouverte n'est jamais fermée."],
+  [/^SyntaxError: expected ':'/, () => 'Il manque « : » à la fin de la ligne qui commence le bloc (def, if, for, while…).'],
+  [/^SyntaxError:/, () => 'Python ne comprend pas une ligne : vérifiez les parenthèses, les guillemets, les virgules et les « : ».'],
+  [/^TypeError: can only concatenate str/, () => "Un texte et un nombre ne s'additionnent pas : convertissez le nombre avec str(), ou le texte avec int()."],
+  [/^TypeError: unsupported operand type\(s\) for .*'str'/, () => 'Une opération mélange du texte et un nombre : convertissez avec int() ou str().'],
+  [/^ValueError: invalid literal for int\(\)/, () => "int() a reçu un texte qui n'est pas un nombre entier."],
+  [/^ZeroDivisionError/, () => 'Le programme divise par zéro.'],
+  [/^IndexError: (list|string) index out of range/, () => "Le programme demande une position qui n'existe pas : les positions vont de 0 à len(...) - 1."],
+  [/^KeyError: (.+)/, (m) => `La clé ${m[1]} n'existe pas dans le dictionnaire.`],
+];
+
+/** Les erreurs de compilation C les plus fréquentes, expliquées en une phrase. */
+const ERREURS_C: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/expected ';'/, () => "Il manque un point-virgule à la fin d'une instruction : regardez la ligne indiquée, ou celle juste au-dessus."],
+  [/use of undeclared identifier '([^']+)'/, (m) => `Le nom « ${m[1]} » n'est pas déclaré : vérifiez son orthographe, ou déclarez la variable avant de l'utiliser.`],
+  [/(call to undeclared|implicit declaration of) function '([^']+)'/, (m) => `La fonction « ${m[2]} » n'est pas connue à cet endroit : vérifiez son nom et l'#include nécessaire, ou écrivez-la (ou son prototype) avant de l'appeler.`],
+  [/expected '}'/, () => "Une accolade { n'est pas refermée."],
+  [/expected '\)'/, () => "Une parenthèse ( n'est pas refermée."],
+  [/missing terminating '"' character/, () => "Un texte commence par des guillemets qui ne sont jamais fermés."],
+  [/redefinition of '([^']+)'/, (m) => `« ${m[1]} » est déclaré deux fois.`],
+  [/too (few|many) arguments to function call/, () => "Le nombre d'arguments ne correspond pas à la définition de la fonction."],
+];
+
+/** Une phrase d'explication pour la première erreur de compilation C, ou '' si elle n'est pas connue. */
+export function expliquerErreurC(erreur: string): string {
+  for (const [motif, explication] of ERREURS_C) {
+    const m = motif.exec(erreur);
+    if (m) return ` ${explication(m)}`;
+  }
+  return '';
+}
+
+/** Une phrase d'explication pour la dernière ligne d'une erreur Python, ou '' si elle n'est pas connue. */
+export function expliquerErreurPython(derniere: string): string {
+  for (const [motif, explication] of ERREURS_PYTHON) {
+    const m = motif.exec(derniere);
+    if (m) return ` ${explication(m)}`;
+  }
+  return '';
+}
+
 export const sansErreur =
   (message?: string): Verificateur =>
   (ctx) => {
@@ -142,14 +191,14 @@ export const sansErreur =
     if (issue.statut === 'erreur-compilation') {
       return echec(
         message ??
-          `Votre programme ne compile pas. Lisez la première erreur dans la console : ${guillemets(premiereErreurCompilation(ctx.erreur))}`,
+          `Votre programme ne compile pas. Lisez la première erreur dans la console : ${guillemets(premiereErreurCompilation(ctx.erreur))}.${expliquerErreurC(premiereErreurCompilation(ctx.erreur))}`,
       );
     }
     if (issue.statut === 'erreur') {
       return echec(
         message ??
           (ctx.langage === 'python'
-            ? `Votre programme s'est arrêté sur une erreur. La dernière ligne en rouge dit ce qui ne va pas : ${guillemets(derniereLigne(ctx.erreur))}`
+            ? `Votre programme s'est arrêté sur une erreur. La dernière ligne en rouge dit ce qui ne va pas : ${guillemets(derniereLigne(ctx.erreur))}.${expliquerErreurPython(derniereLigne(ctx.erreur))}`
             : `Votre programme s'est arrêté sur une erreur${issue.message ? ` : ${issue.message}` : '.'}`),
       );
     }
@@ -253,19 +302,19 @@ print("\\n@@LDC@@" + __ldc_json.dumps(__ldc_resultats))
     if (r.tropLong) return echec('Votre programme ne s\'arrête pas. Y aurait-il une boucle infinie ?');
     const repere = r.sortie.lastIndexOf('@@LDC@@');
     if (repere === -1) {
-      return echec(`Votre programme s'arrête sur une erreur avant que ${nom}() puisse être testée : ${guillemets(derniereLigne(r.erreur))}`);
+      return echec(`Votre programme s'arrête sur une erreur avant que \`${nom}()\` puisse être testée : ${guillemets(derniereLigne(r.erreur))}.${expliquerErreurPython(derniereLigne(r.erreur))}`);
     }
     const resultats = JSON.parse(r.sortie.slice(repere + 7).trim()) as [string, string][];
     for (let i = 0; i < cas.length; i++) {
       const [statut, valeur] = resultats[i];
       const { appel, attendu } = cas[i];
       if (statut === 'NameError' && valeur.includes(`'${nom}'`)) {
-        return echec(`Aucune fonction ${nom} n'a été trouvée. Vérifiez son nom (majuscules comprises) après def.`);
+        return echec(`Aucune fonction \`${nom}\` n'a été trouvée. Vérifiez son nom (majuscules comprises) après \`def\`.`);
       }
-      if (statut !== 'ok') return echec(`${appel} provoque une erreur : ${statut}: ${valeur}`);
+      if (statut !== 'ok') return echec(`\`${appel}\` provoque une erreur : \`${statut}: ${valeur}\`.${expliquerErreurPython(`${statut}: ${valeur}`)}`);
       if (valeur !== attendu) {
-        const oubliReturn = valeur === 'None' ? ' Avez-vous oublié return ?' : '';
-        return echec(`${appel} devrait renvoyer ${attendu}, mais votre fonction renvoie ${valeur}.${oubliReturn}`);
+        const oubliReturn = valeur === 'None' ? ' Avez-vous oublié `return` ?' : '';
+        return echec(`\`${appel}\` devrait renvoyer \`${attendu}\`, mais votre fonction renvoie \`${valeur}\`.${oubliReturn}`);
       }
     }
     return reussi;
@@ -282,7 +331,8 @@ export function moulinette(options: { tests: string; attendu: string[]; cas: str
     const r = await ctx.executer(source, []);
     if (r.tropLong) return echec('Votre fonction ne se termine pas : il y a probablement une boucle infinie.');
     if (r.issue.statut === 'erreur-compilation') {
-      return echec(`La moulinette ne parvient pas à compiler votre code : ${guillemets(premiereErreurCompilation(r.erreur))}`);
+      const erreur = premiereErreurCompilation(r.erreur);
+      return echec(`Votre fonction ne compile pas avec le programme de test : ${guillemets(erreur)}.${expliquerErreurC(erreur)}`);
     }
     const obtenu = lignes(r.sortie);
     for (let i = 0; i < options.attendu.length; i++) {
@@ -305,6 +355,31 @@ export function interdites(fonctions: string[], autorisees: string): Verificateu
     const trouvee = fonctions.find((f) => new RegExp(`\\b${f}\\s*\\(`).test(code));
     return trouvee ? echec(`${trouvee}() est interdite dans cet exercice. Vous n'avez droit qu'à ${autorisees}.`) : reussi;
   };
+}
+
+/** Retire la fonction main : comme à la piscine, le main d'essai n'est pas rendu et peut tout utiliser. */
+export function sansMain(code: string): string {
+  const debut = /\bint\s+main\s*\([^)]*\)\s*\{/.exec(code);
+  if (!debut) return code;
+  let profondeur = 1;
+  let i = debut.index + debut[0].length;
+  while (i < code.length && profondeur > 0) {
+    if (code[i] === '{') profondeur++;
+    else if (code[i] === '}') profondeur--;
+    i++;
+  }
+  return code.slice(0, debut.index) + code.slice(i);
+}
+
+/** Fonctions interdites dans les fonctions de l'élève, mais permises dans son main d'essai (C). */
+export function interditesHorsMain(fonctions: string[], autorisees: string): Verificateur {
+  return regle((ctx) => {
+    const code = sansMain(codeUtile(ctx.code, ctx.langage));
+    const trouvee = fonctions.find((f) => new RegExp(`\\b${f}\\s*\\(`).test(code));
+    return trouvee
+      ? `\`${trouvee}()\` est interdite dans vos fonctions : ${autorisees}. Seul votre \`main\` d’essai peut s’en servir.`
+      : null;
+  });
 }
 
 // ——— PHP ———

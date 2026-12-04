@@ -19,7 +19,7 @@ export const chapitreConsole: Chapitre = {
 Essayez :
 
 1. Cliquez dans la console, après \`>>>\`.
-2. Tapez \`1 + 2\`
+2. Tapez \`1 + 2\`.
 3. Appuyez sur Entrée.`,
           exigences: 'Taper `1 + 2` dans la console et appuyer sur Entrée.',
           solution: '1 + 2',
@@ -45,7 +45,7 @@ Python connaît les opérations de base :
 Calculez avec Python le prix de 3 places de cinéma à 12 euros, plus 5 euros de pop-corn.`,
           exigences: 'Une seule instruction qui utilise `*` et `+` et qui donne `41`.',
           verifier: regle((ctx) => {
-            if (!resultatConsole('41')(ctx.sortie)) return "Le résultat attendu est 41 : 3 places fois 12 euros, plus 5 euros. Vérifiez votre calcul.";
+            if (!resultatConsole('41')(ctx.sortie)) return "Le résultat attendu est 41 : 3 places à 12 euros, plus 5 euros de pop-corn. Vérifiez votre calcul.";
             if (!/\*/.test(ctx.code)) return 'Bon résultat, mais laissez Python faire la multiplication avec `*` au lieu de la calculer de tête.';
             return null;
           }),
@@ -61,17 +61,17 @@ Calculez avec Python le prix de 3 places de cinéma à 12 euros, plus 5 euros de
             explication:
               'Comme en mathématiques, la multiplication passe avant l’addition : `3 * 4` fait `12`, puis `2 + 12` fait `14`. Pour obtenir `20`, il faudrait écrire `(2 + 3) * 4`. Vous pouvez le vérifier dans la console.',
           },
-          texte: `Bravo ! Python respecte les priorités des opérations, comme en mathématiques.`,
+          texte: `Bravo ! Avant de continuer, une question sur l'ordre dans lequel Python effectue les calculs.`,
         },
         {
-          texte: `La division \`/\` donne toujours un nombre à virgule : \`7 / 2\` donne \`3.5\` (Python écrit les virgules avec un point).
+          texte: `La division \`/\` donne toujours un nombre à virgule : \`7 / 2\` donne \`3.5\` (en Python, la virgule des nombres décimaux s'écrit avec un point).
 
 Deux autres opérations vous serviront très souvent :
 
 - \`//\` : la division entière. \`7 // 2\` donne \`3\`.
 - \`%\` : le reste de la division entière, appelé *modulo*. \`7 % 2\` donne \`1\`.
 
-Il faut partager 17 bonbons entre 5 enfants. Utilisez \`%\` pour savoir combien de bonbons il restera.`,
+On partage 17 bonbons entre 5 enfants, de sorte que chacun en reçoive autant que les autres. Utilisez \`%\` pour savoir combien de bonbons il restera.`,
           exigences: 'Une instruction qui utilise `%` et qui donne `2`.',
           solution: '17 % 5',
           verifier: regle((ctx) => {
@@ -79,7 +79,7 @@ Il faut partager 17 bonbons entre 5 enfants. Utilisez \`%\` pour savoir combien 
             if (!resultatConsole('2')(ctx.sortie)) return 'Ce n’est pas le bon reste. Le nombre de bonbons vient en premier, le nombre d’enfants en second.';
             return null;
           }),
-          indices: ['Chaque enfant reçoit `17 // 5` bonbons. Le reste, c’est ce qui ne peut pas être partagé.', 'Écrivez `17 % 5`.'],
+          indices: ['Chaque enfant reçoit `17 // 5` bonbons. Le reste, c’est ce qui ne peut pas être partagé.', 'Écrivez le nombre de bonbons à gauche de `%`, et le nombre d’enfants à droite.'],
         },
       ],
     },
@@ -107,7 +107,7 @@ ZeroDivisionError: division by zero
 
 Le nom de l'erreur (\`ZeroDivisionError\`) dit de quel genre de problème il s'agit. Le texte après les deux points donne le détail. Les messages sont en anglais : avec l'habitude, vous reconnaîtrez vite les plus courants.
 
-Maintenant, une autre erreur : tapez \`5 +\` (une addition qui n'est pas finie).`,
+Provoquez maintenant une autre erreur : tapez \`5 +\` (une addition inachevée).`,
           exigences: 'Taper `5 +` dans la console.',
           solution: '5 +',
           verifier: regle((ctx) => (/SyntaxError/.test(ctx.erreur) ? null : 'Tapez `5 +` sans rien après le plus.')),
@@ -117,12 +117,12 @@ Maintenant, une autre erreur : tapez \`5 +\` (une addition qui n'est pas finie).
 
 Une erreur de syntaxe ressemble à une faute de grammaire : il manque un élément, une parenthèse n'est pas fermée…
 
-À vous maintenant : tapez un calcul qui utilise des parenthèses pour obtenir la moyenne de \`12\`, \`15\` et \`9\` (additionnez-les, puis divisez par \`3\`).`,
+À vous maintenant : tapez un calcul qui utilise des parenthèses pour obtenir la moyenne des trois notes \`12\`, \`15\` et \`9\` (additionnez-les, puis divisez par \`3\`).`,
           exigences: 'Un calcul avec des parenthèses qui donne `12.0`.',
           verifier: regle((ctx) => {
             if (ctx.issue?.statut === 'erreur') return 'Python a signalé une erreur. Lisez la dernière ligne du message, corrigez votre calcul, puis réessayez.';
             if (!/\(/.test(ctx.code)) return 'Il faut des parenthèses : sinon seule la dernière note serait divisée par 3.';
-            if (ctx.sortie.trim() !== '12.0') return 'La moyenne de 12, 15 et 9 vaut 12. Vérifiez que la somme entière est entre parenthèses.';
+            if (ctx.sortie.trim() !== '12.0') return 'La moyenne de 12, 15 et 9 vaut 12. Vérifiez que toute la somme est entre parenthèses.';
             return null;
           }),
           indices: ['La somme des trois notes : `12 + 15 + 9`.', 'Mettez cette somme entre parenthèses, puis divisez : `( … ) / 3`.'],
@@ -157,7 +157,7 @@ Tapez une chaîne qui contient votre prénom.`,
           verifier: regle((ctx) =>
             /^\s*(['"]).+\1\s*$/.test(ctx.code) ? null : 'Mettez votre prénom entre guillemets, par exemple `\'Lina\'`.',
           ),
-          indices: ['Sans guillemets, Python croit que votre prénom est le nom d’une variable et ne le trouve pas.'],
+          indices: ['N’oubliez pas les guillemets : sans eux, Python ne comprend pas qu’il s’agit d’un texte et signale une erreur.'],
         },
         {
           texte: `Le signe \`+\` colle deux chaînes bout à bout. Cette opération s'appelle la **concaténation** :
@@ -252,7 +252,7 @@ Créez une variable \`prenom\` qui contient votre prénom.`,
 Pour la retrouver, tapez simplement le nom de la variable : \`prenom\`.`,
           solution: 'prenom',
           verifier: regle((ctx) =>
-            /^\s*prenom\s*$/.test(ctx.code) && !ctx.erreur ? null : 'Tapez seulement `prenom` (sans guillemets), puis appuyez sur Entrée.',
+            /^\s*prenom\s*$/.test(ctx.code) && !ctx.erreur ? null : 'Tapez seulement `prenom` (sans guillemets), puis appuyez sur Entrée. Si Python répond par une `NameError`, la variable n’existe plus (par exemple après un rechargement de la page) : recréez-la d’abord avec `prenom = …`.',
           ),
         },
         {
@@ -262,7 +262,7 @@ Créez une variable \`age\` qui contient votre âge (un nombre, **sans** guillem
           exigences: 'Une instruction qui utilise `age + 10`, après avoir créé `age`.',
           solution: 'age = 16\nage + 10',
           verifier: regle((ctx) => {
-            if (/^\s*age\s*=/.test(ctx.code)) return false;
+            if (/^\s*age\s*=(?!=)/.test(ctx.code)) return false;
             if (/NameError/.test(ctx.erreur)) return 'La variable `age` n’existe pas encore : créez-la d’abord avec `age = …`.';
             if (!/\bage\b/.test(ctx.code) || !/\+/.test(ctx.code)) return 'Calculez votre âge dans 10 ans en écrivant `age + 10`.';
             if (/TypeError/.test(ctx.erreur)) return 'Votre âge est entre guillemets : c’est un texte, pas un nombre. Recréez `age` sans guillemets.';
@@ -331,7 +331,7 @@ print('Bonjour')
           puzzle: false,
         },
         {
-          texte: `\`print()\` peut afficher plusieurs choses d'un coup, séparées par des virgules. Il met un espace entre chacune :
+          texte: `\`print()\` peut afficher plusieurs valeurs à la fois : il suffit de les séparer par des virgules. À l'affichage, il met un espace entre chacune :
 
 \`\`\`python
 prenom = 'Lina'
@@ -346,7 +346,11 @@ Complétez le programme pour qu'il affiche \`Lina a 16 ans\`, en utilisant les v
           verifier: toutes(
             sansErreur(),
             regle((ctx) => {
-              if (ctx.sortie.trim() !== 'Lina a 16 ans') return `On attend « Lina a 16 ans », votre programme affiche « ${ctx.sortie.trim()} ».`;
+              if (ctx.sortie.trim() !== 'Lina a 16 ans') {
+                return ctx.sortie.trim()
+                  ? `On attend « Lina a 16 ans », mais votre programme affiche « ${ctx.sortie.trim()} ».`
+                  : 'On attend « Lina a 16 ans », mais votre programme n’affiche rien : ajoutez un `print()`.';
+              }
               const corps = ctx.code.split('\n').filter((l) => /print/.test(l)).join('\n');
               if (!/\bprenom\b/.test(corps) || !/\bage\b/.test(corps)) return 'Le résultat est correct, mais utilisez les variables `prenom` et `age` dans votre `print()`.';
               return null;
@@ -363,14 +367,14 @@ Complétez le programme pour qu'il affiche \`Lina a 16 ans\`, en utilisant les v
       outil: 'editeur',
       etapes: [
         {
-          texte: `Un programme devient intéressant quand il réagit à ce que fait l'utilisateur. \`input()\` affiche une question, attend que l'utilisateur tape une réponse, puis la renvoie :
+          texte: `Un programme devient plus intéressant quand il réagit à ce que tape l'utilisateur. \`input()\` affiche une question, attend que l'utilisateur tape une réponse, puis transmet cette réponse au programme, qui peut la ranger dans une variable :
 
 \`\`\`python
 prenom = input('Comment vous appelez-vous ? ')
 print('Bonjour', prenom)
 \`\`\`
 
-Quand vous l'exécutez, le programme s'arrête et attend : tapez votre réponse dans la console, puis appuyez sur Entrée.
+Quand le programme arrive à \`input()\`, il attend votre réponse : tapez-la dans la console, puis appuyez sur Entrée.
 
 Écrivez un programme qui demande la ville de l'utilisateur, puis affiche \`Vous habitez à\` suivi de la ville.`,
           exigences: 'Demander la ville avec `input()`, puis afficher « Vous habitez à … ».',
@@ -400,18 +404,18 @@ age = input('Votre âge ? ')
 print(age + 1)
 \`\`\`
 
-provoque une \`TypeError\`, car \`age\` vaut \`'16'\` (du texte). Pour obtenir un nombre entier, on entoure \`input()\` avec \`int()\` :
+provoque une \`TypeError\` : si l'utilisateur tape 16, \`age\` vaut \`'16'\`, c'est-à-dire du texte. Pour obtenir un nombre entier, on place \`input()\` à l'intérieur de \`int()\` :
 
 \`\`\`python
 age = int(input('Votre âge ? '))
 \`\`\`
 
 Écrivez un programme qui demande l'année de naissance, puis affiche l'âge que la personne aura en 2030.`,
-          exigences: 'Demander une année avec `int(input())`, afficher `2030 - année`.',
+          exigences: "Demander l'année de naissance avec `int(input(…))`, puis afficher l'âge en 2030 (2030 moins l'année).",
           codeDepart: '',
           verifier: toutes(
             sansErreur(),
-            codeUtilise(/int\s*\(\s*input/, 'Transformez la réponse en nombre avec `int(input(…))`.'),
+            codeUtilise(/int\s*\(\s*input/, "Demandez l'année avec `int(input(…))` : `int()` transforme la réponse en nombre."),
             regle(async (ctx) => {
               for (const [annee, age] of [
                 ['2010', '20'],

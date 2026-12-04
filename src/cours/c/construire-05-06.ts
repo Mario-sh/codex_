@@ -129,7 +129,7 @@ function affecteDirectement(code: string, noms: string): boolean {
 
 const SANS_STRING_H = codeEvite(
   /\b(strlen|strnlen|strcpy|strncpy|strlcpy|strcat|strncat|memcpy|memmove|strdup)\s*\(/,
-  'Dans cet exercice, le but est d’écrire vous-même ce que font les fonctions de `<string.h>` : n’utilisez pas `strlen`, `strcpy` ni leurs voisines.',
+  'Dans cet exercice, le but est d’écrire vous-même ce que font les fonctions de `<string.h>` : n’utilisez ni `strlen`, ni `strcpy`, ni aucune autre fonction de cette bibliothèque.',
 );
 
 // ——— Codes réutilisés d'une étape à l'autre ———
@@ -348,7 +348,7 @@ contenu :  'A'    ?     ?     ?    [-------- 7 ---------]
            c                       n
 \`\`\`
 
-Un \`char\` occupe 1 case, un \`int\` en occupe 4. L'opérateur \`sizeof\` donne la taille d'un type ou d'une variable, en octets :
+Un \`char\` occupe 1 case, un \`int\` en occupe 4. L'opérateur \`sizeof\`, vu au chapitre 1, donne la taille d'un type ou d'une variable, en octets :
 
 \`\`\`c
 printf("%zu\\n", sizeof(int));    /* affiche 4 */
@@ -357,7 +357,7 @@ printf("%zu\\n", sizeof(c));      /* affiche 1 */
 
 \`sizeof\` produit un entier positif de type \`size_t\`, que l'on affiche avec \`%zu\`.
 
-> Les tailles dépendent de la machine. Ici, vos programmes sont compilés pour WebAssembly 32 bits : un \`long\` y occupe 4 octets, alors qu'il en occupe 8 sur la plupart des ordinateurs personnels. Quand vous avez besoin d'un entier de 64 bits, utilisez \`long long\`.
+> Les tailles dépendent de la machine. Ici, vos programmes sont compilés pour WebAssembly 32 bits : un \`long\` y occupe 4 octets, alors qu'il en occupe 8 sur un ordinateur 64 bits sous Linux ou macOS (et 4 sous Windows). Quand vous avez besoin d'un entier de 64 bits, utilisez \`long long\`.
 
 Complétez le programme pour qu'il affiche la taille de \`char\`, \`int\`, \`long\`, \`long long\` et \`double\`, une par ligne, dans cet ordre et au format de la première ligne.`,
           exigences: 'Cinq lignes, de `char : 1` à `double : 8`, chaque taille étant obtenue avec `sizeof`.',
@@ -475,7 +475,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Regardez les adresses affichées : elles augmentent de 4 en 4, car chaque \`int\` occupe 4 octets. En hexadécimal, après une adresse terminée par \`8\` vient une adresse terminée par \`c\` (8 + 4 = 12), puis par \`10\` (16).
+          texte: `Regardez les adresses affichées : elles augmentent de 4 en 4, car chaque \`int\` occupe 4 octets. En hexadécimal, après une adresse terminée par \`8\` vient une adresse terminée par \`c\` (8 + 4 = 12), puis une adresse terminée par \`0\`, avec une retenue sur le chiffre précédent (12 + 4 = 16, qui s'écrit \`10\` en base 16) : par exemple \`0x1ffe8\`, \`0x1ffec\`, \`0x1fff0\`.
 
 Retenez la règle : l'adresse d'une case de tableau est l'adresse du début, plus l'indice multiplié par la taille d'un élément.`,
           qcm: {
@@ -570,7 +570,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Un pointeur n'est pas attaché pour toujours à la même variable : on peut lui donner une autre adresse à tout moment. Lisez attentivement ce programme :
+          texte: `Un pointeur n'est pas attaché pour toujours à la même variable : on peut lui donner une autre adresse à tout moment. Lisez attentivement ce programme :
 
 \`\`\`c
 int a = 3;
@@ -591,7 +591,7 @@ printf("%d %d\\n", a, b);
           },
         },
         {
-          texte: `Un pointeur permet de choisir **quelle** variable modifier, puis de la modifier sans avoir à se demander laquelle c'est.
+          texte: `Un pointeur permet de choisir **quelle** variable modifier, puis de la modifier plus loin sans avoir à savoir de laquelle il s'agit.
 
 Dans le programme ci-dessous, le pointeur \`grand\` vaut d'abord \`NULL\`. \`NULL\` est une adresse spéciale, définie dans \`<stdio.h>\`, qui signifie « ne pointe sur rien ». Un pointeur qui vaut \`NULL\` ne doit jamais être utilisé avec \`*\`.
 
@@ -688,7 +688,7 @@ int main(void)
 }
 \`\`\``,
           qcm: {
-            question: 'Qu’affiche-t-il ?',
+            question: 'Qu’affiche ce programme ?',
             choix: ['`10`', '`5`', 'Rien : il ne compile pas.'],
             bonne: 1,
             explication:
@@ -758,11 +758,14 @@ int main(void)
               cas: 'echanger(&t[0], &t[2]) avec t = {10, 20, 30}',
             },
           ]),
-          indices: ['Déclarez une variable `int tmp;` dans la fonction.', 'Rangez `*a` dans `tmp`, copiez `*b` dans `*a`, puis `tmp` dans `*b`.'],
+          indices: [
+            'Déclarez une variable `int tmp;` dans la fonction.',
+            'Mettez d’abord `*a` de côté dans `tmp` : vous pouvez ensuite copier `*b` dans `*a` sans rien perdre. Où faut-il alors ranger `tmp` ?',
+          ],
           solution: ECHANGER,
         },
         {
-          texte: `Bravo ! Vous pouvez maintenant comprendre le \`&\` de \`scanf\`, que vous utilisez depuis le premier chapitre :
+          texte: `Vous pouvez maintenant comprendre le \`&\` de \`scanf\`, que vous utilisez depuis le premier chapitre :
 
 \`\`\`c
 int age;
@@ -842,7 +845,7 @@ int main(void)
             ).map(([valeurs, n, mi, ma]) => ({
               code: C`int t[] = {${valeurs}}; int mi = 12345; int ma = 12345; min_max(t, ${n}, &mi, &ma); printf("min = %d, max = %d\n", mi, ma);`,
               attendu: `min = ${mi}, max = ${ma}`,
-              cas: `min_max(t, ${n}, &mi, &ma) avec t = {${valeurs}}`,
+              cas: `min_max(t, ${n}, &mi, &ma) avec t = {${valeurs}}, mi et ma valant 12345 avant l’appel`,
             })),
           ),
           indices: [
@@ -952,7 +955,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Vous comprenez maintenant ce qui se passait au chapitre 4. Quand vous écrivez \`afficher(notes, 4)\`, ce n'est pas le tableau qui est copié, mais son adresse. Un paramètre écrit \`int t[]\` est en réalité un pointeur \`int *t\` : la fonction travaille directement sur les cases du tableau de l'appelant. Voilà pourquoi une fonction qui trie un tableau le modifie pour de bon.
+          texte: `Vous comprenez maintenant ce qui se passait au chapitre 4. Quand vous écrivez \`afficher(notes, 4)\`, ce n'est pas le tableau qui est copié, mais son adresse. Un paramètre écrit \`int t[]\` est en réalité un pointeur \`int *t\` : la fonction travaille directement sur les cases du tableau de l'appelant. Voilà pourquoi une fonction qui trie un tableau le modifie pour de bon.
 
 C'est aussi pour cela que \`scanf("%s", mot)\` s'écrit sans \`&\` quand \`mot\` est un tableau de \`char\` : \`mot\` est déjà une adresse.
 
@@ -996,7 +999,7 @@ else
 }
 \`\`\`
 
-La différence entre deux pointeurs sur le même tableau donne le nombre d'éléments qui les séparent : \`case_note - notes\` est donc l'indice de la case. On la convertit en \`int\` pour l'afficher avec \`%d\`.
+La différence entre deux pointeurs sur le même tableau donne le nombre d'éléments qui les séparent : \`case_note - notes\` est donc l'indice de la case. Cette différence est convertie en \`int\` pour être affichée avec \`%d\`.
 
 Écrivez \`chercher\`, qui renvoie l'adresse de la **première** case, parmi les \`n\` premières, qui contient \`valeur\`, ou \`NULL\` si aucune ne la contient.
 
@@ -1168,7 +1171,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Passons à \`strcpy\`. Copier une chaîne, c'est copier chacun de ses caractères dans la destination, **y compris** le \`'\\0'\` final : sans lui, la destination ne serait pas une chaîne terminée, et \`printf\` continuerait à lire les cases suivantes.
+          texte: `Passons à \`strcpy\`. Copier une chaîne, c'est copier chacun de ses caractères dans la destination, **y compris** le \`'\\0'\` final : sans lui, la destination ne serait pas une chaîne terminée, et \`printf\` continuerait à lire les cases suivantes.
 
 \`\`\`texte
 src  :  [ 'o' ][ 'u' ][ 'i' ][ '\\0' ]
@@ -1268,7 +1271,7 @@ Notes retenues (3) : 10 12 15
 
 Tout se fait **en place** : grâce à l'adresse du tableau, les fonctions modifient directement le tableau de \`main\`, sans tableau supplémentaire.
 
-Première pièce : le tri. Le **tri par sélection** procède ainsi : pour chaque position \`i\`, on cherche la plus petite valeur parmi les cases \`i\` à \`n - 1\`, et on l'échange avec la case \`i\`.
+Première pièce : le tri. Vous avez écrit le **tri par sélection** au chapitre 4 ; rappelons son principe : pour chaque position \`i\`, on cherche la plus petite valeur parmi les cases \`i\` à \`n - 1\`, et on l'échange avec la case \`i\`.
 
 \`\`\`texte
 [12  8 15  9]   la plus petite valeur (8) va en position 0
@@ -1340,7 +1343,7 @@ int main(void)
           solution: TRIER,
         },
         {
-          texte: `Bravo ! Deuxième pièce : écarter les notes inférieures au seuil, toujours dans le même tableau. On le parcourt avec deux indices :
+          texte: `Deuxième pièce : écarter les notes inférieures au seuil, toujours dans le même tableau. On le parcourt avec deux indices :
 
 - \`i\` lit chaque case, de la première à la dernière ;
 - \`k\` indique où écrire la prochaine note gardée.
@@ -1407,17 +1410,17 @@ int main(void)
             })),
           ),
           indices: [
-            'Déclarez `int k = 0;`. Dans la boucle sur `i`, si `t[i] >= seuil`, faites `t[k] = t[i];` puis `k++;`.',
-            'Après la boucle, renvoyez `k`.',
+            'Déclarez `int k = 0;`, puis parcourez les `n` cases avec `i`. Chaque note gardée (`t[i] >= seuil`) est recopiée en position `k`, puis `k` avance de 1.',
+            'La recopie s’écrit `t[k] = t[i];`. Après la boucle, `k` est le nombre de notes gardées : c’est la valeur à renvoyer.',
           ],
           solution: FILTRER,
         },
         {
-          texte: `Bravo ! Il reste à assembler le programme. Le code ci-dessous contient vos fonctions et la lecture des notes. Complétez la fin de \`main\` :
+          texte: `Il reste à assembler le programme. Le code ci-dessous contient vos fonctions et la lecture des notes. Complétez la fin de \`main\` :
 
 1. écartez les notes inférieures au seuil avec \`filtrer\`, en gardant la nouvelle longueur dans une variable ;
 2. triez les notes restantes avec \`trier\` ;
-3. affichez \`Notes retenues (3) : 10 12 15\`, ou \`Aucune note retenue.\` s'il n'en reste aucune.`,
+3. affichez les notes retenues sur une ligne, au format \`Notes retenues (3) : 10 12 15\` (leur nombre entre parenthèses, puis les notes), ou \`Aucune note retenue.\` s'il n'en reste aucune.`,
           exigences: 'Avec les notes 12, 8, 15, 9, 10 et le seuil 10, afficher `Notes retenues (3) : 10 12 15`. S’il ne reste aucune note : `Aucune note retenue.`',
           codeDepart: C`#include <stdio.h>
 
@@ -1561,7 +1564,7 @@ int main(void)
           ),
           indices: [
             'Additionnez d’abord les champs un à un : `total.heures = a.heures + b.heures;`, et de même pour les minutes.',
-            'Faites ensuite passer les minutes en trop dans les heures : `total.heures = total.heures + total.minutes / 60;` puis `total.minutes = total.minutes % 60;`.',
+            'Faites ensuite passer les minutes en trop dans les heures : `total.minutes / 60` donne le nombre d’heures complètes contenues dans les minutes, et `total.minutes % 60` les minutes qui restent. Ajoutez ces heures complètes à `total.heures` avant de réduire les minutes.',
           ],
           solution: C`#include <stdio.h>
 
@@ -1591,7 +1594,7 @@ int main(void)
           puzzle: false,
         },
         {
-          texte: `Bravo ! Écrire \`struct Duree\` à chaque déclaration est un peu long. Le mot-clé \`typedef\` donne un nom plus court à un type :
+          texte: `Écrire \`struct Duree\` à chaque déclaration est un peu long. Le mot-clé \`typedef\` donne un nom plus court à un type :
 
 \`\`\`c
 typedef struct
@@ -1752,7 +1755,7 @@ remettre_a_zero(&pause);
 
 \`d->minutes\` est une abréviation de \`(*d).minutes\` : « le champ \`minutes\` de la structure sur laquelle pointe \`d\` ». C'est l'écriture habituelle.
 
-Passer l'adresse a un autre avantage : seuls les 4 octets de l'adresse sont copiés, au lieu de la structure entière. Pour une grande structure, c'est plus rapide.
+Passer l'adresse a un autre avantage : seuls les octets de l'adresse sont copiés (4 sur ce site), au lieu de la structure entière. Pour une grande structure, c'est plus rapide.
 
 Écrivez \`ajouter_minutes\`, qui ajoute des minutes à une durée, en gardant ses minutes entre 0 et 59 :
 
@@ -1797,7 +1800,7 @@ int main(void)
           ),
           indices: [
             'Ajoutez d’abord les minutes : `d->minutes = d->minutes + minutes;`.',
-            'Faites ensuite passer les minutes en trop dans les heures : `d->heures = d->heures + d->minutes / 60;` puis `d->minutes = d->minutes % 60;`.',
+            'Faites ensuite passer les minutes en trop dans les heures, comme à la page précédente, avec `d->minutes / 60` et `d->minutes % 60`. Mettez les heures à jour avant de réduire les minutes.',
           ],
           solution: C`void ajouter_minutes(Duree *d, int minutes)
 {
@@ -1807,7 +1810,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Une précision sur l'écriture \`(*d).heures\` : en C, le point s'applique avant l'étoile. Sans parenthèses, \`*d.heures\` signifierait « la variable pointée par \`d.heures\` », ce qui n'a pas de sens ici, puisque \`d\` est un pointeur et non une structure. La flèche \`->\` évite ces parenthèses.`,
+          texte: `Une précision sur l'écriture \`(*d).heures\` : en C, le point s'applique avant l'étoile. Sans parenthèses, \`*d.heures\` signifierait « la variable pointée par \`d.heures\` », ce qui n'a pas de sens ici, puisque \`d\` est un pointeur et non une structure. La flèche \`->\` évite ces parenthèses.`,
           qcm: {
             question: 'Avec `Personne *p = &equipe[0];`, quelle écriture désigne l’âge de la personne pointée ?',
             choix: ['`*p.age`', '`p->age`', '`&p.age`', '`p.age`'],
@@ -1882,7 +1885,7 @@ int main(void)
           solution: NOM_STATUT,
         },
         {
-          texte: `Bravo ! Une structure peut contenir un champ de type énumération. Voici une tâche :
+          texte: `Une structure peut contenir un champ de type énumération. Voici une tâche :
 
 \`\`\`c
 typedef struct
@@ -2034,12 +2037,12 @@ int main(void)
           ]),
           indices: [
             'Si `carnet->nombre` vaut déjà `MAX_CONTACTS`, renvoyez 0 tout de suite.',
-            'Sinon : `strcpy(carnet->contacts[carnet->nombre].nom, nom);` (la case `nombre` du tableau `contacts`, puis son champ `nom`), de même pour le téléphone, puis `carnet->nombre++;` et `return 1;`.',
+            'Sinon, copiez le nom dans la case libre : `strcpy(carnet->contacts[carnet->nombre].nom, nom);` (la case `nombre` du tableau `contacts`, puis son champ `nom`). Faites de même pour le téléphone, puis comptez le nouveau contact avant de renvoyer 1.',
           ],
           solution: AJOUTER,
         },
         {
-          texte: `Bravo ! Deuxième fonction : \`lister\` affiche tous les contacts, numérotés à partir de 1 :
+          texte: `Deuxième fonction : \`lister\` affiche tous les contacts, numérotés à partir de 1 :
 
 \`\`\`texte
 1. Alice Martin : 0601020304
@@ -2148,7 +2151,7 @@ int main(void)
           solution: CHERCHER_CONTACT,
         },
         {
-          texte: `Bravo ! Il reste le menu. Le code ci-dessous contient vos trois fonctions et deux fonctions de lecture :
+          texte: `Il reste le menu. Le code ci-dessous contient vos trois fonctions et deux fonctions de lecture :
 
 - \`lire_ligne\` lit une ligne entière avec \`fgets\`, espaces compris, puis retire le \`'\\n'\` final ;
 - \`lire_entier\` lit une ligne et la convertit en entier avec \`atoi\`, de \`<stdlib.h>\`.
@@ -2158,7 +2161,7 @@ Pourquoi ne pas lire le choix avec \`scanf\` ? \`scanf("%d", …)\` laisse le re
 Complétez les cas 1 et 3 du \`switch\` :
 
 - **1** : après le nom, demandez \`Téléphone : \`, ajoutez le contact, puis affichez \`Contact ajouté.\` ou \`Carnet plein.\` ;
-- **3** : après le nom, affichez \`Alice Martin : 0601020304\` si le contact existe, ou \`Aucun contact à ce nom.\`
+- **3** : après le nom, affichez le contact au format \`nom : téléphone\` (par exemple \`Alice Martin : 0601020304\`) s'il existe, ou \`Aucun contact à ce nom.\` sinon.
 
 Essayez ensuite votre carnet : ajoutez quelques contacts (dont un nom avec une espace), listez-les, cherchez-en un, puis quittez avec 0.`,
           exigences: 'Le choix 1 ajoute un contact et affiche `Contact ajouté.` ou `Carnet plein.` ; le choix 3 affiche `nom : téléphone` ou `Aucun contact à ce nom.`',
@@ -2231,8 +2234,8 @@ int main(void)
           ),
           indices: [
             'Déclarez `char telephone[16];` et `int i;` au début de `main`.',
-            'Cas 1 : `printf("Téléphone : "); lire_ligne(telephone, sizeof(telephone));`, puis `if (ajouter(&carnet, nom, telephone))` affiche `Contact ajouté.`, et sinon `Carnet plein.`',
-            'Cas 3 : `i = chercher(&carnet, nom);` ; si `i` vaut -1, affichez `Aucun contact à ce nom.`, sinon `carnet.contacts[i].nom` et `carnet.contacts[i].telephone`.',
+            'Cas 1 : lisez le téléphone comme le nom, avec `lire_ligne(telephone, sizeof(telephone));`. `ajouter` renvoie 1 si le contact a été ajouté, 0 si le carnet est plein : testez sa valeur avec un `if`.',
+            'Cas 3 : `i = chercher(&carnet, nom);`. Si `i` vaut -1, le contact n’existe pas ; sinon, ses champs sont `carnet.contacts[i].nom` et `carnet.contacts[i].telephone`.',
           ],
           solution: C`${CARNET_COMPLET}
 

@@ -224,7 +224,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Votre séparateur a toujours 20 tirets. Pour qu'une fonction puisse varier son travail, on lui transmet des informations : ses **paramètres**.
+          texte: `Votre séparateur a toujours 20 tirets. Pour qu'une fonction adapte son travail à chaque appel, on lui transmet des informations : ses **paramètres**.
 
 \`\`\`c
 void afficher_ligne(int longueur, char motif)
@@ -377,7 +377,7 @@ int main(void)
           ),
           indices: [
             'Le montant de la taxe vaut `prix_ht * taux / 100`.',
-            'Le prix TTC est le prix hors taxes plus la taxe : `return prix_ht + prix_ht * taux / 100;`',
+            'Le prix TTC est le prix hors taxes plus cette taxe : renvoyez ce calcul avec `return`.',
           ],
           solution: C`double prix_ttc(double prix_ht, double taux)
 {
@@ -466,7 +466,7 @@ int main(void)
           indices: [
             '`maximum` : si `a > b`, renvoyez `a` ; sinon renvoyez `b`.',
             'Le plus grand des trois est le plus grand entre `a` et le plus grand de `b` et `c`.',
-            '`return maximum(a, maximum(b, c));`',
+            'Un appel peut servir d’argument à un autre : la valeur de `maximum(b, c)` peut être passée directement à un second appel de `maximum`.',
           ],
           solution: C`int maximum(int a, int b)
 {
@@ -511,7 +511,7 @@ int carre(int x)     /* définition, plus bas */
 
 Cette organisation est courante : les prototypes en haut donnent un sommaire du programme, et \`main\` apparaît tôt.
 
-Le programme ci-contre ne compile pas : exécutez-le pour lire l'erreur. Corrigez-le **sans déplacer la fonction** \`moyenne\`, en ajoutant son prototype au bon endroit.`,
+Le programme de l'éditeur ne compile pas : exécutez-le pour lire l'erreur. Corrigez-le **sans déplacer la fonction** \`moyenne\`, en ajoutant son prototype au bon endroit.`,
           exigences: 'Ajouter le prototype de `moyenne` avant `main`, sans déplacer la fonction.',
           codeDepart: C`#include <stdio.h>
 
@@ -543,7 +543,7 @@ double moyenne(double a, double b)
           ),
           indices: [
             'Le prototype reprend exactement la première ligne de la fonction : `double moyenne(double a, double b)`.',
-            'Ajoutez `double moyenne(double a, double b);` entre la ligne `#include` et `int main(void)`.',
+            'Placez cette ligne, suivie d’un point-virgule, entre la ligne `#include` et `int main(void)`.',
           ],
           solution: C`#include <stdio.h>
 
@@ -562,7 +562,7 @@ double moyenne(double a, double b)
 }`,
         },
         {
-          texte: `Bravo ! Voyons maintenant où vivent les variables.
+          texte: `Voyons maintenant où vivent les variables.
 
 Une variable déclarée dans une fonction est **locale** : elle n'existe que pendant l'exécution de cette fonction, et seule cette fonction peut l'utiliser. Les paramètres sont eux aussi des variables locales.
 
@@ -724,7 +724,7 @@ Chaque appel a ses propres variables locales : il existe à un moment trois \`n\
             ],
             bonne: 1,
             explication:
-              'Sans cas de base, rien n’arrête la descente : `factorielle(0)` appelle `factorielle(-1)`, qui appelle `factorielle(-2)`… Chaque appel occupe un étage de la pile, et la pile finit par déborder. Le compilateur, lui, ne voit rien d’anormal : c’est à vous de prévoir un cas où la fonction ne s’appelle plus.',
+              'Sans cas de base, rien n’arrête la descente : `factorielle(0)` appelle `factorielle(-1)`, qui appelle `factorielle(-2)`… Chaque appel occupe un étage de la pile, et la pile finit par déborder. Le compilateur, lui, produit quand même le programme (Clang affiche tout au plus un avertissement) : c’est à vous de prévoir un cas où la fonction ne s’appelle plus.',
           },
         },
         {
@@ -773,7 +773,7 @@ int main(void)
           ),
           indices: [
             'Commencez par le cas de base : si `exposant == 0`, renvoyez `1`.',
-            'Sinon, renvoyez `base * puissance(base, exposant - 1)`.',
+            'Sinon, renvoyez `base` multiplié par la puissance de `base` pour un exposant diminué de 1 : c’est l’appel récursif.',
           ],
           solution: C`long long puissance(int base, int exposant)
 {
@@ -783,7 +783,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Un dernier exemple : la somme des chiffres d'un nombre. Pour \`1234\`, elle vaut \`1 + 2 + 3 + 4 = 10\`.
+          texte: `Un dernier exemple : la somme des chiffres d'un nombre. Pour \`1234\`, elle vaut \`1 + 2 + 3 + 4 = 10\`.
 
 Deux opérations vues au chapitre 1 permettent de découper un nombre :
 
@@ -826,7 +826,7 @@ int main(void)
           ),
           indices: [
             'Cas de base : un nombre d’un seul chiffre (`n < 10`) est sa propre somme.',
-            'Sinon : `return n % 10 + somme_chiffres(n / 10);`',
+            'Sinon, renvoyez le dernier chiffre (`n % 10`) plus la somme des chiffres du nombre privé de ce chiffre, calculée par un appel récursif.',
           ],
           solution: C`int somme_chiffres(int n)
 {
@@ -880,7 +880,7 @@ double multiplication(double a, double b);
 double division(double a, double b);
 \`\`\`
 
-\`soustraction(a, b)\` calcule \`a - b\`, et \`division(a, b)\` calcule \`a / b\`. Ne vous occupez pas encore de la division par zéro : ce sera le rôle de \`calculer\`.`,
+L'éditeur contient déjà \`addition\`, qui renvoie 0 pour l'instant : complétez-la, puis écrivez les trois autres fonctions, avant \`main\`. \`soustraction(a, b)\` calcule \`a - b\`, et \`division(a, b)\` calcule \`a / b\`. Ne vous occupez pas encore de la division par zéro : ce sera le rôle de \`calculer\`.`,
           exigences: 'Les quatre fonctions renvoient respectivement `a + b`, `a - b`, `a * b` et `a / b`.',
           codeDepart: C`#include <stdio.h>
 
@@ -923,7 +923,7 @@ int main(void)
           puzzle: false,
         },
         {
-          texte: `Bravo ! Écrivez maintenant la fonction \`calculer\`. Elle reçoit le numéro de l'opération choisie dans le menu et les deux nombres, et affiche :
+          texte: `Écrivez maintenant la fonction \`calculer\`. Elle reçoit le numéro de l'opération choisie dans le menu et les deux nombres, et affiche :
 
 - \`Résultat : …\` avec deux chiffres après la virgule (\`%.2f\`), pour les choix 1 à 4 ;
 - \`Erreur : division par zéro.\` si l'on demande une division par 0.
@@ -1191,7 +1191,7 @@ int main(void)
           ),
           indices: [
             'Une seconde boucle parcourt le tableau à l’envers : elle part du dernier indice, `TAILLE - 1`, et descend jusqu’à 0.',
-            '`for (int i = TAILLE - 1; i >= 0; i--)` puis, dans la boucle, `printf(" %d", nombres[i]);` (l’espace avant `%d` sépare les nombres).',
+            'Dans cette boucle, affichez `nombres[i]` avec `" %d"` : l’espace avant `%d` sépare les nombres. Placez-la entre les deux `printf` déjà écrits.',
           ],
           solution: C`#include <stdio.h>
 
@@ -1215,7 +1215,7 @@ int main(void)
           puzzle: false,
         },
         {
-          texte: `Bravo ! Voici un cas où le tableau est indispensable : on veut savoir combien de valeurs dépassent la moyenne. Il faut d'abord **toutes** les lire pour calculer la moyenne, puis les **reparcourir** pour les comparer à celle-ci. Sans tableau, les premières valeurs seraient perdues.
+          texte: `Voici un cas où le tableau est indispensable : on veut savoir combien de valeurs dépassent la moyenne. Il faut d'abord **toutes** les lire pour calculer la moyenne, puis les **reparcourir** pour les comparer à celle-ci. Sans tableau, les premières valeurs seraient perdues.
 
 Écrivez un programme qui lit 6 températures entières (\`Température 1 : \`…), puis affiche :
 
@@ -1361,7 +1361,7 @@ int main(void)
           ),
           indices: [
             '`somme` : une variable `total` à 0, une boucle de `0` à `taille` (exclu) qui ajoute `tab[i]`, puis `return total;`.',
-            '`moyenne` : attention à la division entière. Écrivez `return (double)somme(tab, taille) / taille;`.',
+            '`moyenne` : attention à la division entière. Convertissez le résultat de `somme` en `double` avant de le diviser par `taille`.',
           ],
           solution: C`int somme(int tab[], int taille)
 {
@@ -1378,7 +1378,7 @@ double moyenne(int tab[], int taille)
 }`,
         },
         {
-          texte: `Bravo ! Une autre question fréquente : **où** se trouve la plus petite valeur ? On parcourt le tableau en retenant l'indice du plus petit élément vu jusque-là.
+          texte: `Une autre question fréquente : **où** se trouve la plus petite valeur ? On parcourt le tableau en retenant l'indice du plus petit élément vu jusque-là.
 
 Écrivez la fonction \`indice_minimum\`, qui renvoie l'indice de la plus petite valeur du tableau. Si cette valeur apparaît plusieurs fois, renvoyez l'indice de sa **première** apparition. La taille est toujours au moins 1.
 
@@ -1496,7 +1496,7 @@ int main(void)
           ),
           indices: [
             'Une boucle de `0` à `taille` (exclu) suffit.',
-            'Dans la boucle : `tab[i] = tab[i] * 2;`',
+            'Dans la boucle, remplacez chaque case `tab[i]` par son double.',
           ],
           solution: C`void doubler_tout(int tab[], int taille)
 {
@@ -1614,7 +1614,7 @@ int main(void)
           ),
           indices: [
             'Reprenez la boucle `while (texte[i] != \'\\0\')` montrée plus haut, avec un compteur initialisé à 0.',
-            'Dans la boucle : `if (texte[i] == c) total++;`, puis `i++;`. Renvoyez `total` après la boucle.',
+            'Dans la boucle, augmentez le compteur quand `texte[i] == c`, puis passez à la case suivante avec `i++`. Renvoyez le compteur après la boucle.',
           ],
           solution: C`int compter(char texte[], char c)
 {
@@ -1631,7 +1631,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Passons à la saisie. Pour lire un mot au clavier, on utilise \`scanf\` avec \`%s\` :
+          texte: `Passons à la saisie. Pour lire un mot au clavier, on utilise \`scanf\` avec \`%s\` :
 
 \`\`\`c
 char prenom[20];
@@ -1796,10 +1796,10 @@ strcmp(a, "chien");  /* compare deux chaînes */
 Quelques précisions :
 
 - \`strcpy(destination, source)\` copie la source **dans** la destination, \`'\\0'\` compris. La destination doit être assez grande : \`strcpy\` ne le vérifie pas.
-- \`strcmp(a, b)\` renvoie \`0\` si les deux chaînes sont identiques, un nombre négatif si \`a\` vient avant \`b\` dans l'ordre alphabétique, et un nombre positif sinon.
+- \`strcmp(a, b)\` renvoie \`0\` si les deux chaînes sont identiques, un nombre négatif si \`a\` vient avant \`b\` dans l'ordre alphabétique (plus exactement, dans l'ordre des codes ASCII : les majuscules passent avant les minuscules), et un nombre positif sinon.
 - On ne peut pas copier un tableau avec \`=\` : \`b = a;\` ne compile pas. Il faut \`strcpy\`.
 
-\`strlen\` renvoie un nombre de type \`size_t\`, un entier positif. Pour l'afficher, utilisez \`%zu\`, ou rangez-le dans un \`int\`.`,
+\`strlen\` renvoie un nombre de type \`size_t\`, un entier positif ou nul. Pour l'afficher, utilisez \`%zu\`, ou rangez-le dans un \`int\`.`,
         },
         {
           texte: 'Pour comparer deux chaînes, il faut aussi passer par une fonction.',
@@ -1820,9 +1820,9 @@ Quelques précisions :
 
 Écrivez un programme qui demande \`Mot de passe : \` et lit un mot (\`scanf\` avec une largeur maximale). Le mot de passe attendu est \`sesame\`.
 
-- S'il est correct : affichez \`Accès autorisé.\` et arrêtez-vous.
-- Sinon : affichez \`Mot de passe incorrect.\` et redemandez.
-- Après **3** essais incorrects : affichez \`Accès refusé.\` et arrêtez-vous, sans demander un quatrième essai.`,
+- S'il est correct : le programme affiche \`Accès autorisé.\` et s'arrête.
+- Sinon : il affiche \`Mot de passe incorrect.\` et redemande le mot de passe.
+- Après **3** essais incorrects : il affiche \`Accès refusé.\` et s'arrête, sans demander de quatrième essai.`,
           exigences: 'Au plus 3 essais. `Accès autorisé.` dès que `sesame` est saisi ; `Mot de passe incorrect.` après chaque erreur ; `Accès refusé.` après la troisième erreur.',
           codeDepart: C`#include <stdio.h>
 #include <string.h>
@@ -1878,7 +1878,7 @@ int main(void)
           puzzle: false,
         },
         {
-          texte: `Bravo ! La bibliothèque \`<ctype.h>\` travaille sur **un seul caractère** à la fois :
+          texte: `Les fonctions déclarées dans \`<ctype.h>\` travaillent sur **un seul caractère** à la fois :
 
 - \`isalpha(c)\` : vrai (non nul) si \`c\` est une lettre ;
 - \`isdigit(c)\` : vrai si c'est un chiffre ;
@@ -1977,13 +1977,13 @@ Le programme est découpé en fonctions :
 4. enfin, \`main\` assemble le tout.`,
         },
         {
-          texte: `Le \`main\` ci-contre lit déjà le nombre de notes (en redemandant tant qu'il n'est pas entre 1 et 30), puis affiche les notes enregistrées. Il vous reste à écrire \`lire_notes\` :
+          texte: `Le \`main\` de l'éditeur lit déjà le nombre de notes (en redemandant tant qu'il n'est pas entre 1 et 30), puis affiche les notes enregistrées. Il vous reste à écrire \`lire_notes\` :
 
 \`\`\`c
 void lire_notes(double notes[], int n);
 \`\`\`
 
-Pour chaque note, de 1 à \`n\` : affichez \`Note 1 : \`, \`Note 2 : \`…, lisez un \`double\` avec \`scanf("%lf", &notes[i]);\`. Si la note n'est pas comprise entre 0 et 20, affichez \`Note invalide, recommencez.\` et redemandez **la même** note.
+Pour chaque note, de 1 à \`n\` : affichez \`Note 1 : \`, \`Note 2 : \`…, puis lisez un \`double\` avec \`scanf("%lf", &notes[i]);\`. Si la note n'est pas comprise entre 0 et 20, affichez \`Note invalide, recommencez.\` et redemandez **la même** note.
 
 Comme vu à la page précédente, la fonction remplit directement le tableau de \`main\`.`,
           exigences: '`lire_notes` lit `n` notes dans le tableau, en redemandant chaque note tant qu’elle n’est pas entre 0 et 20 (avec le message `Note invalide, recommencez.`).',
@@ -2023,7 +2023,7 @@ int main(void)
                 entrees: ['2', '25', '-1', '14', '20'],
                 contient: [/Note invalide, recommencez\.[\s\S]*Note invalide, recommencez\./],
                 message:
-                  'Test quand on saisit « 2 » puis « 25 » puis « -1 » puis « 14 » puis « 20 » : les notes 25 et -1 sont hors de 0 à 20. Votre programme devrait afficher deux fois « Note invalide, recommencez. » et redemander la note à chaque fois.',
+                  'Test quand on saisit « 2 » puis « 25 » puis « -1 » puis « 14 » puis « 20 » : les notes 25 et -1 ne sont pas comprises entre 0 et 20. Votre programme devrait afficher deux fois « Note invalide, recommencez. » et redemander la note à chaque fois.',
               },
               { entrees: ['2', '25', '-1', '14', '20'], contient: ['Notes enregistrées : 14.00 20.00'] },
               { entrees: ['1', '0'], contient: ['Notes enregistrées : 0.00'], evite: ['invalide'] },
@@ -2032,8 +2032,8 @@ int main(void)
           ),
           indices: [
             'Une boucle `for` sur `i` de 0 à `n` (exclu) ; à l’intérieur, une boucle `do … while` qui demande la note tant qu’elle est invalide.',
-            'Dans le `do` : `printf("Note %d : ", i + 1);` puis `scanf("%lf", &notes[i]);`, et si la note est hors de 0 à 20, le message d’erreur.',
-            'Condition de répétition : `while (notes[i] < 0 || notes[i] > 20);`',
+            'Dans le `do` : `printf("Note %d : ", i + 1);` puis `scanf("%lf", &notes[i]);`, et, si la note n’est pas comprise entre 0 et 20, le message d’erreur.',
+            'La boucle `do … while` se répète tant que la note n’est pas comprise entre 0 et 20 : c’est la même condition que pour le message d’erreur.',
           ],
           solution: C`void lire_notes(double notes[], int n)
 {
@@ -2050,7 +2050,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Écrivez maintenant les trois fonctions de calcul. Elles reçoivent le tableau et le nombre de notes \`n\` (toujours au moins 1) :
+          texte: `Écrivez maintenant les trois fonctions de calcul. Elles reçoivent le tableau et le nombre de notes \`n\` (toujours au moins 1) :
 
 \`\`\`c
 double moyenne(double notes[], int n);
@@ -2088,7 +2088,7 @@ Pour \`minimum\` et \`maximum\`, partez de la première note, puis comparez-la �
           ),
           indices: [
             '`moyenne` : additionnez les `n` notes dans un `double`, puis divisez par `n`.',
-            '`minimum` : `double min = notes[0];`, puis pour `i` de 1 à `n` (exclu), `if (notes[i] < min) min = notes[i];`. `maximum` est symétrique.',
+            '`minimum` : partez de `double min = notes[0];`, puis parcourez les notes suivantes en remplaçant `min` dès qu’une note est plus petite. `maximum` est symétrique.',
           ],
           solution: C`double moyenne(double notes[], int n)
 {
@@ -2171,7 +2171,7 @@ void trier(double notes[], int n);
           ),
           indices: [
             'Une boucle extérieure sur `i` de 0 à `n - 1` ; à chaque tour, cherchez l’indice `imin` de la plus petite valeur parmi les cases `i` à `n - 1` (comme `indice_minimum`, mais en partant de `i`).',
-            'Boucle intérieure : `for (int j = i + 1; j < n; j++) if (notes[j] < notes[imin]) imin = j;`',
+            'Avant la boucle intérieure, `int imin = i;`. La boucle intérieure parcourt `j` de `i + 1` à `n` (exclu), et range `j` dans `imin` quand `notes[j]` est plus petite que `notes[imin]`.',
             'Après la boucle intérieure, échangez `notes[i]` et `notes[imin]` avec une variable `tmp`.',
           ],
           solution: C`void trier(double notes[], int n)
@@ -2336,14 +2336,14 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Compter les mots est plus délicat : ils peuvent être séparés par plusieurs espaces, et le texte peut commencer ou finir par des espaces.
+          texte: `Compter les mots est plus délicat : ils peuvent être séparés par plusieurs espaces, et le texte peut commencer ou finir par des espaces.
 
-L'idée : un mot commence chaque fois qu'on trouve un caractère qui n'est pas un espace **juste après** un espace (ou au tout début du texte). On parcourt donc le texte en retenant, dans une variable, si l'on se trouve actuellement dans un mot :
+L'idée : un mot commence chaque fois qu'on trouve un caractère qui n'est pas un espace **juste après** un espace (ou au tout début du texte). On parcourt donc le texte en retenant, dans une variable, si l'on se trouve actuellement dans un mot (ci-dessous, \`·\` représente un espace) :
 
 \`\`\`texte
-texte    : "  le  chat "
-dans_mot :  0 0 1 1 0 0 1 1 1 1 0
-                ^       ^          deux débuts de mot : 2 mots
+texte    : · · l e · · c h a t ·
+dans_mot : 0 0 1 1 0 0 1 1 1 1 0
+               ^       ^          deux débuts de mot : 2 mots
 \`\`\`
 
 Écrivez la fonction \`compter_mots\` (utilisez \`isspace\` pour reconnaître les espaces) :
@@ -2437,7 +2437,7 @@ int est_palindrome(char texte[]);
           ),
           indices: [
             'Déclarez `int i = 0;` et `int j = strlen(texte) - 1;`, puis une boucle `while (i < j)`.',
-            'Dans la boucle, une suite de `if / else if` : `!isalpha(texte[i])` → `i++` ; `!isalpha(texte[j])` → `j--` ; `tolower(texte[i]) != tolower(texte[j])` → `return 0;` ; sinon `i++` et `j--`.',
+            'Dans la boucle, traduisez les trois cas décrits plus haut par une suite `if / else if / else` : `isalpha` reconnaît une lettre, et `tolower` permet de comparer sans tenir compte des majuscules. Dès que deux lettres diffèrent, `return 0;`.',
             'Après la boucle, `return 1;`.',
           ],
           solution: C`int est_palindrome(char texte[])
@@ -2464,7 +2464,7 @@ int est_palindrome(char texte[]);
           puzzle: false,
         },
         {
-          texte: `Il ne reste qu'à assembler le programme. Complétez \`main\` pour qu'après la lecture du texte, il affiche :
+          texte: `Il ne reste qu'à assembler le programme. Complétez \`main\` pour qu'il affiche, après la lecture du texte :
 
 \`\`\`texte
 Longueur : 28

@@ -149,7 +149,7 @@ static void ldc_decrire_bloc(const void *p)
     int i = ldc_chercher(p);
 
     if (i < 0) {
-        printf("adresse qui n'est pas un bloc réservé avec malloc\n");
+        printf("aucun bloc réservé avec malloc à cette adresse\n");
     } else {
         printf("bloc de %ld octet(s)\n", (long)ldc_tailles[i]);
     }
@@ -247,7 +247,9 @@ function decrire(sortie: string, attendu: string): string {
     .slice(0, i + 1)
     .reverse()
     .find((x) => /^Génération \d+ :$/.test(x));
-  return decrireDifference(sortie, attendu) + (titre && i !== -1 ? ` Cette ligne fait partie de ${g(titre)}.` : '');
+  // Le message suit « Test … : » : il commence donc par une minuscule.
+  const difference = decrireDifference(sortie, attendu);
+  return difference.charAt(0).toLowerCase() + difference.slice(1) + (titre && i !== -1 ? ` Cette ligne fait partie de ${g(titre)}.` : '');
 }
 
 /**
@@ -918,7 +920,7 @@ for (int l = 0; l < LIGNES; l++) {
 generation_suivante(a, s);
 ldc_afficher(s);`,
     attendu: vieSuivante(m),
-    cas: `generation_suivante sur ${nom}`,
+    cas: `generation_suivante sur ${nom}, avec une grille suivante remplie de 1 avant l’appel`,
   };
 }
 
@@ -1055,14 +1057,14 @@ int main(void)
                 attendu: `Combien de cases ? ${n}\n${carres}`,
                 controle: (b: Bilan) =>
                   b.plusGrand < Number(n) * 4
-                    ? `votre bloc ne fait que ${b.plusGrand} octet(s). Pour ${n} int, il en faut ${Number(n) * 4} : \`${n} * sizeof(int)\`.`
+                    ? `votre bloc ne fait que ${b.plusGrand} octet(s). Pour ${n} int, il en faut ${Number(n) * 4} : réservez \`n * sizeof(int)\` octets.`
                     : null,
               })),
             ),
           ),
           indices: [
             '`malloc` attend un nombre d’octets : le nombre de cases multiplié par la taille d’une case.',
-            'Écrivez `carres = malloc(n * sizeof(int));`, puis `free(carres);` juste avant `return 0;`.',
+            'La réservation s’écrit `carres = malloc(n * sizeof(int));`. Pour la libération, passez à `free` l’adresse du bloc, juste avant `return 0;`.',
           ],
           solution: C`#include <stdio.h>
 #include <stdlib.h>
@@ -1095,7 +1097,7 @@ int main(void)
           puzzle: false,
         },
         {
-          texte: `Bravo ! Une erreur fréquente consiste à oublier que \`malloc\` compte en octets.`,
+          texte: `Une erreur fréquente consiste à oublier que \`malloc\` compte en octets.`,
           qcm: {
             question:
               'Sur la machine qui exécute vos programmes, un `int` occupe 4 octets. Combien de `int` peut-on ranger dans le bloc renvoyé par `malloc(10)` ?',
@@ -1181,7 +1183,7 @@ ldc_refus_au = 0;`, attendu: 'NULL', cas: 'creer_tableau(3, 1) quand malloc renv
           ),
           indices: [
             'Commencez comme à l’étape précédente : `int *t = malloc(n * sizeof(int));`, puis vérifiez que `t` ne vaut pas `NULL`.',
-            'Une boucle `for` de 0 à `n - 1` remplit les cases avec `t[i] = valeur;`. Terminez par `return t;`, sans `free` : c’est l’appelant qui libérera le bloc.',
+            'Remplissez ensuite chaque case avec `valeur`, dans une boucle `for`, puis renvoyez `t`, sans appeler `free` : c’est l’appelant qui libérera le bloc.',
           ],
           solution: C`int *creer_tableau(int n, int valeur)
 {
@@ -1353,7 +1355,7 @@ liberer(&t);`,
           ),
           indices: [
             'Le tableau est plein quand `t->taille == t->capacite`. C’est seulement dans ce cas qu’il faut appeler `realloc`.',
-            'Reprenez le code de l’exemple dans un `if (t->taille == t->capacite) { … }`. Après ce `if`, écrivez `t->valeurs[t->taille] = valeur;`, puis `t->taille++;` et `return 1;`.',
+            'Placez le code de l’exemple dans un `if (t->taille == t->capacite) { … }`. Après ce `if`, il y a forcément une case libre : rangez-y `valeur` et augmentez la taille (étape 2), puis renvoyez 1.',
           ],
           solution: AJOUTER,
         },
@@ -1503,7 +1505,7 @@ Combien d'octets réserver ? \`strlen\` compte les caractères **sans** le \`'\\
 
 Beaucoup de systèmes fournissent une fonction semblable, \`strdup\`, mais elle ne fait pas partie de la norme C17 que nous utilisons. L'écrire vous-même montre exactement ce qu'elle fait.
 
-Le \`main\` fourni lit trois noms dans le même tampon et en garde une copie chacun.`,
+Le \`main\` fourni lit trois noms dans le même tampon et garde une copie de chacun.`,
           exigences:
             '`copier_chaine(source)` renvoie une copie de `source` dans un bloc de `strlen(source) + 1` octets réservé avec `malloc`, ou `NULL` si la réservation échoue.',
           codeDepart: C`#include <stdio.h>
@@ -1577,12 +1579,12 @@ printf(c == NULL ? "NULL\n" : "adresse non nulle\n");`,
           ),
           indices: [
             'La taille du bloc est `strlen(source) + 1` : un octet de plus pour le `\'\\0\'`.',
-            'Écrivez `char *copie = malloc(strlen(source) + 1);`, vérifiez que `copie` ne vaut pas `NULL`, puis `strcpy(copie, source);` et `return copie;`.',
+            'Rangez l’adresse du bloc dans une variable `char *copie` et vérifiez qu’elle ne vaut pas `NULL`. Recopiez ensuite la chaîne avec `strcpy(copie, source);`, puis renvoyez `copie`.',
           ],
           solution: COPIER_CHAINE,
         },
         {
-          texte: `Bravo ! Avec le tas vient une règle : chaque bloc réservé doit être rendu une fois, et une seule. Deux erreurs sont fréquentes. Elles ne provoquent souvent aucun message, ce qui les rend difficiles à repérer.
+          texte: `Avec le tas vient une règle : chaque bloc réservé doit être rendu une fois, et une seule. Deux erreurs sont fréquentes. Elles ne provoquent souvent aucun message, ce qui les rend difficiles à repérer.
 
 ### La fuite de mémoire
 
@@ -1766,12 +1768,12 @@ ldc_vider(l);`,
           ),
           indices: [
             'Commencez par `Maillon *nouveau = malloc(sizeof(Maillon));` et vérifiez qu’il ne vaut pas `NULL`.',
-            'Remplissez les champs avec `nouveau->valeur = valeur;` et `nouveau->suivant = tete;`, puis `return nouveau;`.',
+            'Remplissez ensuite les deux champs : `nouveau->valeur` reçoit `valeur`, et `nouveau->suivant` l’ancienne tête. Le nouveau maillon devient la tête de la liste : renvoyez son adresse.',
           ],
           solution: AJOUTER_DEBUT,
         },
         {
-          texte: `Bravo ! Regardez maintenant \`afficher_liste\`. Pour parcourir une liste, un pointeur \`m\` part de la tête et passe de maillon en maillon en suivant les flèches, jusqu'à \`NULL\` :
+          texte: `Regardez maintenant \`afficher_liste\`. Pour parcourir une liste, un pointeur \`m\` part de la tête et passe de maillon en maillon en suivant les flèches, jusqu'à \`NULL\` :
 
 \`\`\`c
 for (const Maillon *m = tete; m != NULL; m = m->suivant) {
@@ -1834,7 +1836,7 @@ ldc_vider(l);`,
           ),
           indices: [
             'Prenez un compteur `n` qui vaut 0 au départ, et reprenez la boucle `for` de `afficher_liste`.',
-            'Dans la boucle, écrivez seulement `n++;`. Après la boucle, `return n;`.',
+            'Le corps de la boucle se contente d’augmenter le compteur. Après la boucle, renvoyez-le.',
           ],
           solution: LONGUEUR,
         },
@@ -2031,13 +2033,13 @@ ldc_vider(l);`,
           ),
           indices: [
             'Après la boucle de l’exemple, commencez par le cas `m == NULL` : renvoyez `tete` tout de suite.',
-            'Ensuite : si `precedent == NULL`, écrivez `tete = m->suivant;`, sinon `precedent->suivant = m->suivant;`. Terminez par `free(m);` et `return tete;`.',
+            'Ensuite, si `precedent` vaut `NULL`, la tête change : `tete = m->suivant;`. Sinon, reliez `precedent` au maillon qui suit `m`. Dans les deux cas, libérez `m` avant de renvoyer la tête.',
           ],
           solution: RETIRER,
           puzzle: false,
         },
         {
-          texte: `Bravo ! Pour libérer toute une liste, il faut libérer chacun de ses maillons. L'ordre des instructions a ici son importance.`,
+          texte: `Pour libérer toute une liste, il faut libérer chacun de ses maillons. L'ordre des instructions a ici son importance.`,
           qcm: {
             question: `Lequel de ces deux parcours libère correctement tous les maillons ?
 
@@ -2113,7 +2115,7 @@ Maillon *l = ldc_liste(v, ` + `${n});\nliberer_liste(l);\n` + C`printf("%d maill
           ),
           indices: [
             'Partez de `Maillon *m = tete;` et bouclez tant que `m != NULL`.',
-            'Dans la boucle : `Maillon *suivant = m->suivant;`, puis `free(m);`, puis `m = suivant;`.',
+            'Dans la boucle, appliquez le parcours B : mettez de côté l’adresse du maillon suivant avant `free(m);`, puis avancez sur ce maillon.',
           ],
           solution: C`void liberer_liste(Maillon *tete)
 {
@@ -2174,7 +2176,7 @@ Une tâche occupe donc **deux** blocs : le maillon et son texte. Il faudra libé
 Le projet se construit en six fonctions, une par étape, puis le menu qui les relie.`,
         },
         {
-          texte: `Commencez par \`nouvelle_tache(texte)\`. Elle réserve un maillon et y range une copie du texte, faite par \`copier_chaine\` (votre fonction de la page sur les chaînes, déjà dans le programme). La tâche n'est pas encore faite et n'a pas de suivante. La fonction renvoie l'adresse du maillon.
+          texte: `Commencez par \`nouvelle_tache(texte)\`. Elle réserve un maillon et y range une copie du texte, faite par \`copier_chaine\` (votre fonction de la page « Des chaînes sur le tas », déjà présente dans le programme). La tâche n'est pas encore faite et n'a pas de suivante. La fonction renvoie l'adresse du maillon.
 
 Si l'une des deux réservations échoue, la fonction renvoie \`NULL\`. Si c'est la copie du texte qui échoue, libérez d'abord le maillon déjà réservé : sinon, il serait perdu.`,
           exigences:
@@ -2226,7 +2228,7 @@ ldc_vider(t);`,
                   'bloc de 16 octet(s)',
                   '2 blocs réservés',
                 ],
-                cas: 'nouvelle_tache("Acheter du pain") : texte, faite, suivante, maillon, copie du texte, nombre de blocs',
+                cas: 'nouvelle_tache("Acheter du pain"), suivi de l’affichage des champs, de la taille du maillon, de celle de la copie du texte et du nombre de blocs réservés',
               },
               {
                 code: C`ldc_refus_au = 1;
@@ -2248,12 +2250,12 @@ printf("%s, %d bloc(s) réservé(s)\n", t == NULL ? "NULL" : "adresse non nulle"
           ),
           indices: [
             'Réservez le maillon avec `malloc(sizeof(Tache))` et vérifiez-le, puis copiez le texte avec `t->texte = copier_chaine(texte);`.',
-            'Si `t->texte` vaut `NULL`, écrivez `free(t);` puis `return NULL;`. Sinon, mettez `t->faite = 0;` et `t->suivante = NULL;`, puis `return t;`.',
+            'Si la copie a échoué (`t->texte` vaut `NULL`), rendez le maillon avec `free(t);` avant de renvoyer `NULL`. Sinon, donnez leur valeur aux deux autres champs et renvoyez `t`.',
           ],
           solution: NOUVELLE_TACHE,
         },
         {
-          texte: `Bravo ! Les tâches s'affichent dans l'ordre où on les a saisies : une nouvelle tâche s'ajoute donc **à la fin** de la liste, comme avec \`ajouter_fin\`.
+          texte: `Les tâches s'affichent dans l'ordre où on les a saisies : une nouvelle tâche s'ajoute donc **à la fin** de la liste, comme avec \`ajouter_fin\`.
 
 Écrivez \`ajouter_tache(liste, texte)\` : elle crée la tâche avec \`nouvelle_tache\`, l'accroche après la dernière et renvoie la tête de la liste. Si la création échoue, la liste est renvoyée inchangée.`,
           exigences:
@@ -2324,7 +2326,7 @@ ldc_vider(l);`,
           ),
           indices: [
             'Commencez par `Tache *nouvelle = nouvelle_tache(texte);` : si elle vaut `NULL`, renvoyez `liste`. Si `liste` vaut `NULL`, renvoyez `nouvelle`.',
-            'Sinon, avancez jusqu’à la dernière tâche avec `while (t->suivante != NULL) { t = t->suivante; }`, puis `t->suivante = nouvelle;` et `return liste;`.',
+            'Sinon, avancez jusqu’à la dernière tâche avec une boucle `while`, comme dans `ajouter_fin`, accrochez-y `nouvelle` et renvoyez `liste`.',
           ],
           solution: AJOUTER_TACHE,
         },
@@ -2461,7 +2463,7 @@ ldc_vider(l);`,
           ),
           indices: [
             'Parcourez la liste avec une boucle `for` en comptant les tâches dans une variable `i` qui commence à 1.',
-            'Dans la boucle : `if (i == numero) { t->faite = 1; return 1; }`, puis `i++;`. Après la boucle, `return 0;`.',
+            'Quand `i` vaut `numero`, marquez la tâche et renvoyez 1 ; sinon, augmentez `i`. Si la boucle se termine sans avoir trouvé ce numéro, renvoyez 0.',
           ],
           solution: MARQUER_FAITE,
         },
@@ -2551,13 +2553,13 @@ ldc_resumer(l);`,
           ),
           indices: [
             'Après la boucle de l’exemple, si `t == NULL || numero < 1`, le numéro n’existe pas : renvoyez `liste`.',
-            'Sinon, reliez les voisins comme dans `retirer` (`liste = t->suivante;` si `precedente == NULL`, `precedente->suivante = t->suivante;` sinon), puis `free(t->texte);`, `free(t);` et `return liste;`.',
+            'Sinon, reliez les voisins comme dans `retirer` : si `precedente` vaut `NULL`, c’est la tête de la liste qui change. Libérez ensuite le texte, puis le maillon, et renvoyez `liste`.',
           ],
           solution: SUPPRIMER_TACHE,
           puzzle: false,
         },
         {
-          texte: `Bravo ! Écrivez maintenant \`liberer_taches(liste)\`, qui libère toutes les tâches : pour chacune, son texte puis son maillon. Comme pour \`liberer_liste\`, gardez l'adresse de la tâche suivante avant de libérer la tâche courante.`,
+          texte: `Écrivez maintenant \`liberer_taches(liste)\`, qui libère toutes les tâches : pour chacune, son texte puis son maillon. Comme pour \`liberer_liste\`, gardez l'adresse de la tâche suivante avant de libérer la tâche courante.`,
           exigences: '`liberer_taches(liste)` libère, pour chaque tâche, son texte et son maillon, une seule fois chacun. Elle accepte la liste vide.',
           codeDepart: C`#include <stdio.h>
 #include <stdlib.h>
@@ -2600,7 +2602,7 @@ Tache *l = ldc_taches(textes, ` + `${n});\nliberer_taches(l);\n` + C`printf("%d 
           ),
           indices: [
             'Reprenez la boucle de `liberer_liste` : `Tache *suivante = t->suivante;` avant toute libération.',
-            'Dans la boucle : `free(t->texte);` puis `free(t);`, puis `t = suivante;`.',
+            'Dans la boucle, libérez le texte de la tâche avant son maillon, puis passez à la tâche suivante.',
           ],
           solution: LIBERER_TACHES,
         },
@@ -2612,7 +2614,7 @@ Pour lire les saisies, le programme contient deux fonctions toutes faites :
 - \`lire_ligne(tampon, taille)\` lit une ligne entière, espaces compris, et retire le retour à la ligne final ;
 - \`lire_entier()\` lit une ligne et la convertit en nombre entier.
 
-\`nombre_taches(liste)\` renvoie le nombre de tâches. Le choix 1 est déjà écrit. Complétez les autres :
+La fonction \`nombre_taches(liste)\`, elle aussi fournie, renvoie le nombre de tâches : elle permet de vérifier un numéro avant de supprimer. Le choix 1 est déjà écrit. Complétez les autres :
 
 - **2** : afficher les tâches ;
 - **3** : demander \`Numéro : \`, puis marquer la tâche comme faite ; si ce numéro n'existe pas, afficher \`Numéro inconnu.\` ;
@@ -2729,7 +2731,7 @@ Au revoir.`,
             ]),
           ),
           indices: [
-            'Chaque choix devient un `case` suivi de `break;`. Pour le choix 3, `if (!marquer_faite(liste, numero))` permet d’afficher `Numéro inconnu.`.',
+            'Déclarez `int numero;` au début de `main`. Chaque choix devient un `case` terminé par `break;`. Pour le choix 3, lisez le numéro avec `lire_entier()` ; `if (!marquer_faite(liste, numero))` permet ensuite d’afficher `Numéro inconnu.`.',
             'Pour le choix 4, vérifiez d’abord `numero < 1 || numero > nombre_taches(liste)` avant d’appeler `liste = supprimer_tache(liste, numero);`. Après la boucle, appelez `liberer_taches(liste);`.',
           ],
           solution: MENU,
@@ -2751,7 +2753,7 @@ const jeuDeLaVie: Chapitre = {
       outil: 'editeur',
       etapes: [
         {
-          texte: `Le **jeu de la vie** a été imaginé par le mathématicien John Conway en 1970. Personne n'y joue vraiment : c'est une grille de cellules, vivantes ou mortes, qui évolue toute seule, de génération en génération, selon quelques règles très simples. De ces règles naissent des formes étonnantes : certaines clignotent, d'autres se déplacent à travers la grille.
+          texte: `Le **jeu de la vie** a été imaginé par le mathématicien John Conway en 1970. Ce n'est pas un jeu au sens habituel : c'est une grille de cellules, vivantes ou mortes, qui évolue toute seule, de génération en génération, selon quelques règles très simples. De ces règles naissent des formes étonnantes : certaines clignotent, d'autres se déplacent à travers la grille.
 
 \`\`\`texte
 Génération 0        Génération 1
@@ -2857,12 +2859,12 @@ afficher_grille(g);`,
           solution: AFFICHER_GRILLE,
         },
         {
-          texte: `Bravo ! Plutôt que de remplir la grille case par case, on peut la dessiner avec des chaînes, une par ligne :
+          texte: `Plutôt que de remplir la grille case par case, on peut la dessiner avec des chaînes, une par ligne :
 
 \`\`\`c
 ${PLANEUR_C}\`\`\`
 
-\`PLANEUR\` est un tableau de 8 chaînes. \`PLANEUR[l]\` est la chaîne de la ligne \`l\`, et \`PLANEUR[l][c]\` le caractère de la colonne \`c\`.
+\`PLANEUR\` est un tableau de 8 chaînes (plus exactement, de 8 pointeurs sur des chaînes littérales). \`PLANEUR[l]\` est la chaîne de la ligne \`l\`, et \`PLANEUR[l][c]\` le caractère de la colonne \`c\`.
 
 Écrivez \`charger_motif(grille, motif)\` : chaque case de la grille reçoit 1 si le caractère correspondant du motif est \`'#'\`, et 0 sinon. Toutes les cases doivent être écrites, y compris celles qui contenaient déjà une valeur.`,
           exigences:
@@ -2910,7 +2912,7 @@ ldc_afficher(g);`,
           ),
           indices: [
             'Reprenez les deux boucles imbriquées. Le caractère à examiner est `motif[l][c]`.',
-            'Dans la boucle intérieure : `if (motif[l][c] == \'#\') { grille[l][c] = 1; } else { grille[l][c] = 0; }`.',
+            'Dans la boucle intérieure, un `if … else` qui teste `motif[l][c] == \'#\'` écrit 1 ou 0 dans `grille[l][c]`.',
           ],
           solution: CHARGER_MOTIF,
         },
@@ -2933,7 +2935,7 @@ ldc_afficher(g);`,
 Les règles sont les suivantes :
 
 1. une cellule vivante qui a 2 ou 3 voisines vivantes reste en vie ;
-2. une cellule vivante qui en a moins de 2 meurt d'isolement, et plus de 3 meurt d'étouffement ;
+2. une cellule vivante qui en a moins de 2 meurt d'isolement ; avec plus de 3, elle meurt d'étouffement ;
 3. une cellule morte qui a exactement 3 voisines vivantes naît.
 
 Au bord de la grille, certaines voisines n'existent pas : on les considère comme mortes. Il ne faut pas essayer de les lire. D'après la disposition en mémoire vue à la page précédente, \`grille[l][COLONNES]\` est en réalité la première case de la ligne suivante, et \`grille[-1][c]\` se trouve avant le début du tableau.`,
@@ -2949,7 +2951,7 @@ Au bord de la grille, certaines voisines n'existent pas : on les considère comm
           },
         },
         {
-          texte: `Écrivez \`compter_voisins(grille, l, c)\`, qui renvoie le nombre de voisines vivantes de la case \`(l, c)\`. Deux boucles de -1 à 1 parcourent le carré de 3 × 3 cases qui l'entoure :
+          texte: `Écrivez \`compter_voisins(grille, l, c)\`, qui renvoie le nombre de voisines vivantes de la case \`(l, c)\`. Deux boucles de -1 à 1 parcourent le carré de 3 × 3 cases centré sur elle :
 
 \`\`\`c
 for (int dl = -1; dl <= 1; dl++) {
@@ -3018,12 +3020,12 @@ int main(void)
           ),
           indices: [
             'Calculez la case examinée : `int vl = l + dl;` et `int vc = c + dc;`. Elle existe si `vl >= 0 && vl < LIGNES && vc >= 0 && vc < COLONNES`.',
-            'Ajoutez `grille[vl][vc]` au compteur seulement si `(dl != 0 || dc != 0)` et si la case existe. Renvoyez le compteur après les deux boucles.',
+            'Ajoutez `grille[vl][vc]` au compteur seulement si la case existe et si ce n’est pas la case `(l, c)` elle-même, c’est-à-dire si `dl` et `dc` ne sont pas tous deux nuls. Renvoyez le compteur après les deux boucles.',
           ],
           solution: COMPTER_VOISINS,
         },
         {
-          texte: `Bravo ! Avant d'écrire la génération suivante, une remarque importante : toutes les cellules changent **en même temps**. Si l'on modifiait la grille au fur et à mesure du parcours, les cases déjà modifiées fausseraient le compte des suivantes.
+          texte: `Avant d'écrire la génération suivante, une remarque importante : toutes les cellules changent **en même temps**. Si l'on modifiait la grille au fur et à mesure du parcours, les cases déjà modifiées fausseraient le compte des suivantes.
 
 Prenons trois cellules alignées, le « clignotant » :
 
@@ -3037,7 +3039,7 @@ Prenons trois cellules alignées, le « clignotant » :
 
 La cellule du centre a 2 voisines et survit ; celles des extrémités n'en ont qu'une et meurent ; au-dessus et au-dessous du centre, deux cases mortes ont 3 voisines et naissent.
 
-Si l'on parcourait la grille ligne par ligne en la modifiant directement, les cellules des extrémités seraient déjà effacées au moment d'examiner la case sous le centre : elle ne compterait plus qu'une voisine et ne naîtrait pas.
+Si l'on parcourait la grille ligne par ligne en la modifiant directement, la case au-dessus du centre naîtrait en premier. Juste après, sa voisine de droite compterait cette nouvelle cellule : 3 voisines au lieu de 2, et elle naîtrait à tort. Les erreurs s'enchaînent ensuite, et le résultat n'a plus rien d'un clignotant.
 
 On calcule donc la nouvelle génération dans une **seconde grille**, en lisant uniquement l'ancienne.`,
         },
@@ -3095,7 +3097,7 @@ ldc_afficher(a);`,
           ),
           indices: [
             'Deux boucles imbriquées parcourent toutes les cases. Pour chacune, `int n = compter_voisins(actuelle, l, c);`.',
-            'Si `actuelle[l][c] == 1`, la case suivante vaut `(n == 2 || n == 3)` ; sinon, elle vaut `(n == 3)`. Écrivez toujours dans `suivante[l][c]`.',
+            'Appliquez ensuite les règles selon que `actuelle[l][c]` vaut 1 ou 0, et écrivez toujours le résultat dans `suivante[l][c]`. Une comparaison comme `(n == 3)` vaut directement 1 si elle est vraie, 0 sinon.',
           ],
           solution: GENERATION_SUIVANTE,
         },
@@ -3144,7 +3146,7 @@ int main(void)
           ),
           indices: [
             'Après `charger_motif(actuelle, PLANEUR);`, lisez `n` avec `scanf`, puis appelez `afficher_generation(0, actuelle);`.',
-            'Boucle `for (int k = 1; k <= n; k++)` : `generation_suivante(actuelle, suivante);`, puis `copier_grille(suivante, actuelle);`, puis `afficher_generation(k, actuelle);`.',
+            'Une boucle `for (int k = 1; k <= n; k++)` enchaîne les trois opérations de l’étape 4 : `generation_suivante`, `copier_grille`, puis `afficher_generation` avec le numéro `k`. Attention à l’ordre des grilles : `copier_grille(source, destination)`.',
           ],
           solution: C`int main(void)
 {

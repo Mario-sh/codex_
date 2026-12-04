@@ -21,6 +21,8 @@ interface Resultat {
   solution: 'ok' | 'ko' | 'absente';
   message?: string;
   depart: 'refuse' | 'accepte' | 'non-teste';
+  /** Ce que l'élève lit s'il exécute le code de départ sans le modifier. */
+  messageDepart?: string;
   duree: number;
 }
 
@@ -222,9 +224,11 @@ async function testerPage(cours: Cours, page: PageCours) {
     if (outil === 'editeur') {
       const v = await essaiEditeur(etape, langage, codeDepart);
       resultat.depart = v.ok ? 'accepte' : 'refuse';
+      if (!v.ok) resultat.messageDepart = v.message;
     } else if (outil === 'web') {
       const v = await essaiWeb(etape, fichiersDepart);
       resultat.depart = v.ok ? 'accepte' : 'refuse';
+      if (!v.ok) resultat.messageDepart = v.message;
     }
 
     if (etape.solution !== undefined) {
@@ -283,6 +287,8 @@ import.meta.hot?.accept(() => {});
 const fenetre = window as unknown as { __autotestLance?: boolean };
 if (!fenetre.__autotestLance) {
   fenetre.__autotestLance = true;
+  // Lisible depuis la console du navigateur (relecture des messages affichés aux élèves).
+  (window as unknown as { __resultats: Resultat[] }).__resultats = resultats;
   lancer();
 }
 

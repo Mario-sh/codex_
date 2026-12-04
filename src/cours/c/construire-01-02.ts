@@ -294,7 +294,7 @@ int main(void)
           verifier: toutes(sansErreur(), sortieEgale('Bonjour !\nJe découvre le C.')),
           indices: [
             'Recopiez la ligne du `printf` juste en dessous d’elle, puis changez le texte entre guillemets.',
-            'Le second texte se termine lui aussi par `\\n` : `printf("Je découvre le C.\\n");`',
+            'Le second texte se termine lui aussi par `\\n`, et l’instruction par un point-virgule.',
           ],
           solution: C`#include <stdio.h>
 
@@ -490,7 +490,7 @@ int main(void)
           ),
           indices: [
             'Il faut trois indicateurs dans le texte : `%d` pour `quantite`, `%c` pour `taille` et `%.2f` pour `prix`.',
-            'Les variables se placent après le texte, dans l’ordre des indicateurs : `printf("Commande : %d t-shirts, taille %c, %.2f euros pièce\\n", quantite, taille, prix);`',
+            'Les variables se placent après le texte, séparées par des virgules, dans l’ordre des indicateurs : `quantite`, puis `taille`, puis `prix`.',
           ],
           solution: C`#include <stdio.h>
 
@@ -583,7 +583,7 @@ int main(void)
           ),
           indices: [
             'Les deux autres lignes ont la même forme que la première : seuls le nom et la valeur changent.',
-            'Pour le total, la valeur à afficher est `pain + lait` : `printf("%-8s%8.2f\\n", "Total", pain + lait);`',
+            'Pour le total, la valeur à afficher se calcule directement dans `printf` : `pain + lait`.',
           ],
           solution: C`#include <stdio.h>
 
@@ -722,7 +722,7 @@ int main(void)
                 { entrees: ['10', '10'], fin: ['Aire : 100.00', 'Périmètre : 40.00'] },
               ],
               [
-                [/Périmètre : 10\.00/, 'Le périmètre vaut deux fois la somme des côtés : pensez aux parenthèses, car `*` est calculé avant `+`.'],
+                [/Périmètre : 10\.00/, 'Le périmètre vaut deux fois la somme de la longueur et de la largeur : pensez aux parenthèses, car `*` est calculé avant `+`.'],
                 [/Aire : 0\.00/, 'Les valeurs tapées semblent perdues : pour ranger un `double`, `scanf` attend `%lf`, et non `%f`.'],
               ],
             ),
@@ -823,7 +823,7 @@ int main(void)
           ),
           indices: [
             'La part de chacun est `bonbons / enfants`, et le reste `bonbons % enfants`.',
-            '`printf("Chacun reçoit %d bonbons, il en reste %d.\\n", bonbons / enfants, bonbons % enfants);`',
+            'Un seul `printf` suffit, avec deux `%d` : le premier reçoit la part de chacun, le second le reste.',
           ],
           solution: C`#include <stdio.h>
 
@@ -897,7 +897,7 @@ int main(void)
           ),
           indices: [
             'Additionnez les trois notes, puis divisez par 3 en convertissant la somme : `(double)(a + b + c) / 3`.',
-            '`printf("Moyenne : %.2f\\n", (double)(a + b + c) / 3);`',
+            'Affichez cette valeur avec le texte `"Moyenne : %.2f\\n"`.',
           ],
           solution: C`#include <stdio.h>
 
@@ -1029,7 +1029,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Bravo ! Votre convertisseur fonctionne, mais 100000 secondes donnent \`27 h 46 min 40 s\`. Au-delà d'une journée, il serait plus clair de compter aussi les jours.
+          texte: `Votre convertisseur fonctionne, mais 100000 secondes donnent \`27 h 46 min 40 s\`. Au-delà d'une journée, il serait plus clair de compter aussi les jours.
 
 Le principe ne change pas : on retire d'abord la plus grande unité, puis on découpe le reste. Pour que les calculs restent lisibles, donnez un nom à chaque durée :
 
@@ -1123,7 +1123,7 @@ int main(void)
           ),
           indices: [
             'La formule s’écrit `celsius * 9 / 5 + 32` : comme `celsius` est un `double`, chaque opération est décimale.',
-            'Affichez les deux valeurs avec `%.1f` : `printf("%.1f °C = %.1f °F\\n", celsius, celsius * 9 / 5 + 32);`',
+            'Affichez les deux valeurs avec `%.1f` : d’abord la température lue, puis le résultat de la formule.',
           ],
           solution: C`#include <stdio.h>
 
@@ -1542,7 +1542,7 @@ Entre les parenthèses, trois parties sont séparées par des points-virgules :
 2. \`i <= 3\` : la condition, vérifiée avant chaque tour ;
 3. \`i++\` : l'avancée, faite à la fin de chaque tour. \`i++\` est un raccourci pour \`i = i + 1\`.
 
-Cette boucle fait exactement le même travail que la boucle \`while\` de l'étape précédente. On choisit en général \`for\` quand on connaît le nombre de tours à l'avance, et \`while\` sinon.
+Cette boucle fait exactement le même travail que la boucle \`while\` donnée en exemple à l'étape précédente. On choisit en général \`for\` quand on connaît le nombre de tours à l'avance, et \`while\` sinon.
 
 Écrivez un programme qui lit un entier et affiche sa table de multiplication, de 1 à 10. Pour 7 :
 
@@ -1560,7 +1560,7 @@ Cette boucle fait exactement le même travail que la boucle \`while\` de l'étap
           ),
           indices: [
             'Une boucle `for (int i = 1; i <= 10; i++)` fait exactement dix tours, avec `i` de 1 à 10.',
-            'Dans la boucle : `printf("%d x %d = %d\\n", n, i, n * i);`',
+            'Dans la boucle, un seul `printf` avec trois `%d` : le nombre `n`, le compteur `i`, puis le produit `n * i`.',
           ],
           solution: C`#include <stdio.h>
 
@@ -2048,7 +2048,7 @@ int main(void)
           puzzle: false,
         },
         {
-          texte: `Bravo ! Pour que le joueur puisse proposer plusieurs nombres, placez la lecture de la proposition et les indices dans une boucle, qui continue tant que le nombre n'est pas trouvé. Comptez aussi les essais : une fois le nombre trouvé, le programme affiche \`Trouvé !\`, puis le nombre d'essais.
+          texte: `Pour que le joueur puisse proposer plusieurs nombres, placez la lecture de la proposition et les indices dans une boucle, qui continue tant que le nombre n'est pas trouvé. Comptez aussi les essais : une fois le nombre trouvé, le programme affiche \`Trouvé !\`, puis le nombre d'essais.
 
 Pour le nombre secret 50, puis les propositions 25, 75 et 50 :
 
@@ -2121,7 +2121,7 @@ Perdu ! Le nombre mystère était 50.
 
 La boucle peut maintenant s'arrêter pour deux raisons : le nombre est trouvé, ou les essais sont épuisés. Vous pouvez réunir les deux dans la condition de la boucle (avec \`&&\`), ou bien sortir avec \`break\` dès que le nombre est trouvé. Après la boucle, un \`if\` permet de savoir laquelle des deux raisons l'a arrêtée.
 
-Pensez à définir le nombre maximal d'essais avec une constante : il sera ainsi facile à modifier.`,
+Pensez à définir le nombre maximal d'essais avec une constante, par exemple \`MAX_ESSAIS\` : il sera ainsi facile à modifier.`,
           exigences: 'Limiter le jeu à 5 essais ; après 5 propositions fausses, afficher `Perdu ! Le nombre mystère était ….`',
           verifier: toutes(
             sansErreur(),

@@ -1,5 +1,5 @@
 import type { Chapitre, ResultatCapture, Verificateur } from '../types';
-import { codeUtile, codeUtilise, echec, interdites, premiereErreurCompilation, regle, reussi, toutes } from '../verifs';
+import { codeUtile, codeUtilise, echec, interditesHorsMain, premiereErreurCompilation, regle, reussi, toutes } from '../verifs';
 
 /**
  * Piscine, jours 01 et 02.
@@ -9,7 +9,10 @@ import { codeUtile, codeUtilise, echec, interdites, premiereErreurCompilation, r
  */
 
 /** Comme au jour 00 : seul write() est autorisé pour afficher. */
-const SEULEMENT_WRITE = interdites(['printf', 'puts', 'putchar', 'fputs', 'fprintf', 'putc'], 'write()');
+const SEULEMENT_WRITE = interditesHorsMain(['printf', 'puts', 'putchar', 'fputs', 'fprintf', 'putc'], 'seule `write` est autorisée');
+
+/** Le code sans ses commentaires : un commentaire ne doit pas faire refuser un exercice. */
+const sansCommentaires = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
 
 // ——— Codes de départ ———
 
@@ -161,7 +164,7 @@ function ecartAffichage(appel: string, attendu: string, obtenu: string): string 
     return `${test} votre fonction affiche un retour à la ligne, que la consigne ne demande pas. C'est le programme de test qui passe à la ligne entre deux tests.`;
   }
   if (/[\x00-\x1f\x7f]/.test(obtenu)) {
-    return `${test} votre fonction affiche des caractères invisibles. Pour afficher le chiffre 7, il faut afficher le caractère '7', c'est-à-dire \`ft_putchar('0' + 7)\`, et non \`ft_putchar(7)\`.`;
+    return `${test} votre fonction affiche des caractères invisibles. Pour afficher le chiffre 7, il faut afficher le caractère \`'7'\`, c'est-à-dire \`ft_putchar('0' + 7)\`, et non \`ft_putchar(7)\`.`;
   }
   if (attendu.length <= 40 && obtenu.length <= 40) return `${test} on attend « ${attendu} », votre fonction affiche « ${obtenu} ».`;
   let k = 0;
@@ -353,7 +356,7 @@ while (c > '0')
 
 Ce code affiche \`54321\`. L'écriture \`c--\` est un raccourci pour \`c = c - 1\` ; de la même façon, \`c++\` signifie \`c = c + 1\`. Ces raccourcis fonctionnent sur un \`int\` comme sur un \`char\`, puisqu'un caractère est un nombre.
 
-Regardez bien la condition : avec \`c > '0'\`, la boucle s'arrête avant d'afficher \`0\`. Pour l'inclure, il faudrait écrire \`c >= '0'\`. Un tour de trop ou de moins, au début ou à la fin d'une boucle, est l'erreur la plus fréquente : vérifiez toujours la première et la dernière valeur.
+Regardez bien la condition : avec \`c > '0'\`, la boucle s'arrête avant d'afficher \`0\`. Pour l'inclure, il faudrait écrire \`c >= '0'\`. Un tour de trop ou de moins, au début ou à la fin d'une boucle, est une erreur très fréquente : vérifiez toujours la première et la dernière valeur.
 
 **Exercice ft_print_reverse_alphabet.** Écrivez une fonction qui affiche l'alphabet en minuscules dans l'ordre inverse, de \`z\` à \`a\`, sur une seule ligne et sans retour à la ligne.
 
@@ -366,14 +369,14 @@ void ft_print_reverse_alphabet(void);
             codeDepart: departAffichage('void ft_print_reverse_alphabet(void)', 'ft_print_reverse_alphabet()'),
             verifier: toutes(
               SEULEMENT_WRITE,
-              regle((ctx) => (/zyx/i.test(ctx.code) ? "L'alphabet doit être produit par une boucle, et non écrit lettre par lettre." : null)),
-              codeUtilise(BOUCLE, 'Utilisez une boucle.'),
+              regle((ctx) => (/zyx/i.test(sansCommentaires(ctx.code)) ? "L'alphabet doit être produit par une boucle, et non écrit lettre par lettre." : null)),
+              codeUtilise(BOUCLE, 'Utilisez une boucle pour produire les lettres une à une.'),
               testsAffichage('void ft_print_reverse_alphabet(void);', [
                 { appel: 'ft_print_reverse_alphabet()', attendu: 'zyxwvutsrqponmlkjihgfedcba' },
               ]),
             ),
             indices: [
-              "Partez de `'z'` et reculez d'une lettre à chaque tour avec `lettre--`.",
+              "Partez d'une variable `lettre` qui vaut `'z'`, et reculez d'une lettre à chaque tour avec `lettre--`.",
               "La lettre `'a'` doit encore être affichée : la boucle continue tant que `lettre >= 'a'`.",
             ],
             solution: `void ft_print_reverse_alphabet(void)
@@ -407,7 +410,7 @@ for (i = 0; i < 3; i++)
 
 1. \`i = 0\` : l'initialisation, exécutée une seule fois, avant le premier tour ;
 2. \`i < 3\` : la condition, vérifiée avant chaque tour ;
-3. \`i++\` : l'avancée, exécutée à la fin de chaque tour.
+3. \`i++\` : la mise à jour, exécutée à la fin de chaque tour.
 
 Cette boucle affiche \`***\`. Elle fait exactement la même chose que :
 
@@ -453,12 +456,12 @@ void ft_print_numbers(void);
             exigences: 'Afficher `0123456789` avec une boucle, sans retour à la ligne.',
             verifier: toutes(
               SEULEMENT_WRITE,
-              regle((ctx) => (/0123/.test(ctx.code) ? 'Les chiffres doivent être produits par une boucle, et non écrits un par un.' : null)),
-              codeUtilise(BOUCLE, 'Utilisez une boucle.'),
+              regle((ctx) => (/0123/.test(sansCommentaires(ctx.code)) ? 'Les chiffres doivent être produits par une boucle, et non écrits un par un.' : null)),
+              codeUtilise(BOUCLE, 'Utilisez une boucle pour produire les chiffres un à un.'),
               testsAffichage('void ft_print_numbers(void);', [{ appel: 'ft_print_numbers()', attendu: '0123456789' }]),
             ),
             indices: [
-              'Une boucle `for` sur un entier `i` qui va de 0 à 9.',
+              'Utilisez une boucle `for` sur un entier `i` qui va de 0 à 9.',
               "À chaque tour, affichez le caractère `'0' + i`. Pour que 9 soit affiché, la condition doit être `i <= 9` (ou `i < 10`).",
             ],
             solution: `void ft_print_numbers(void)
@@ -498,10 +501,10 @@ for (a = '1'; a <= '3'; a++)
 
 Ce code affiche toutes les paires possibles : \`11 12 13 21 22 23 31 32 33\`. Quand \`a\` vaut \`'1'\`, \`b\` prend les valeurs \`'1'\`, \`'2'\` et \`'3'\` ; puis \`a\` passe à \`'2'\`, et \`b\` repart de \`'1'\`.
 
-La valeur de départ de la boucle intérieure peut dépendre de la boucle extérieure. C'est ce qui permet d'éviter les doublons : la paire \`21\` contient les mêmes chiffres que \`12\`, dans l'autre sens.`,
+La valeur de départ de la boucle intérieure peut dépendre de la variable de la boucle extérieure. C'est ce qui permet d'éviter les doublons : la paire \`21\` contient les mêmes chiffres que \`12\`, dans l'autre sens.`,
             codeDepart: departAffichage('void ft_print_comb(void)', 'ft_print_comb()'),
             qcm: {
-              question: "Qu'affiche ce code si l'on remplace la boucle intérieure par `for (b = a + 1; b <= '3'; b++)` ?",
+              question: "Qu'affiche ce code si l'on remplace la première ligne de la boucle intérieure par `for (b = a + 1; b <= '3'; b++)` ?",
               choix: ['`11 12 13 21 22 23 31 32 33`', '`12 13 23`', '`12 23`', '`21 31 32`'],
               bonne: 1,
               explication:
@@ -527,7 +530,7 @@ void ft_print_comb(void);
             exigences: 'Afficher les 120 combinaisons, de `012` à `789`, séparées par `, `, sans rien après `789`.',
             verifier: toutes(
               SEULEMENT_WRITE,
-              codeUtilise(BOUCLE, 'Utilisez des boucles.'),
+              codeUtilise(BOUCLE, 'Utilisez des boucles imbriquées pour produire les combinaisons.'),
               testsAffichage('void ft_print_comb(void);', [{ appel: 'ft_print_comb()', attendu: combinaisons(3) }]),
             ),
             indices: [
@@ -624,7 +627,7 @@ Une version de \`ft_print_two_digits\` est déjà dans l'éditeur : utilisez-la.
             codeDepart: departAffichage('void ft_print_comb2(void)', 'ft_print_comb2()', `${SOLUTION_TWO_DIGITS}\n\n`),
             verifier: toutes(
               SEULEMENT_WRITE,
-              codeUtilise(BOUCLE, 'Utilisez des boucles.'),
+              codeUtilise(BOUCLE, 'Utilisez des boucles imbriquées pour produire les paires.'),
               testsAffichage('void ft_print_comb2(void);', [{ appel: 'ft_print_comb2()', attendu: paires() }]),
             ),
             indices: [
@@ -657,7 +660,7 @@ Une version de \`ft_print_two_digits\` est déjà dans l'éditeur : utilisez-la.
           {
             texte: `Cet exercice est plus difficile que les précédents : prenez votre temps.
 
-\`ft_print_combn\` généralise \`ft_print_comb\` à \`n\` chiffres. Impossible d'écrire une boucle par chiffre, puisque \`n\` n'est connu qu'au moment de l'appel. Il faut donc ranger les chiffres de la combinaison en cours dans un **tableau**.
+\`ft_print_combn\` généralise \`ft_print_comb\` à \`n\` chiffres. Il est impossible d'écrire une boucle par chiffre, puisque \`n\` n'est connu qu'au moment de l'appel. Il faut donc ranger les chiffres de la combinaison en cours dans un **tableau**.
 
 Un tableau regroupe plusieurs variables du même type, numérotées à partir de 0 :
 
@@ -669,7 +672,7 @@ t[1] = 7;
 t[2] = t[0] + t[1];   /* t[2] vaut 11 */
 \`\`\`
 
-\`int t[3];\` crée trois cases : \`t[0]\`, \`t[1]\` et \`t[2]\`. Le numéro de la case, l'**indice**, peut être une variable : \`t[i]\`. Attention, \`t[3]\` n'existe pas : en C, lire ou écrire en dehors d'un tableau est une erreur grave que le compilateur ne signale pas.
+\`int t[3];\` crée trois cases : \`t[0]\`, \`t[1]\` et \`t[2]\`. Le numéro de la case, l'**indice**, peut être une variable : \`t[i]\`. Attention, \`t[3]\` n'existe pas : en C, lire ou écrire en dehors d'un tableau est une erreur grave que le compilateur ne signale pas toujours.
 
 Pour commencer, écrivez une version de \`ft_print_combn\` qui range dans un tableau la plus petite combinaison de \`n\` chiffres, \`0\`, \`1\`, …, \`n - 1\`, puis l'affiche. Par exemple, \`ft_print_combn(3)\` affiche \`012\` et \`ft_print_combn(5)\` affiche \`01234\`.
 
@@ -808,9 +811,9 @@ int main(void)
 
 - Le type écrit avant le nom, ici \`int\`, est le type de la valeur renvoyée.
 - \`return\` termine la fonction **immédiatement** et transmet la valeur.
-- La fonction n'affiche rien : c'est celui qui l'appelle qui décide quoi faire du résultat.
+- La fonction n'affiche rien : c'est celui qui l'appelle qui décide de ce qu'il fait du résultat.
 
-Dans ce chapitre, vos fonctions renvoient leur résultat sans rien afficher. Pour vos essais, \`printf\` reste disponible dans votre \`main\` : la moulinette l'ignore et appelle directement votre fonction.`,
+Dans ce chapitre, vos fonctions renvoient leur résultat sans rien afficher. Pour vos essais, \`printf\` reste disponible dans votre \`main\` : la moulinette ignore ce \`main\` et appelle directement votre fonction.`,
             codeDepart: departValeur('int ft_iterative_factorial(int nb)', [
               'ft_iterative_factorial(5)',
               'ft_iterative_factorial(0)',
@@ -967,7 +970,7 @@ int ft_recursive_factorial(int nb);
 Les conventions de la piscine :
 
 - tout nombre puissance 0 vaut 1, y compris 0 puissance 0 ;
-- avec un exposant négatif, le résultat n'est pas un entier (2 puissance -1 vaut 0,5) : la fonction renvoie alors 0 ;
+- avec un exposant négatif, le résultat n'est en général pas un entier (2 puissance -1 vaut 0,5) : la fonction renvoie alors 0 ;
 - comme pour la factorielle, les résultats trop grands pour un \`int\` ne sont pas gérés.
 
 **Exercice ft_iterative_power.** Écrivez une fonction itérative qui renvoie \`nb\` élevé à la puissance \`power\`.
@@ -1107,7 +1110,7 @@ int ft_fibonacci(int index);
               ),
             ),
             indices: [
-              'Trois cas : un `index` négatif renvoie -1 ; si `index` vaut 0 ou 1, renvoyez `index` lui-même ; sinon, renvoyez la somme de deux appels.',
+              "Trois cas : si `index` est négatif, renvoyez -1 ; s'il vaut 0 ou 1, renvoyez `index` lui-même ; sinon, renvoyez la somme de deux appels récursifs.",
               '`return ft_fibonacci(index - 1) + ft_fibonacci(index - 2);`',
             ],
             solution: `int ft_fibonacci(int index)
@@ -1137,7 +1140,7 @@ fib(4)
 Neuf appels en tout : \`fib(2)\` est calculé deux fois, \`fib(1)\` trois fois.`,
             qcm: {
               question:
-                "Chaque index de plus demande à peu près autant d'appels que les deux index précédents réunis. Combien d'appels faut-il pour `ft_fibonacci(40)` ?",
+                "Quand l'index augmente de 1, il faut à peu près autant d'appels que pour les deux index précédents réunis. Combien d'appels faut-il pour `ft_fibonacci(40)` ?",
               choix: ['Une quarantaine', 'Quelques milliers', 'Des centaines de millions'],
               bonne: 2,
               explication:
@@ -1152,7 +1155,7 @@ Neuf appels en tout : \`fib(2)\` est calculé deux fois, \`fib(1)\` trois fois.`
         outil: 'editeur',
         etapes: [
           {
-            texte: `La racine carrée de \`nb\` est le nombre \`r\` tel que \`r × r = nb\` : la racine carrée de 16 est 4, celle de 81 est 9. Ici, on ne s'intéresse qu'aux racines entières : 15 n'a pas de racine entière, et un nombre négatif n'a pas de racine du tout. Dans ces cas, la fonction renvoie 0.
+            texte: `La racine carrée de \`nb\` est le nombre positif \`r\` tel que \`r × r = nb\` : la racine carrée de 16 est 4, celle de 81 est 9. Ici, on ne s'intéresse qu'aux racines entières : 15 n'a pas de racine entière, et un nombre négatif n'a pas de racine du tout. Dans ces cas, la fonction renvoie 0.
 
 Une méthode simple : essayer \`r = 1\`, \`2\`, \`3\`… tant que \`r × r\` ne dépasse pas \`nb\`, et regarder si \`r × r\` tombe exactement sur \`nb\`.
 
@@ -1197,8 +1200,8 @@ int ft_sqrt(int nb);
             ),
             indices: [
               'Partez de `r = 1` et augmentez `r` tant que `r <= nb / r`. Dans la boucle, si `r * r == nb`, renvoyez `r`.',
-              "Si la boucle se termine sans avoir trouvé, `nb` n'a pas de racine entière : renvoyez 0. Pour un `nb` négatif ou nul, la boucle ne fait aucun tour, et 0 est aussi la bonne réponse.",
-              'Autre possibilité : calculer `r * r` dans une variable de type `long long`, sur 64 bits. Le type `long` ne suffit pas : ce site compile le C pour une machine 32 bits, où `long` fait 32 bits, comme `int`.',
+              "Si la boucle se termine sans avoir trouvé de racine, `nb` n'a pas de racine entière : renvoyez 0. Pour un `nb` négatif ou nul, la boucle ne fait aucun tour, et 0 est aussi la bonne réponse.",
+              'Autre possibilité : déclarer `r` de type `long long`, un entier sur 64 bits ; `r * r` est alors calculé sur 64 bits, sans dépassement. Le type `long` ne suffit pas : ce site compile le C pour une machine 32 bits, où `long` fait 32 bits, comme `int`.',
             ],
             solution: `int ft_sqrt(int nb)
 {
@@ -1327,7 +1330,7 @@ int ft_find_next_prime(int nb);
             ),
             indices: [
               "Tant que `nb` n'est pas premier, passez au nombre suivant.",
-              '`while (!ft_is_prime(nb)) nb++;`, puis renvoyez `nb`.',
+              "Une boucle `while` dont la condition est `!ft_is_prime(nb)` suffit. Quand elle s'arrête, `nb` est premier : renvoyez-le.",
             ],
             solution: `int ft_find_next_prime(int nb)
 {

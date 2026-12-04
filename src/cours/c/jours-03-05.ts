@@ -1,5 +1,5 @@
 import type { Chapitre, Verificateur } from '../types';
-import { codeEvite, codeUtile, codeUtilise, lignes, moulinette, regle, sansErreur, sortieEgale, toutes } from '../verifs';
+import { codeEvite, codeUtile, codeUtilise, interditesHorsMain, lignes, moulinette, regle, sansErreur, sortieEgale, toutes } from '../verifs';
 
 /**
  * Piscine : jours 03 à 05 (pointeurs, chaînes, conversions).
@@ -19,30 +19,6 @@ const BIBLIOTHEQUE = [
   'strtoul', 'sscanf', 'isalpha', 'isdigit', 'isalnum', 'isspace', 'isupper', 'islower', 'isprint', 'toupper', 'tolower',
   'qsort', 'malloc',
 ];
-
-/** Retire la fonction main : comme à la piscine, le main d'essai n'est pas rendu et peut tout utiliser. */
-function sansMain(code: string): string {
-  const debut = /\bint\s+main\s*\([^)]*\)\s*\{/.exec(code);
-  if (!debut) return code;
-  let profondeur = 1;
-  let i = debut.index + debut[0].length;
-  while (i < code.length && profondeur > 0) {
-    if (code[i] === '{') profondeur++;
-    else if (code[i] === '}') profondeur--;
-    i++;
-  }
-  return code.slice(0, debut.index) + code.slice(i);
-}
-
-function interditesHorsMain(fonctions: string[], autorisees: string): Verificateur {
-  return regle((ctx) => {
-    const code = sansMain(codeUtile(ctx.code, ctx.langage));
-    const trouvee = fonctions.find((f) => new RegExp(`\\b${f}\\s*\\(`).test(code));
-    return trouvee
-      ? `\`${trouvee}()\` est interdite dans vos fonctions : ${autorisees}. Seul votre \`main\` d’essai peut s’en servir.`
-      : null;
-  });
-}
 
 const SEULEMENT_WRITE = interditesHorsMain([...AFFICHAGE, ...BIBLIOTHEQUE], 'seule `write` est autorisée');
 const AUCUNE_FONCTION = interditesHorsMain(['write', ...AFFICHAGE, ...BIBLIOTHEQUE], 'aucune fonction n’est autorisée');
@@ -463,7 +439,7 @@ printf("%d\\n", n);    /* la valeur : 42 */
 printf("%p\\n", &n);   /* l'adresse, par exemple 0xffff8 */
 \`\`\`
 
-Avec \`printf\`, \`%p\` affiche une adresse en hexadécimal (le préfixe \`0x\` l'annonce). Vous avez déjà rencontré \`&\` : \`write(1, &c, 1)\` donne à \`write\` l'adresse de \`c\`, et \`scanf("%d", &n)\` donne à \`scanf\` l'adresse de \`n\` pour qu'il puisse y ranger le nombre lu.
+Avec \`printf\`, \`%p\` affiche une adresse en hexadécimal, une écriture des nombres qui utilise les chiffres de 0 à 9 et les lettres de a à f (le préfixe \`0x\` l'annonce). Vous avez déjà rencontré \`&\` : \`write(1, &c, 1)\` donne à \`write\` l'adresse de \`c\`, et \`scanf("%d", &n)\` donne à \`scanf\` l'adresse de \`n\` pour qu'elle puisse y ranger le nombre lu.
 
 Complétez le programme pour qu'il affiche, sur une deuxième ligne, l'adresse de \`n\` au format \`Adresse : 0x…\`.`,
           exigences: 'Deux lignes : `Valeur : 42`, puis `Adresse : ` suivi de l’adresse de `n`, obtenue avec `&n` et affichée avec `%p`.',
@@ -550,7 +526,7 @@ int main(void)
             codeUtilise(/\*\s*p\s*[-+*/]?=(?!=)/, 'Modifiez `n` à travers le pointeur : `*p = …;`.'),
             sortieEgale('n vaut 21'),
           ),
-          indices: ['Pour faire pointer `p` sur `n`, rangez dans `p` l’adresse de `n`.', 'Deux lignes suffisent : `p = &n;` puis `*p = 21;`.'],
+          indices: ['Pour faire pointer `p` sur `n`, rangez dans `p` l’adresse de `n`.', 'Deux lignes suffisent : `p = &n;`, puis une affectation qui passe par `*p`.'],
           solution: C`#include <stdio.h>
 
 int main(void)
@@ -613,7 +589,7 @@ La fonction reçoit toujours une copie, mais c'est une copie de l'adresse : elle
 void ft_ft(int *nbr);
 \`\`\`
 
-> Fonctions autorisées : aucune. Comme à la piscine, votre \`main\` ne sert qu'à vos essais : vous pouvez y utiliser \`printf\`. La moulinette l'ignore et appelle directement votre fonction.`,
+> Fonctions autorisées : aucune. Comme à la piscine, votre \`main\` ne sert qu'à vos essais : vous pouvez y utiliser \`printf\`. La moulinette ignore ce \`main\` et appelle directement votre fonction.`,
           exigences: 'Après `ft_ft(&n);`, `n` vaut 42. Aucune fonction n’est autorisée.',
           codeDepart: C`#include <stdio.h>
 
@@ -644,7 +620,7 @@ int main(void)
               },
             ]),
           ),
-          indices: ['`nbr` contient l’adresse de l’entier. Comment désigner l’entier lui-même ?', 'Écrivez dans la variable pointée : `*nbr = 42;`.'],
+          indices: ['`nbr` contient l’adresse de l’entier. Comment désigner l’entier lui-même ?', 'Écrivez dans la variable pointée en plaçant une étoile devant le pointeur : `*nbr = …;`.'],
           solution: C`void ft_ft(int *nbr)
 {
     *nbr = 42;
@@ -848,7 +824,7 @@ int main(void)
             ),
           ),
           indices: [
-            'Calculez d’abord le quotient et le reste dans deux variables locales.',
+            'Calculez d’abord le quotient et le reste dans deux variables locales, par exemple `div` et `mod`.',
             'Ensuite seulement, rangez-les : `*a = div;` puis `*b = mod;`.',
           ],
           solution: C`void ft_ultimate_div_mod(int *a, int *b)
@@ -939,7 +915,7 @@ int main(void)
 }`,
         },
         {
-          texte: `Le nom d'un tableau, utilisé seul, donne l'adresse de sa première case. Et pour un pointeur \`p\`, \`p[i]\` désigne la variable située \`i\` cases plus loin. C'est ainsi qu'on passe un tableau à une fonction : on lui donne l'adresse de la première case.
+          texte: `Le nom d'un tableau, utilisé seul, donne l'adresse de sa première case. Et pour un pointeur \`p\`, \`p[i]\` désigne la variable située \`i\` cases après celle sur laquelle pointe \`p\`. C'est ainsi qu'on passe un tableau à une fonction : on lui donne l'adresse de la première case.
 
 \`\`\`c
 void affiche_premiere(int *tab)
@@ -1189,7 +1165,7 @@ int main(void)
 
 Avec \`{5, 2, 4, 1}\` : on échange 5 et 2, ce qui donne \`{2, 5, 4, 1}\` ; on recommence et on échange 5 et 4 : \`{2, 4, 5, 1}\` ; puis 5 et 1 : \`{2, 4, 1, 5}\` ; puis 4 et 1 : \`{2, 1, 4, 5}\` ; puis 2 et 1 : \`{1, 2, 4, 5}\`. Le dernier parcours ne trouve plus rien à échanger.
 
-Votre \`ft_swap\` sert ici : \`ft_swap(&tab[i], &tab[i + 1])\` échange deux cases voisines. Il est déjà écrit dans l'éditeur.
+Votre \`ft_swap\` resservira ici : \`ft_swap(&tab[i], &tab[i + 1])\` échange deux cases voisines. Une version de \`ft_swap\` est déjà dans l'éditeur.
 
 **Exercice ft_sort_int_tab.** Écrivez une fonction qui trie les \`size\` premiers éléments d'un tableau d'entiers par ordre croissant.
 
@@ -1389,7 +1365,7 @@ char *ft_strncpy(char *dest, char *src, unsigned int n);
 \`unsigned int\` est un entier qui ne peut pas être négatif. Déclarez aussi votre indice en \`unsigned int\` : comparer un \`int\` à un \`unsigned int\` provoque un avertissement du compilateur.
 
 > Fonctions autorisées : aucune. La moulinette affiche les 10 premières cases de \`dest\`, qui contenait au départ des \`X\` ; \`\\0\` y représente le caractère nul. Le \`main\` proposé fait de même.`,
-          exigences: 'Écrire exactement `n` cases de `dest` : les caractères de `src`, puis des `\'\\0\'` s’il en manque. Pas de `\'\\0\'` ajouté si `src` est trop long. Renvoyer `dest`.',
+          exigences: 'Écrire exactement `n` cases de `dest` : les caractères de `src`, puis des `\'\\0\'` s’il en manque. Pas de `\'\\0\'` ajouté si `src` compte `n` caractères ou plus. Renvoyer `dest`.',
           codeDepart: C`#include <stdio.h>
 
 char *ft_strncpy(char *dest, char *src, unsigned int n)
@@ -1591,7 +1567,7 @@ int main(void)
 "abc" et "ab"   →  'c' - '\\0' = 99 - 0   = 99   positif : "abc" vient après
 \`\`\`
 
-**Exercice ft_strcmp.** Écrivez une fonction qui renvoie \`0\` si les deux chaînes sont identiques, et sinon la différence \`s1[i] - s2[i]\` entre les deux premiers caractères qui diffèrent.
+**Exercice ft_strcmp.** Écrivez une fonction qui renvoie \`0\` si les deux chaînes sont identiques, et sinon la différence \`s1[i] - s2[i]\`, où \`i\` est la position du premier caractère qui diffère.
 
 \`\`\`c
 int ft_strcmp(char *s1, char *s2);
@@ -1653,7 +1629,7 @@ int main(void)
 `,
           verifier: toutes(AUCUNE_FONCTION, moulinetteCas('int ft_strncmp(char *s1, char *s2, unsigned int n);\n', casStrncmp)),
           indices: [
-            'Reprenez votre `ft_strcmp` et ajoutez une condition à la boucle : `i < n`. Déclarez `i` en `unsigned int`.',
+            'Reprenez la boucle de votre `ft_strcmp` en lui ajoutant une condition : `i < n`. Déclarez `i` en `unsigned int`.',
             'Si la boucle s’est arrêtée parce que `i` a atteint `n`, renvoyez `0`. Sinon, renvoyez `s1[i] - s2[i]`.',
           ],
           solution: C`int ft_strncmp(char *s1, char *s2, unsigned int n)
@@ -1740,7 +1716,7 @@ int main(void)
       outil: 'editeur',
       etapes: [
         {
-          texte: `\`strstr\` cherche une chaîne à l'intérieur d'une autre. Elle renvoie l'adresse du début de la première occurrence, c'est-à-dire un pointeur vers une case de \`str\` :
+          texte: `\`strstr\` cherche une chaîne à l'intérieur d'une autre. Elle renvoie l'adresse du début de la première occurrence, c'est-à-dire un pointeur vers une case de la chaîne dans laquelle on cherche :
 
 \`\`\`c
 char *p;
@@ -1749,9 +1725,9 @@ p = ft_strstr("Bonjour le monde", "le");
 printf("%s\\n", p);   /* affiche « le monde » */
 \`\`\`
 
-Si \`to_find\` n'apparaît pas, elle renvoie \`NULL\`. \`NULL\` est une adresse spéciale qui signifie « aucune case » : on peut la renvoyer et la comparer (\`if (p == NULL)\`), mais jamais la déréférencer.
+Si la chaîne cherchée n'apparaît pas, elle renvoie \`NULL\`. \`NULL\` est une adresse spéciale qui signifie « aucune case » : on peut la renvoyer et la comparer (\`if (p == NULL)\`), mais jamais la déréférencer.
 
-Méthode : pour chaque position \`i\` de \`str\`, regardez si \`to_find\` commence là, en comparant \`str[i + j]\` et \`to_find[j]\` pour \`j\` égal à 0, 1, 2… jusqu'à la fin de \`to_find\`.
+Méthode, avec \`str\` la chaîne dans laquelle on cherche et \`to_find\` la chaîne cherchée : pour chaque position \`i\` de \`str\`, regardez si \`to_find\` commence là, en comparant \`str[i + j]\` et \`to_find[j]\` pour \`j\` égal à 0, 1, 2… jusqu'à la fin de \`to_find\`.
 
 **Exercice ft_strstr.** Écrivez une fonction qui renvoie l'adresse de la première occurrence de \`to_find\` dans \`str\`, ou \`NULL\` si elle n'y apparaît pas. Si \`to_find\` est la chaîne vide, la fonction renvoie \`str\`.
 
@@ -1933,7 +1909,7 @@ int main(void)
 
 \`\`\`texte
 "   42"              →  42
-" ---+--+1234ab567"  →  -1234   trois signes -, donc négatif
+" ---+--+1234ab567"  →  -1234   cinq signes -, donc négatif
 "-+-5"               →  5       deux signes -, donc positif
 "- 5"                →  0       l'espace après le signe arrête la lecture
 \`\`\`
@@ -1946,7 +1922,7 @@ int main(void)
           indices: [
             "Avant la boucle des chiffres, ajoutez une boucle qui saute les espaces blancs : `str[i] == ' '`, ou `str[i]` compris entre `'\\t'` et `'\\r'`.",
             'Ajoutez ensuite une boucle sur les signes, avec une variable `signe` qui vaut `1` au départ et change à chaque `-` : `signe = -signe;`.',
-            'À la fin, renvoyez `res * signe`.',
+            "Appliquez le signe à chaque chiffre plutôt qu'à la fin : `res = res * 10 + signe * (str[i] - '0');`, puis renvoyez `res`. Avec `res * signe` à la fin, `res` devrait d'abord valoir 2147483648 pour `-2147483648`, une valeur qui ne tient pas dans un `int`.",
           ],
           solution: C`int ft_atoi(char *str)
 {
@@ -1967,10 +1943,10 @@ int main(void)
     res = 0;
     while (str[i] >= '0' && str[i] <= '9')
     {
-        res = res * 10 + (str[i] - '0');
+        res = res * 10 + signe * (str[i] - '0');
         i++;
     }
-    return (res * signe);
+    return (res);
 }`,
           puzzle: false,
         },
@@ -2050,7 +2026,7 @@ void ft_putnbr_base(int nbr, char *base);
 }`,
         },
         {
-          texte: `Certaines bases n'ont pas de sens. La fonction ne doit alors **rien afficher** si :
+          texte: `Certaines bases n'ont pas de sens, et la fonction ne doit alors **rien afficher**. C'est le cas si :
 
 - la base est vide ou ne contient qu'un seul symbole ;
 - la base contient deux fois le même symbole (dans \`"0120"\`, que vaudrait \`0\` ?) ;
@@ -2159,7 +2135,7 @@ int main(void)
           verifier: toutes(AUCUNE_FONCTION, moulinetteCas('int ft_atoi_base(char *str, char *base);\n', casAtoiBase)),
           indices: [
             'Commencez par `int ft_position(char c, char *base)` : elle parcourt `base` et renvoie l’indice où se trouve `c`, ou `-1`.',
-            'Reprenez ensuite votre `ft_atoi` : la boucle de lecture continue tant que `ft_position(str[i], base)` est positive ou nulle, et calcule `res = res * taille + ft_position(str[i], base);`.',
+            'Reprenez ensuite votre `ft_atoi` : la boucle de lecture continue tant que `ft_position(str[i], base)` est positive ou nulle, et calcule `res = res * taille + signe * ft_position(str[i], base);`, où `taille` est le nombre de symboles de la base (le signe s’applique à chaque chiffre, comme dans `ft_atoi`).',
             "Pour la base : au moins 2 symboles, pas de `+`, de `-` ni d’espace blanc, pas de symbole en double. Si elle n’est pas valide, renvoyez `0` immédiatement.",
           ],
           solution: C`int ft_taille_base(char *base)
@@ -2224,10 +2200,10 @@ int ft_atoi_base(char *str, char *base)
     res = 0;
     while (ft_position(str[i], base) >= 0)
     {
-        res = res * taille + ft_position(str[i], base);
+        res = res * taille + signe * ft_position(str[i], base);
         i++;
     }
-    return (res * signe);
+    return (res);
 }`,
           puzzle: false,
         },

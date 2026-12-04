@@ -29,7 +29,7 @@ export const coursC: Cours = {
   ligne: 'c',
   langage: 'c',
   introduction:
-    "Le C montre ce qui se passe sous le capot : comment un programme est compilé, comment les données sont rangées en mémoire, ce qu'est un pointeur. Chaque chapitre explique une notion, puis vous la mettez en pratique dans un petit projet : convertisseur, nombre mystère, calculatrice, statistiques, carnet de contacts, liste de tâches, jeu de la vie.",
+    "Le C montre ce qui se passe au plus près de la machine : comment un programme est compilé, comment les données sont rangées en mémoire, ce qu'est un pointeur. Chaque chapitre explique une notion, puis vous la mettez en pratique dans un petit projet : convertisseur, nombre mystère, calculatrice, statistiques, carnet de contacts, liste de tâches, jeu de la vie.",
   chapitres: [
     ...chapitresConstruire0102,
     ...chapitresConstruire0304,
@@ -46,7 +46,7 @@ export const coursC: Cours = {
           outil: 'editeur',
           etapes: [
             {
-              texte: `Contrairement à Python, le C est un langage **compilé** : quand vous cliquez sur Exécuter, un compilateur (Clang) traduit d'abord votre code en programme machine, puis ce programme est exécuté.
+              texte: `Contrairement à Python, le C est un langage **compilé** : quand vous cliquez sur Exécuter, un compilateur (Clang) traduit d'abord votre code en langage machine, puis ce programme est exécuté.
 
 Tout programme C commence par la fonction \`main\` :
 
@@ -90,7 +90,7 @@ scanf("%d", &n);
 \`\`\`
 
 Écrivez un programme qui lit deux entiers et affiche leur somme au format \`3 + 4 = 7\`.`,
-              exigences: 'Lire deux entiers `a` et `b`, afficher `a + b = somme`.',
+              exigences: 'Lire deux entiers `a` et `b`, puis afficher `a + b = somme` (par exemple `3 + 4 = 7`).',
               codeDepart: '#include <stdio.h>\n\nint main(void)\n{\n    int a;\n    int b;\n\n    printf("Premier nombre : ");\n    scanf("%d", &a);\n    printf("Second nombre : ");\n    scanf("%d", &b);\n\n    return 0;\n}\n',
               verifier: toutes(
                 sansErreur(),
@@ -99,7 +99,10 @@ scanf("%d", &n);
                   { entrees: ['-10', '25'], contient: ['-10 + 25 = 15'] },
                 ]),
               ),
-              indices: ['Un seul `printf` avec trois `%d` : `printf("%d + %d = %d\\n", a, b, a + b);`'],
+              indices: [
+                'Un seul `printf` suffit, avec trois `%d` : un pour `a`, un pour `b`, un pour la somme.',
+                'Après le texte, donnez les valeurs dans l’ordre des `%d`, séparées par des virgules ; la somme s’écrit directement `a + b`.',
+              ],
               solution:
                 '#include <stdio.h>\n\nint main(void)\n{\n    int a;\n    int b;\n\n    printf("Premier nombre : ");\n    scanf("%d", &a);\n    printf("Second nombre : ");\n    scanf("%d", &b);\n    printf("%d + %d = %d\\n", a, b, a + b);\n    return 0;\n}',
             },
@@ -111,7 +114,7 @@ scanf("%d", &n);
           outil: 'editeur',
           etapes: [
             {
-              texte: `À la piscine, on commence sans \`printf\`. La seule façon d'afficher est l'appel système \`write\` :
+              texte: `À la piscine, on commence sans \`printf\`. La seule fonction d'affichage autorisée est l'appel système \`write\` :
 
 \`\`\`c
 #include <unistd.h>
@@ -121,7 +124,7 @@ write(1, "Bonjour\\n", 8);
 
 - \`1\` : où écrire (1 = la sortie standard, l'écran) ;
 - \`"Bonjour\\n"\` : l'adresse de ce qu'il faut écrire ;
-- \`8\` : combien d'octets écrire.
+- \`8\` : le nombre d'octets à écrire.
 
 **Exercice ft_putchar.** Écrivez une fonction qui affiche le caractère passé en paramètre :
 
@@ -194,7 +197,7 @@ void ft_print_alphabet(void);
               verifier: toutes(
                 SEULEMENT_WRITE,
                 regle((ctx) => (/abcdef/.test(ctx.code) ? 'L’alphabet doit être produit par une boucle, et non écrit lettre par lettre.' : null)),
-                codeUtilise(/\bwhile\b|\bfor\b/, 'Utilisez une boucle.'),
+                codeUtilise(/\bwhile\b|\bfor\b/, 'Utilisez une boucle (`while` ou `for`) qui passe d’une lettre à la suivante.'),
                 moulinette({
                   tests: `${PROTOTYPES}void ft_print_alphabet(void);
 int main(void)
@@ -327,7 +330,7 @@ int main(void)
     {
       titre: PISCINE,
       description:
-        "Des exercices courts dans l'esprit des piscines de 42 et d'Epitech : une moulinette teste chaque fonction, et la plupart des fonctions toutes prêtes sont interdites. Pour s'entraîner à résoudre un problème avec très peu d'outils, ou pour préparer une piscine. Ce module suppose les bases vues dans le parcours (boucles, fonctions, write).",
+        "Des exercices courts dans l'esprit des piscines de 42 et d'Epitech : une moulinette teste chaque fonction, et la plupart des fonctions toutes prêtes sont interdites. Il permet de s'entraîner à résoudre un problème avec très peu d'outils, ou de préparer une piscine. Ce module suppose les bases vues dans le parcours (conditions, boucles, fonctions) ; l'appel système write y est présenté dès le deuxième exercice.",
     },
   ],
 };

@@ -85,7 +85,7 @@ function conseilErreur(type: string, detail: string): string {
     return ` Vérifiez l’orthographe de \`${attribut[2]}\`. S’il s’agit d’un attribut, il doit être rangé dans l’objet avec \`self.${attribut[2]} = …\` ; s’il s’agit d’une méthode, elle doit être définie dans la classe.`;
   }
   if (type === 'TypeError' && /'int' and 'str'|'str' and 'int'|concatenate str/.test(detail)) {
-    return ' Vous mélangez nombres et texte : ce qu’on lit dans un fichier est toujours du texte, convertissez-le avec `int()`.';
+    return ' Vous mélangez nombres et texte : convertissez le texte en nombre avec `int()` (ce qu’on lit dans un fichier est toujours du texte), ou le nombre en texte avec `str()`.';
   }
   if (type === 'FileNotFoundError') return ' Vérifiez le nom du fichier ouvert : utilisez celui que la fonction reçoit en paramètre.';
   return '';
@@ -114,7 +114,7 @@ function problemeExecution(r: ResultatCapture, entrees: string[] = []): string |
       : 'Votre programme attend une saisie : pour cet exercice, il ne doit pas utiliser `input()`.';
   }
   if (r.issue.statut === 'erreur' || r.issue.statut === 'erreur-compilation') {
-    return `Votre programme plante${quand} : « ${derniereLigne(r.erreur)} »`;
+    return `Votre programme s’arrête sur une erreur${quand} : « ${derniereLigne(r.erreur)} ».`;
   }
   if (r.issue.statut === 'arrete') return `Votre programme a été interrompu${quand}.`;
   return null;
@@ -134,7 +134,7 @@ async function executerCas(ctx: ContexteVerification, cas: Cas[]): Promise<strin
     const c = cas[i];
     if (statut !== 'ok') {
       const detail = valeur ? `${statut}: ${valeur}` : statut;
-      return `${c.description} provoque une erreur : \`${detail}\`.${conseilErreur(statut, valeur)}`;
+      return `${c.description} : ce test provoque l’erreur \`${detail}\`.${conseilErreur(statut, valeur)}`;
     }
     if (c.attendu !== undefined && valeur !== c.attendu) {
       return c.message ?? `${c.description} : on attend \`${c.attendu}\`, votre code donne \`${valeur}\`.${c.conseil === false ? '' : conseilValeur(valeur, c.attendu)}`;
@@ -219,7 +219,7 @@ function parties(liste: Partie[]): Verificateur {
   return regle(async (ctx) => {
     for (const p of liste) {
       const r = await ctx.executer(ctx.code, p.entrees);
-      const coups = `En proposant ${p.entrees.join(', ')}`;
+      const coups = `En proposant les lettres ${p.entrees.join(', ')}`;
       if (r.tropLong) return `${coups}, votre programme ne s'arrête pas. Y aurait-il une boucle infinie ?`;
       if (r.saisiesEpuisees) return `${coups}, la partie devrait être terminée, mais votre programme demande encore une lettre.`;
       const probleme = problemeExecution(r, p.entrees);
@@ -276,7 +276,7 @@ const chapitreErreurs: Chapitre = {
       outil: 'editeur',
       etapes: [
         {
-          texte: `Vous avez déjà croisé quelques erreurs dans la console. Quand un programme plante, Python en dit davantage :
+          texte: `Vous avez déjà croisé quelques erreurs dans la console. Quand un programme s'arrête sur une erreur, Python en dit davantage :
 
 \`\`\`python
 nombre_eleves = 0
@@ -296,7 +296,7 @@ Ce message s'appelle un *traceback*. Il se lit de bas en haut :
 
 1. La dernière ligne donne le **type** de l'erreur (\`ZeroDivisionError\`), puis une explication (\`division by zero\`).
 2. Juste au-dessus, Python recopie l'instruction fautive et souligne l'endroit exact avec \`~\` et \`^\`.
-3. Encore au-dessus, \`File "main.py", line 3\` donne le **numéro de la ligne** : c'est là qu'il faut regarder en premier.
+3. Encore au-dessus, \`File "main.py", line 3\` donne le **numéro de la ligne** : c'est cette ligne du programme qu'il faut examiner en premier.
 
 Le programme de l'éditeur contient une erreur. Exécutez-le, repérez la ligne indiquée par le message, puis corrigez-la pour que le programme affiche \`Vous payez 6.0 euros\`.`,
           exigences: 'Corriger le programme pour qu’il affiche `Vous payez 6.0 euros`, sans erreur.',
@@ -310,7 +310,7 @@ Le programme de l'éditeur contient une erreur. Exécutez-le, repérez la ligne 
           puzzle: false,
         },
         {
-          texte: `Bravo ! Quand l'erreur se produit dans une fonction, le traceback s'allonge : il montre le chemin suivi par Python, depuis l'appel de départ jusqu'à l'instruction qui a échoué.`,
+          texte: `Quand l'erreur se produit dans une fonction, le traceback s'allonge : il montre le chemin suivi par Python, depuis l'appel de départ jusqu'à l'instruction qui a échoué.`,
           qcm: {
             question: `Voici un programme et le message qu'il produit :
 
@@ -338,7 +338,7 @@ ZeroDivisionError: division by zero
             bonne: 1,
             explication: `Les blocs \`File …\` vont du plus ancien au plus récent : la ligne 5 a appelé \`moyenne\`, puis la ligne 2, dans la fonction, a divisé par zéro. Le dernier bloc indique donc où le programme s'est arrêté.
 
-La cause, elle, se trouve plus haut : la liste vide créée à la ligne 4. L'endroit où un programme plante n'est pas toujours celui où se trouve l'erreur. Remontez le traceback pour comprendre d'où vient la valeur fautive.`,
+La cause, elle, se trouve plus haut : la liste vide créée à la ligne 4. L'endroit où un programme s'arrête n'est pas toujours celui où se trouve l'erreur. Remontez le traceback, puis le programme, pour comprendre d'où vient la valeur fautive.`,
           },
         },
         {
@@ -459,7 +459,7 @@ La fonction \`moyenne\` de l'éditeur se trompe : \`moyenne([10, 12, 14])\` donn
           solution: 'def moyenne(notes):\n    total = 0\n    for note in notes:\n        total = total + note\n    return total / len(notes)\n\n\nprint(moyenne([10, 12, 14]))',
         },
         {
-          texte: `Bravo ! Autre source fréquente de bugs : \`return\` arrête la fonction **immédiatement**, même au milieu d'une boucle.
+          texte: `Autre source fréquente de bugs : \`return\` arrête la fonction **immédiatement**, même au milieu d'une boucle.
 
 \`\`\`python
 def premier_grand(nombres):
@@ -494,7 +494,7 @@ La fonction \`contient_negatif\` de l'éditeur devrait renvoyer \`True\` si la l
             'def contient_negatif(nombres):\n    for n in nombres:\n        if n < 0:\n            return True\n    return False\n\n\nprint(contient_negatif([3, -1, 4]))',
         },
         {
-          texte: `Autre symptôme : le programme ne s'arrête jamais. C'est souvent une boucle \`while\` dont la condition reste vraie pour toujours. Arrêtez le programme avec le bouton Arrêter, puis cherchez quelle variable devrait changer à chaque tour.`,
+          texte: `Autre symptôme : le programme ne s'arrête jamais. C'est souvent une boucle \`while\` dont la condition reste toujours vraie. Arrêtez le programme avec le bouton « Arrêter », puis cherchez quelle variable devrait changer à chaque tour.`,
           qcm: {
             question: `Ce programme devrait afficher le premier multiple de 4 à partir de 10, mais il ne s'arrête jamais. Pourquoi ?
 
@@ -544,7 +544,7 @@ La fonction \`tarif\` de l'éditeur donne le bon prix pour 10 ans et pour 30 ans
           indices: [
             'Ajoutez des `print(tarif(…))` pour 3, 4, 17 et 18 ans, et comparez avec les règles.',
             'À 4 ans, on paie déjà 5 euros : la première condition ne doit pas inclure 4. À 17 ans, on paie encore 5 euros.',
-            'Écrivez `age < 4` pour la gratuité, puis `age <= 17` (ou `age < 18`) pour le tarif à 5 euros.',
+            'Pour la gratuité, la condition devient `age < 4`. Corrigez de même celle du tarif à 5 euros, pour qu’elle inclue 17 ans.',
           ],
           solution:
             'def tarif(age):\n    if age < 4:\n        return 0\n    elif age < 18:\n        return 5\n    else:\n        return 9\n\n\nprint(tarif(10))\nprint(tarif(30))',
@@ -559,7 +559,7 @@ La fonction \`tarif\` de l'éditeur donne le bon prix pour 10 ans et pour 30 ans
         {
           texte: `Quand un programme demande un nombre, l'utilisateur peut taper n'importe quoi. Avec \`int(input())\`, une réponse comme \`douze\` provoque une \`ValueError\`, et le programme s'arrête.
 
-Plutôt que de le laisser planter, on peut **intercepter** l'erreur avec \`try\` et \`except\` :
+Plutôt que de laisser le programme s'arrêter, on peut **intercepter** l'erreur avec \`try\` et \`except\` :
 
 \`\`\`python
 texte = input('Un nombre ? ')
@@ -574,7 +574,7 @@ Python exécute le bloc \`try\`. Si une \`ValueError\` survient, il abandonne ce
 
 Précisez toujours le type d'erreur attendu après \`except\` : les autres erreurs, comme une faute de frappe dans un nom, continueront ainsi de s'afficher normalement.
 
-Écrivez un programme qui demande l'âge de l'utilisateur. Si la réponse est un nombre entier, affichez \`Dans 10 ans, vous aurez … ans.\` ; sinon, affichez \`Saisie invalide.\``,
+Le programme de l'éditeur demande l'âge de l'utilisateur. Complétez-le : si la réponse est un nombre entier, affichez \`Dans 10 ans, vous aurez … ans.\` ; sinon, affichez \`Saisie invalide.\``,
           exigences: 'Pour `17`, afficher `Dans 10 ans, vous aurez 27 ans.` ; pour une réponse qui n’est pas un entier, afficher `Saisie invalide.`',
           codeDepart: "texte = input('Votre âge ? ')\n",
           verifier: toutes(
@@ -591,13 +591,13 @@ Précisez toujours le type d'erreur attendu après \`except\` : les autres erreu
           indices: [
             'Placez la conversion `int(texte)` **et** l’affichage du résultat dans le bloc `try`.',
             "Le bloc `except ValueError:` contient seulement `print('Saisie invalide.')`.",
-            "Dans le `try` : `age = int(texte)`, puis `print('Dans 10 ans, vous aurez', age + 10, 'ans.')`.",
+            'Dans le `try` : `age = int(texte)`, puis l’affichage de la phrase, avec `age + 10`.',
           ],
           solution:
             "texte = input('Votre âge ? ')\ntry:\n    age = int(texte)\n    print('Dans 10 ans, vous aurez', age + 10, 'ans.')\nexcept ValueError:\n    print('Saisie invalide.')",
         },
         {
-          texte: `Bravo ! Retenez bien l'ordre d'exécution : dès qu'une erreur survient dans le bloc \`try\`, la suite de ce bloc est sautée.`,
+          texte: `Retenez bien l'ordre d'exécution : dès qu'une erreur survient dans le bloc \`try\`, la suite de ce bloc est sautée.`,
           qcm: {
             question: `Qu'affiche ce programme ?
 
@@ -617,7 +617,7 @@ print('D')
           },
         },
         {
-          texte: `Afficher « Saisie invalide » évite le plantage ; reposer la question est encore mieux. Pour répéter la question jusqu'à obtenir une réponse correcte, on combine \`try\` avec une boucle \`while True\`, qui tourne sans fin, et l'instruction \`break\`, qui fait sortir de la boucle immédiatement :
+          texte: `Afficher « Saisie invalide » évite l'arrêt du programme ; reposer la question est encore mieux. Pour répéter la question jusqu'à obtenir une réponse correcte, on combine \`try\` avec une boucle \`while True\`, qui tourne sans fin, et l'instruction \`break\`, qui fait sortir de la boucle immédiatement :
 
 \`\`\`python
 while True:
@@ -632,7 +632,7 @@ print('Merci, vous avez tapé', nombre)
 
 Si la conversion réussit, \`break\` est atteint et la boucle s'arrête. Sinon, Python passe au bloc \`except\`, puis la boucle recommence.
 
-Une place de cinéma coûte 12 euros. Écrivez un programme qui demande \`Combien de places ? \` jusqu'à obtenir un nombre entier, en affichant \`Saisie invalide.\` après chaque mauvaise réponse, puis qui affiche le prix total au format \`Total : 36 euros\`.`,
+Une place de cinéma coûte 12 euros. Complétez le programme : il demande \`Combien de places ? \` jusqu'à obtenir un nombre entier, en affichant \`Saisie invalide.\` après chaque mauvaise réponse, puis il affiche le prix total, par exemple \`Total : 36 euros\` pour 3 places.`,
           exigences: 'Reposer la question tant que la réponse n’est pas un entier, puis afficher `Total : … euros`.',
           codeDepart: 'prix_place = 12\n',
           verifier: toutes(
@@ -648,7 +648,7 @@ Une place de cinéma coûte 12 euros. Écrivez un programme qui demande \`Combie
           indices: [
             'Reprenez l’exemple : la question, la conversion et le `break` sont tous dans la boucle.',
             'Le calcul du total et son affichage viennent **après** la boucle, sans indentation.',
-            "Après la boucle : `print('Total :', places * prix_place, 'euros')`.",
+            "Après la boucle, si le nombre de places est rangé dans `places` : `print('Total :', places * prix_place, 'euros')`.",
           ],
           solution:
             "prix_place = 12\nwhile True:\n    texte = input('Combien de places ? ')\n    try:\n        places = int(texte)\n        break\n    except ValueError:\n        print('Saisie invalide.')\nprint('Total :', places * prix_place, 'euros')",
@@ -738,11 +738,11 @@ Complétez le programme pour qu'il affiche la longueur de l'hypoténuse, calcul�
               { entrees: ['8', '15'], contient: [/\b17\.0\s*$/], message: 'Avec les côtés 8 et 15, votre programme doit afficher 17.0 à la fin.' },
             ]),
           ),
-          indices: ['Calculez d’abord `a * a + b * b`, puis donnez ce résultat à `math.sqrt()`.', '`print(math.sqrt(a * a + b * b))`'],
+          indices: ['Calculez d’abord `a * a + b * b`, puis donnez ce résultat à `math.sqrt()`.', 'Affichez la valeur renvoyée par `math.sqrt(…)` avec `print()`, comme n’importe quelle valeur.'],
           solution: "import math\n\na = int(input('Premier côté ? '))\nb = int(input('Second côté ? '))\nprint(math.sqrt(a * a + b * b))",
         },
         {
-          texte: `Bravo ! Le nom du module, placé devant la fonction, indique d'où elle vient. Que se passe-t-il si on l'oublie ?`,
+          texte: `Le nom du module, placé devant la fonction, indique d'où elle vient. Que se passe-t-il si on l'oublie ?`,
           qcm: {
             question: `Qu'affiche ce programme ?
 
@@ -771,7 +771,7 @@ Pour arrondir un résultat, Python fournit \`round(valeur, chiffres)\`, sans rie
 print(round(3.14159, 2))  # 3.14
 \`\`\`
 
-Écrivez une fonction \`aire_disque(r)\` qui renvoie l'aire d'un disque de rayon \`r\`, c'est-à-dire \`pi * r * r\`, arrondie à 2 chiffres après la virgule. Importez \`pi\` avec \`from math import pi\` plutôt que de recopier sa valeur.`,
+Écrivez une fonction \`aire_disque(r)\` qui renvoie l'aire d'un disque de rayon \`r\`, c'est-à-dire \`pi * r * r\`, arrondie à 2 chiffres après la virgule. Utilisez \`pi\`, déjà importé avec \`from math import pi\`, plutôt que de recopier sa valeur.`,
           exigences: '`aire_disque(1)` renvoie `3.14`, `aire_disque(2.5)` renvoie `19.63`.',
           codeDepart: 'from math import pi\n\n\ndef aire_disque(r):\n    \n\nprint(aire_disque(1))\n',
           verifier: toutes(
@@ -809,7 +809,7 @@ print(round(3.14159, 2))  # 3.14
           indices: [
             '`13 / 6` donne `2.1666…` : il faut arrondir ce résultat vers le haut.',
             '`math.ceil()` arrondit vers le haut, et renvoie un entier.',
-            '`return math.ceil(oeufs / 6)`',
+            'Divisez `oeufs` par 6, donnez le résultat à `math.ceil()`, et renvoyez le nombre obtenu avec `return`.',
           ],
           solution: 'import math\n\n\ndef boites_necessaires(oeufs):\n    return math.ceil(oeufs / 6)\n\n\nprint(boites_necessaires(13))',
         },
@@ -844,15 +844,15 @@ Contrairement à \`range\`, \`randint(a, b)\` inclut les **deux** bornes : \`ran
               },
             ]),
           ),
-          indices: ['Utilisez `random.randint()` avec les bonnes bornes.', '`return random.randint(1, 6)`'],
+          indices: ['Utilisez `random.randint()` : quelles bornes donnent les six faces d’un dé ?', 'Renvoyez directement le tirage avec `return random.randint(…)`.'],
           solution: 'import random\n\n\ndef lancer_de():\n    return random.randint(1, 6)\n\n\nprint(lancer_de())',
         },
         {
-          texte: `Bravo ! Le résultat change à chaque appel : c'est pourquoi la vérification a lancé votre dé des centaines de fois, pour s'assurer que les six faces sortent.
+          texte: `Le résultat change à chaque appel : c'est pourquoi la vérification a lancé votre dé 1 200 fois, pour s'assurer que les six faces sortent.
 
 Dans beaucoup de jeux de plateau, on lance deux dés et on avance de la somme. Écrivez une fonction \`deux_des()\` qui simule ce lancer et renvoie la somme des deux dés.
 
-> La somme de deux dés n'est pas un nombre au hasard entre 2 et 12. Il n'y a qu'une façon d'obtenir 2 (1 et 1), mais six façons d'obtenir 7 (1 et 6, 2 et 5…) : le 7 sort donc six fois plus souvent que le 2.`,
+> Lancer deux dés ne revient pas à tirer un nombre entre 2 et 12 : toutes les sommes ne sont pas aussi probables. Il n'y a qu'une façon d'obtenir 2 (1 et 1), mais six façons d'obtenir 7 (1 et 6, 2 et 5…) : le 7 sort donc six fois plus souvent que le 2.`,
           exigences: '`deux_des()` renvoie la somme de deux dés à six faces, lancés séparément.',
           codeDepart: 'import random\n\n\ndef deux_des():\n    \n\nprint(deux_des())\n',
           verifier: toutes(
@@ -868,11 +868,11 @@ Dans beaucoup de jeux de plateau, on lance deux dés et on avance de la somme. �
                 expression: 'sum(1 for _ in range(3600) if deux_des() == 7) > 450',
                 attendu: 'True',
                 message:
-                  'Sur 3 600 lancers, votre fonction donne 7 bien moins souvent que deux vrais dés (environ 600 fois). Lancez deux dés séparément, chacun entre 1 et 6, puis additionnez-les.',
+                  'Sur 3 600 lancers, votre fonction donne 7 bien moins souvent que deux vrais dés, qui le donnent environ 600 fois. Tirez deux dés séparément, chacun entre 1 et 6, puis additionnez-les.',
               },
             ]),
           ),
-          indices: ['Lancez un premier dé avec `random.randint(1, 6)`, puis un second.', 'Renvoyez la somme : `return random.randint(1, 6) + random.randint(1, 6)`.'],
+          indices: ['Lancez un premier dé avec `random.randint(1, 6)`, puis un second.', 'Additionnez les deux tirages, et renvoyez le résultat avec `return`.'],
           solution: 'import random\n\n\ndef deux_des():\n    return random.randint(1, 6) + random.randint(1, 6)\n\n\nprint(deux_des())',
         },
         {
@@ -902,7 +902,7 @@ Programmez une partie de pierre-feuille-ciseaux contre l'ordinateur. La pierre b
                   const probleme = problemeExecution(r, [joueur]);
                   if (probleme) return probleme;
                   const coup = /joue\s*:?\s*(pierre|feuille|ciseaux)/i.exec(r.sortie);
-                  if (!coup) return `Quand on joue ${joueur}, la ligne « L'ordinateur joue : … » est introuvable dans ce qu'affiche votre programme.`;
+                  if (!coup) return `Quand vous jouez ${joueur}, la ligne « L'ordinateur joue : … » est introuvable dans ce qu'affiche votre programme.`;
                   const ordi = coup[1].toLowerCase();
                   vus.add(ordi);
                   const attendu = ordi === joueur ? 'Égalité !' : BAT[joueur] === ordi ? 'Gagné !' : 'Perdu !';
@@ -935,7 +935,7 @@ else:
     print('Perdu !')`,
         },
         {
-          texte: `Le hasard complique les tests : comment vérifier un programme dont le résultat change à chaque exécution ? \`random.seed(n)\` fixe le point de départ du générateur de hasard. Avec la même valeur \`n\`, le programme tire alors exactement la même suite de nombres à chaque exécution :
+          texte: `Le hasard complique les tests : comment vérifier un programme dont le résultat change à chaque exécution ? \`random.seed(n)\` fixe le point de départ du générateur de hasard, qu'on appelle la **graine** (*seed* en anglais). Avec la même valeur \`n\`, le programme tire alors exactement la même suite de nombres à chaque exécution :
 
 \`\`\`python
 import random
@@ -1005,7 +1005,7 @@ with open('salut.txt', 'w') as f:
 
 > Ici, les fichiers sont enregistrés dans la mémoire du navigateur : ils disparaissent quand vous fermez ou rechargez la page.
 
-Complétez le programme pour qu'il écrive une liste de courses dans \`courses.txt\` : \`pain\`, \`lait\` et \`pommes\`, un article par ligne. La fin du programme relit le fichier pour vous montrer son contenu.`,
+Complétez le programme pour qu'il écrive une liste de courses dans \`courses.txt\` : \`pain\`, \`lait\` et \`pommes\`, un article par ligne. La fin du programme relit le fichier pour vous montrer son contenu : tant que le fichier n'a pas été créé, cette relecture provoque une \`FileNotFoundError\` (fichier introuvable).`,
           exigences: '`courses.txt` doit contenir trois lignes : `pain`, `lait` et `pommes`.',
           codeDepart: "# Écrivez la liste de courses dans courses.txt\n\n\n# Relecture du fichier, pour voir ce qu'il contient\nwith open('courses.txt') as f:\n    print(f.read())\n",
           verifier: toutes(
@@ -1037,7 +1037,7 @@ with open('courses.txt') as f:
     print(f.read())`,
         },
         {
-          texte: `Bravo ! Pour lire un fichier, on l'ouvre avec le mode \`'r'\` (*read*, lire), qui est le mode par défaut. \`f.read()\` renvoie tout le contenu d'un coup, dans une seule chaîne. Mais le plus souvent, on parcourt le fichier **ligne par ligne** avec une boucle \`for\` :
+          texte: `Pour lire un fichier, on l'ouvre avec le mode \`'r'\` (*read*, lire), qui est le mode par défaut. \`f.read()\` renvoie tout le contenu d'un coup, dans une seule chaîne. Mais le plus souvent, on parcourt le fichier **ligne par ligne** avec une boucle \`for\` :
 
 \`\`\`python
 with open('courses.txt') as f:
@@ -1075,7 +1075,7 @@ print(somme_fichier('scores.txt'))
           indices: [
             "Ouvrez le fichier avec `with open(nom_fichier) as f:` : utilisez le paramètre, et non le nom `'scores.txt'` écrit en dur.",
             'Parcourez les lignes avec `for ligne in f:`, et ajoutez chacune à `total`.',
-            'Une ligne lue est du texte : `total = total + int(ligne)`.',
+            'Une ligne lue est du texte. Convertissez-la avec `int()`, qui ignore le retour à la ligne : `total = total + int(ligne)`.',
           ],
           solution: String.raw`def somme_fichier(nom_fichier):
     total = 0
@@ -1306,7 +1306,7 @@ Par convention, le nom d'une classe commence par une majuscule.
             "class Livre:\n    def __init__(self, titre, auteur, pages):\n        self.titre = titre\n        self.auteur = auteur\n        self.pages = pages\n\n\ndune = Livre('Dune', 'Frank Herbert', 412)\nprint(dune.titre, 'compte', dune.pages, 'pages')",
         },
         {
-          texte: `Bravo ! Une classe peut aussi définir des méthodes, qui utilisent les attributs de l'objet. Une méthode s'écrit comme une fonction, à l'intérieur de la classe, avec toujours \`self\` comme premier paramètre :
+          texte: `Une classe peut aussi définir des méthodes, qui utilisent les attributs de l'objet. Une méthode s'écrit comme une fonction, à l'intérieur de la classe, avec toujours \`self\` comme premier paramètre :
 
 \`\`\`python
 class Chien:
@@ -1368,7 +1368,7 @@ r = Rectangle(3, 4)
 print(r.aire(), r.perimetre(), r.est_carre())`,
         },
         {
-          texte: `Une méthode peut aussi **modifier** les attributs de son objet. Et chaque objet possède ses propres attributs : modifier l'un ne change pas les autres.`,
+          texte: `Une méthode peut aussi **modifier** les attributs de son objet. Et chaque objet possède ses propres attributs : modifier un objet ne change pas les autres.`,
           qcm: {
             question: `Qu'affiche ce programme ?
 
@@ -1395,7 +1395,7 @@ print(a.valeur, b.valeur)
           },
         },
         {
-          texte: `Les objets sont particulièrement utiles quand leurs données évoluent au fil du programme. Écrivez une classe \`Compte\` qui représente un compte bancaire :
+          texte: `Les objets sont particulièrement utiles quand leurs données évoluent au fil du programme. Complétez la classe \`Compte\`, qui représente un compte bancaire :
 
 - \`Compte('Lina')\` crée un compte au nom de Lina, avec un attribut \`titulaire\`, et un attribut \`solde\` qui vaut \`0\` au départ ;
 - \`deposer(montant)\` ajoute le montant au solde ;
@@ -1499,7 +1499,7 @@ Ajoutez une méthode \`__str__\` à la classe \`Point\` pour que \`print(Point(3
           solution: "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __str__(self):\n        return f'({self.x}, {self.y})'\n\n\np = Point(3, -1)\nprint(p)",
         },
         {
-          texte: `Bravo ! Passons à l'**héritage**. Une classe peut être construite à partir d'une autre : elle en *hérite* les attributs et les méthodes, et peut en ajouter de nouveaux.
+          texte: `Passons à l'**héritage**. Une classe peut être construite à partir d'une autre : elle en *hérite* les attributs et les méthodes, et peut en ajouter de nouveaux.
 
 \`\`\`python
 class Animal:
@@ -1531,8 +1531,8 @@ class Chaton(Animal):
         self.age = 0
 \`\`\`
 
-L'éditeur contient une classe \`Personnage\`. Écrivez une classe \`Guerrier\`, enfant de \`Personnage\`, qu'on crée avec un nom seulement : un guerrier commence toujours avec 150 points de vie.`,
-          exigences: "`Guerrier('Aya')` crée un personnage de 150 points de vie, et `print(Guerrier('Aya'))` affiche `Aya : 150 PV`.",
+L'éditeur contient une classe \`Personnage\`. Écrivez une classe \`Guerrier\`, enfant de \`Personnage\`, qu'on crée avec un nom seulement : un guerrier commence toujours avec 150 points de vie. Son \`__init__\` appellera celui de \`Personnage\` avec \`super()\`.`,
+          exigences: "`Guerrier('Aya')` crée un personnage de 150 points de vie, en appelant le `__init__` de `Personnage` avec `super()`, et `print(Guerrier('Aya'))` affiche `Aya : 150 PV`.",
           codeDepart: `${PERSONNAGE}
 
 # Écrivez la classe Guerrier ici
@@ -1549,7 +1549,7 @@ print(aya)
             ),
             testsPython([
               {
-                description: "`isinstance(Guerrier('Aya'), Personnage)`, qui vérifie qu'un guerrier est bien un personnage,",
+                description: "`isinstance(Guerrier('Aya'), Personnage)`, qui vérifie qu'un guerrier est bien un personnage",
                 expression: "isinstance(Guerrier('Aya'), Personnage)",
                 attendu: 'True',
                 message: 'Un guerrier doit être un personnage : déclarez la classe avec `class Guerrier(Personnage):`.',
@@ -1584,7 +1584,7 @@ class Chat(Animal):
         return super().presenter() + ' et je ronronne'
 \`\`\`
 
-Grâce à son armure, un guerrier ne subit que la moitié des dégâts, arrondie vers le bas avec \`//\`. Redéfinissez \`recevoir\` dans \`Guerrier\` en réutilisant celle de \`Personnage\` : ainsi, la vie ne descendra toujours pas sous 0.`,
+Grâce à son armure, un guerrier ne subit que la moitié des dégâts, arrondie vers le bas avec \`//\`. Redéfinissez \`recevoir\` dans \`Guerrier\` en réutilisant celle de \`Personnage\` : ainsi, la vie ne pourra toujours pas descendre sous 0.`,
           exigences: 'Un guerrier qui reçoit 40 dégâts perd 20 points de vie ; un `Personnage` ordinaire perd toujours la totalité des dégâts.',
           verifier: toutes(
             sansErreur(),
@@ -1606,7 +1606,7 @@ Grâce à son armure, un guerrier ne subit que la moitié des dégâts, arrondie
           indices: [
             'Dans la classe `Guerrier`, ajoutez `def recevoir(self, degats):`',
             'Cette méthode appelle la version de `Personnage`, avec des dégâts divisés par deux.',
-            '`super().recevoir(degats // 2)`',
+            'Appelez `super().recevoir(…)` en lui donnant la moitié des dégâts, calculée avec `//`.',
           ],
           solution: `${PERSONNAGE}
 
@@ -1623,7 +1623,7 @@ print(aya)`,
           puzzle: false,
         },
         {
-          texte: `Bravo ! Pour trouver la méthode à exécuter, Python cherche d'abord dans la classe de l'objet, puis, s'il ne l'y trouve pas, dans la classe parente.`,
+          texte: `Pour trouver la méthode à exécuter, Python cherche d'abord dans la classe de l'objet, puis, s'il ne l'y trouve pas, dans la classe parente.`,
           qcm: {
             question: `Qu'affiche ce programme ?
 
@@ -1679,7 +1679,7 @@ Sam;17
 Nora;11
 \`\`\`
 
-Il veut en tirer automatiquement un bilan : le nombre d'élèves, la moyenne, la meilleure note, et la liste des élèves sous la moyenne de 10.
+Il veut en tirer automatiquement un bilan : le nombre d'élèves, la moyenne, la meilleure note, et la liste des élèves sous la moyenne, c'est-à-dire qui ont moins de 10.
 
 Première étape : lire le fichier. La méthode \`split()\` découpe un texte selon un séparateur :
 
@@ -1740,7 +1740,7 @@ with open('notes.txt', 'w') as f:
 print(lire_notes('notes.txt'))`,
         },
         {
-          texte: `Bravo ! Deuxième étape : la moyenne. Sous \`lire_notes\`, ajoutez une fonction \`moyenne(notes)\` qui reçoit un dictionnaire de notes et renvoie la moyenne de la classe, arrondie à un chiffre après la virgule avec \`round(…, 1)\`.
+          texte: `Deuxième étape : la moyenne. Sous \`lire_notes\`, ajoutez une fonction \`moyenne(notes)\` qui reçoit un dictionnaire de notes et renvoie la moyenne de la classe, arrondie à un chiffre après la virgule avec \`round(…, 1)\`.
 
 Rappel : \`notes.values()\` donne toutes les valeurs d'un dictionnaire, et \`len(notes)\` son nombre d'entrées.
 
@@ -1828,7 +1828,7 @@ Terminez le programme par \`afficher_bilan('notes.txt')\`.`,
           ),
           indices: [
             'Commencez par `notes = lire_notes(nom_fichier)`, puis affichez chaque ligne à l’aide des fonctions déjà écrites.',
-            'Pour la dernière ligne, construisez d’abord la liste des élèves qui ont moins de 10, avec une boucle et `append`.',
+            'Pour la dernière ligne, construisez d’abord une liste `faibles` avec les élèves qui ont moins de 10, à l’aide d’une boucle et de `append`.',
             "Si cette liste est vide, affichez `Sous la moyenne : personne` ; sinon, `print('Sous la moyenne :', ', '.join(faibles))`.",
           ],
           solution: String.raw`def lire_notes(nom_fichier):
@@ -1895,7 +1895,7 @@ Commençons par l'affichage du mot à moitié découvert. Les lettres trouvées 
 p _ _ _ o _
 \`\`\`
 
-Pour construire ce texte, le plus simple est de remplir une liste, puis de la coller avec \`join()\` :
+Pour construire ce texte, le plus simple est de remplir une liste, puis d'en coller les éléments avec \`join()\` :
 
 \`\`\`python
 print(' '.join(['p', '_', '_']))  # p _ _
@@ -1918,7 +1918,7 @@ print(' '.join(['p', '_', '_']))  # p _ _
             "def masquer(mot, trouvees):\n    cases = []\n    for lettre in mot:\n        if lettre in trouvees:\n            cases.append(lettre)\n        else:\n            cases.append('_')\n    return ' '.join(cases)\n\n\nprint(masquer('python', ['p', 'o']))",
         },
         {
-          texte: `Bravo ! Il faut maintenant savoir quand la partie est gagnée : quand toutes les lettres du mot ont été trouvées.
+          texte: `Il faut maintenant savoir quand la partie est gagnée : c'est le cas quand toutes les lettres du mot ont été trouvées.
 
 Pour tester qu'une valeur est **absente** d'une liste, Python propose \`not in\` :
 
@@ -1947,7 +1947,7 @@ Sous \`masquer\`, écrivez une fonction \`est_gagne(mot, trouvees)\` qui renvoie
           solution: 'def est_gagne(mot, trouvees):\n    for lettre in mot:\n        if lettre not in trouvees:\n            return False\n    return True',
         },
         {
-          texte: `Vous avez toutes les pièces. Il reste la boucle de jeu, dont la condition combine deux tests : on continue tant que le joueur a fait moins de 6 erreurs **et** n'a pas gagné. Une condition peut relier deux tests avec \`and\` (les deux doivent être vrais) ou \`or\` (l'un des deux suffit), et \`not\` inverse un test :
+          texte: `Vous avez toutes les pièces. Il reste la boucle de jeu, dont la condition combine deux tests : on continue tant que le joueur a fait moins de 6 erreurs **et** n'a pas gagné. Une condition peut relier deux tests avec \`and\` (les deux doivent être vrais) ou \`or\` (l'un des deux suffit), et \`not\` inverse le résultat d'un test :
 
 \`\`\`python
 if age >= 12 and not accompagne:
@@ -2124,7 +2124,7 @@ O | . | X
           solution: "def afficher(grille):\n    for ligne in grille:\n        print(' | '.join(ligne))\n\n\ngrille = [\n    ['X', 'O', '.'],\n    ['.', 'X', '.'],\n    ['O', '.', 'X'],\n]\nafficher(grille)",
         },
         {
-          texte: `Bravo ! Pour savoir si quelqu'un a gagné, il faut examiner huit alignements : 3 lignes, 3 colonnes et 2 diagonales. Chaque fois, la question est la même : les trois cases contiennent-elles le même symbole, et ce symbole est-il autre chose qu'une case vide ?
+          texte: `Pour savoir si quelqu'un a gagné, il faut examiner huit alignements : 3 lignes, 3 colonnes et 2 diagonales. Chaque fois, la question est la même : les trois cases contiennent-elles le même symbole, et ce symbole est-il autre chose qu'une case vide ?
 
 Sous \`afficher\`, écrivez une fonction \`trois_pareils(a, b, c)\` qui renvoie \`True\` si \`a\`, \`b\` et \`c\` sont égaux et différents de \`'.'\`, \`False\` sinon.`,
           exigences: "`trois_pareils('X', 'X', 'X')` renvoie `True` ; `trois_pareils('.', '.', '.')` et `trois_pareils('X', 'O', 'X')` renvoient `False`.",
@@ -2140,7 +2140,7 @@ Sous \`afficher\`, écrivez une fonction \`trois_pareils(a, b, c)\` qui renvoie 
               { appel: "trois_pareils('O', 'O', 'X')", attendu: 'False' },
             ]),
           ),
-          indices: ["Il faut trois conditions à la fois : `a == b`, `b == c` et `a != '.'`.", "Reliez-les avec `and` : `return a == b and b == c and a != '.'`"],
+          indices: ["Il faut trois conditions à la fois : `a == b`, `b == c` et `a != '.'`.", 'Reliez-les avec `and`, et renvoyez directement le résultat avec `return` : il vaut déjà `True` ou `False`.'],
           solution: "def trois_pareils(a, b, c):\n    return a == b and b == c and a != '.'",
         },
         {

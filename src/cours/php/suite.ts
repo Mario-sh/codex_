@@ -815,7 +815,7 @@ export const chapitresPhpSuite: Chapitre[] = [
         outil: 'web',
         etapes: [
           {
-            texte: `Jusqu'ici, vos formulaires utilisaient la méthode \`get\` : les champs apparaissent dans l'adresse, comme \`index.php?pseudo=Sam\`. C'est pratique pour une recherche, qu'on peut garder en favori ou partager.
+            texte: `Jusqu'ici, vous avez utilisé la méthode \`get\` : les champs apparaissent dans l'adresse, comme \`index.php?pseudo=Sam\`. C'est pratique pour une recherche, dont l'adresse peut être gardée en favori ou partagée.
 
 Pour un formulaire qui **envoie des données à enregistrer** (un message, une inscription, un mot de passe), on utilise la méthode \`post\`. Les champs voyagent alors dans le corps de la requête, et non dans l'adresse. PHP les range dans le tableau \`$_POST\` :
 
@@ -848,7 +848,7 @@ Le livre d'or de \`index.php\` utilise encore \`get\`. Passez-le en \`post\`, pu
                   return 'Le formulaire est encore envoyé en GET : écrivez `method="post"` dans la balise `<form>`.';
                 }
                 if (contient(accueil, 'Merci pour votre message')) {
-                  return "À la première visite, rien n'a encore été envoyé : la page ne devrait pas afficher « Merci pour votre message ». Vérifiez d'abord avec `isset($_POST['pseudo'])`.";
+                  return "À la première visite, rien n'a encore été envoyé : la page ne devrait pas afficher « Merci pour votre message ». Vérifiez d'abord qu'un pseudo a été envoyé, avec `isset($_POST['pseudo'])`.";
                 }
                 const envoi = await envoyer(ctx, '/index.php', { pseudo: 'Sam', message: 'Bonjour' }, "Lors de l'envoi du pseudo « Sam »");
                 if (!contient(envoi, 'Merci pour votre message, Sam')) {
@@ -856,7 +856,7 @@ Le livre d'or de \`index.php\` utilise encore \`get\`. Passez-le en \`post\`, pu
                 }
                 const parAdresse = await obtenir(ctx, '/index.php?pseudo=Sam', "À l'ouverture de `index.php?pseudo=Sam`");
                 if (contient(parAdresse, 'Merci pour votre message')) {
-                  return "Ouverture de `index.php?pseudo=Sam`, sans envoi du formulaire : la page ne devrait rien afficher de plus. Lisez le pseudo dans `$_POST`, pas dans `$_GET`.";
+                  return "Ouverture de `index.php?pseudo=Sam`, sans envoi du formulaire : la page ne devrait pas afficher « Merci pour votre message ». Lisez le pseudo dans `$_POST`, pas dans `$_GET`.";
                 }
                 const html = await envoyer(ctx, '/index.php', { pseudo: '<b>Sam</b>', message: 'Bonjour' }, "Lors de l'envoi du pseudo `<b>Sam</b>`");
                 if (html.corps.includes('<b>Sam</b>')) {
@@ -874,7 +874,7 @@ Le livre d'or de \`index.php\` utilise encore \`get\`. Passez-le en \`post\`, pu
             solution: LIVRE_SOLUTION_1,
           },
           {
-            texte: `La page reçoit maintenant deux sortes de requêtes : la première visite, en GET, et l'envoi du formulaire, en POST. La variable \`$_SERVER['REQUEST_METHOD']\` indique laquelle :
+            texte: `La page reçoit maintenant deux sortes de requêtes : la première visite, en GET, et l'envoi du formulaire, en POST. La variable \`$_SERVER['REQUEST_METHOD']\` indique la méthode de la requête en cours, \`'GET'\` ou \`'POST'\` :
 
 \`\`\`php
 <?php if ($_SERVER['REQUEST_METHOD'] === 'POST'): ?>
@@ -886,7 +886,7 @@ Le livre d'or de \`index.php\` utilise encore \`get\`. Passez-le en \`post\`, pu
 
 Cette écriture du \`if\`, avec \`:\`, \`else:\` et \`endif;\`, est pratique pour alterner entre PHP et HTML : chaque morceau de HTML reste lisible. Les boucles s'écrivent de la même façon : \`foreach (…): … endforeach;\`.
 
-Modifiez la page : après l'envoi, le formulaire disparaît. À sa place, la page affiche \`Merci pour votre message, \` suivi du pseudo, puis le message dans un second paragraphe. Les deux textes sont échappés.`,
+Modifiez la page : après l'envoi, le formulaire disparaît. À sa place, la page affiche \`Merci pour votre message, \` suivi du pseudo, puis le message dans un second paragraphe. Échappez le pseudo et le message.`,
             exigences:
               'En GET : le formulaire seul. En POST : « Merci pour votre message, Sam », puis le message envoyé, sans le formulaire. Pseudo et message sont échappés.',
             verifier: toutes(
@@ -916,7 +916,7 @@ Modifiez la page : après l'envoi, le formulaire disparaît. À sa place, la pag
               }),
             ),
             indices: [
-              "Placez tout ce qui suit le titre dans un `if … else: … endif;` qui teste `$_SERVER['REQUEST_METHOD'] === 'POST'`.",
+              "Placez tout ce qui suit le titre dans un `if (…): … else: … endif;` qui teste `$_SERVER['REQUEST_METHOD'] === 'POST'`.",
               'Le formulaire va dans la partie `else:`. Dans la partie POST, deux paragraphes `<p>`.',
               "Premier paragraphe : `<p>Merci pour votre message, <?php echo htmlspecialchars($_POST['pseudo']); ?></p>`. Le second affiche `$_POST['message']` de la même façon.",
             ],
@@ -945,7 +945,7 @@ Modifiez la page : après l'envoi, le formulaire disparaît. À sa place, la pag
         outil: 'web',
         etapes: [
           {
-            texte: `Un formulaire peut arriver incomplet : un champ oublié, une adresse mal tapée, ou une requête envoyée sans passer par votre page. Avant d'utiliser les données, le serveur **vérifie chaque champ**.
+            texte: `Un formulaire peut arriver incomplet ou incorrect : un champ oublié, une adresse mal tapée, ou une requête envoyée sans passer par votre page. Avant d'utiliser les données, le serveur **vérifie chaque champ**.
 
 Dans \`index.php\`, les deux champs sont déjà lus en haut du fichier, avec deux outils :
 
@@ -964,7 +964,7 @@ if ($motDePasse === '') {
 
 Pour une adresse e-mail, PHP fournit un test tout prêt : \`filter_var($email, FILTER_VALIDATE_EMAIL)\` renvoie \`false\` si l'adresse n'est pas valide.
 
-Complétez la vérification. Le formulaire doit produire exactement ces messages :
+Complétez la vérification, à l'endroit du commentaire. Le formulaire doit produire exactement ces messages :
 
 1. nom vide : \`Le nom est obligatoire.\`
 2. e-mail vide : \`L'adresse e-mail est obligatoire.\`
@@ -1059,9 +1059,9 @@ Préremplissez les champs \`nom\` et \`email\` du formulaire.`,
         outil: 'web',
         etapes: [
           {
-            texte: `Après un envoi en POST, la page de réponse garde le souvenir de la requête. Si le visiteur actualise la page, le navigateur propose de **renvoyer le formulaire** : l'inscription ou la commande serait enregistrée une seconde fois.
+            texte: `Après un envoi en POST, la page affichée est la réponse à cette requête POST. Si le visiteur actualise la page, le navigateur propose de **renvoyer le formulaire** : l'inscription ou la commande serait enregistrée une seconde fois.
 
-La solution habituelle s'appelle *Post/Redirect/Get*. Une fois l'envoi traité, le serveur ne renvoie pas de page, mais une **redirection** vers une autre adresse. Le navigateur charge alors cette adresse en GET, et une actualisation ne renvoie plus rien.
+La solution habituelle s'appelle *Post/Redirect/Get*. Une fois l'envoi traité, le serveur ne renvoie pas de page, mais une **redirection** vers une autre adresse. Le navigateur charge alors cette adresse en GET : une actualisation recharge simplement cette page, sans renvoyer le formulaire.
 
 En PHP, une redirection s'écrit avec \`header()\` :
 
@@ -1073,7 +1073,7 @@ exit;
 - \`header()\` ajoute une ligne à l'en-tête de la réponse HTTP ; la ligne \`Location\` indique au navigateur où aller ;
 - \`exit\` arrête le script tout de suite : la suite du fichier n'est pas exécutée.
 
-> L'en-tête part avant le contenu de la page. \`header()\` doit donc être appelé **avant tout affichage** : avant le moindre \`echo\`, et même avant une ligne vide ou un espace placé avant \`<?php\`. Sinon, PHP refuse avec l'avertissement *Cannot modify header information - headers already sent*. C'est pour cela que le traitement d'un formulaire se place tout en haut du fichier.
+> L'en-tête de la réponse est envoyé avant le contenu de la page. \`header()\` doit donc être appelé **avant tout affichage** : avant le moindre \`echo\`, et même avant une ligne vide ou un espace placé avant \`<?php\`. Sinon, PHP refuse avec l'avertissement *Cannot modify header information - headers already sent*. C'est pour cela que le traitement d'un formulaire se place tout en haut du fichier.
 
 Le projet contient maintenant deux fichiers : \`index.php\`, le formulaire d'inscription de la page précédente, et \`merci.php\`, la page de remerciement.`,
             fichiersDepart: {
@@ -1082,7 +1082,7 @@ Le projet contient maintenant deux fichiers : \`index.php\`, le formulaire d'ins
             },
           },
           {
-            texte: `Le nom du visiteur doit voyager dans l'adresse de \`merci.php\`. Or certains caractères y ont un sens particulier : \`&\` sépare deux paramètres, \`#\` marque la fin de l'adresse… \`urlencode()\` les transforme pour qu'ils passent sans être mal compris :
+            texte: `Le nom du visiteur doit voyager dans l'adresse de \`merci.php\`. Or certains caractères y ont un sens particulier : \`&\` sépare deux paramètres, \`#\` introduit une ancre, que le navigateur n'envoie pas au serveur… \`urlencode()\` les transforme pour qu'ils soient transmis tels quels :
 
 \`\`\`php
 echo urlencode('Marc & Julie');   // Marc+%26+Julie
@@ -1120,7 +1120,7 @@ Dans \`index.php\`, quand il n'y a aucune erreur, redirigez vers \`merci.php?nom
             indices: [
               'La redirection se place à l\'endroit du commentaire, dans le `if` qui vérifie qu\'il n\'y a aucune erreur.',
               "L'adresse se construit par concaténation : `'merci.php?nom=' . urlencode($nom)`.",
-              "`header('Location: merci.php?nom=' . urlencode($nom));`, puis `exit;` à la ligne suivante.",
+              "Passez cette adresse à `header()`, après `Location: `, puis arrêtez le script avec `exit;`.",
             ],
             fichier: 'index.php',
             solution: redirectionIndex("        header('Location: merci.php?nom=' . urlencode($nom));\n        exit;"),
@@ -1168,7 +1168,7 @@ Les données restent sur le serveur. Le navigateur ne garde qu'un **identifiant 
 
 > Comme \`header()\`, \`session_start()\` doit être appelé avant tout affichage, car il envoie ce cookie dans l'en-tête de la réponse. Placez-le tout en haut du fichier.
 
-Écrivez un compteur de visites : à chaque affichage, \`$_SESSION['visites']\` augmente de 1, et la page affiche \`Vous avez vu cette page N fois.\`, avec le nombre à la place de N. Au tout premier affichage, la case \`visites\` n'existe pas encore : partez de 0 grâce à \`??\`.
+Écrivez un compteur de visites : à chaque affichage, \`$_SESSION['visites']\` augmente de 1, et la page affiche \`Vous avez vu cette page N fois.\`, avec le nombre à la place de N. Au tout premier affichage, \`$_SESSION['visites']\` n'existe pas encore : partez de 0 grâce à l'opérateur \`??\`, déjà utilisé pour lire les champs d'un formulaire.
 
 Exécutez, puis actualisez plusieurs fois la page dans le navigateur simulé.
 
@@ -1199,7 +1199,7 @@ Exécutez, puis actualisez plusieurs fois la page dans le navigateur simulé.
               }),
             ),
             indices: [
-              "Une seule ligne de PHP suffit, juste après `session_start()` : elle ajoute 1 à `$_SESSION['visites']`.",
+              "Pour compter, une seule ligne suffit, juste après `session_start()` : elle ajoute 1 à `$_SESSION['visites']`.",
               "`$_SESSION['visites'] = ($_SESSION['visites'] ?? 0) + 1;`",
               "Dans le paragraphe, remplacez `…` par `<?= $_SESSION['visites'] ?>`.",
             ],
@@ -1235,7 +1235,8 @@ Ajoutez sous le compteur un lien \`Remettre à zéro\` qui mène à \`index.php?
             ),
             indices: [
               "Testez le paramètre avec `isset($_GET['raz'])`, entre `session_start()` et la ligne qui compte.",
-              "`if (isset($_GET['raz'])) { unset($_SESSION['visites']); }`, puis, dans le HTML : `<a href=\"index.php?raz=1\">Remettre à zéro</a>`.",
+              "Si le paramètre est présent, supprimez le compteur avec `unset()`, comme dans l'exemple.",
+              'Le lien se place dans le HTML, sous le paragraphe du compteur : `<a href="index.php?raz=1">Remettre à zéro</a>`.',
             ],
             fichier: 'index.php',
             solution: COMPTEUR_SOLUTION_2,
@@ -1302,7 +1303,7 @@ Complétez le fichier :
             puzzle: false,
           },
           {
-            texte: `Les liens du catalogue ne proposent que quatre fruits… mais une adresse se modifie à la main. Essayez : \`index.php?ajouter=Ordinateur\` met un ordinateur dans votre panier de fruits.
+            texte: `Les liens du catalogue ne proposent que quatre fruits… mais une adresse se modifie à la main. Essayez : tapez \`index.php?ajouter=Ordinateur\` dans la barre d'adresse du navigateur simulé, et un ordinateur entre dans votre panier de fruits.
 
 Une donnée qui arrive du navigateur n'est jamais sûre, même quand elle provient d'un lien que vous avez écrit vous-même. Vérifiez-la avec \`in_array()\`, qui indique si une valeur figure dans un tableau :
 
@@ -1328,7 +1329,7 @@ N'ajoutez le produit au panier que s'il fait partie de \`$catalogue\`.`,
             ),
             indices: [
               "Ajoutez une seconde condition au `if` de l'ajout, avec `&&`.",
-              "`if (isset($_GET['ajouter']) && in_array($_GET['ajouter'], $catalogue)) {`",
+              "`in_array()` reçoit d'abord la valeur cherchée, ici `$_GET['ajouter']`, puis le tableau dans lequel chercher, `$catalogue`.",
             ],
             fichier: 'index.php',
             solution: PANIER_SOLUTION_2,
@@ -1378,7 +1379,7 @@ isset($comptes['demo'])      // true
 isset($comptes['inconnu'])   // false
 \`\`\`
 
-Complétez \`connexion.php\` :
+Dans \`connexion.php\`, les champs envoyés sont déjà lus dans \`$identifiant\` et \`$motDePasse\`. Complétez le fichier :
 
 1. si l'identifiant existe dans \`$comptes\` **et** que \`password_verify()\` accepte le mot de passe, rangez l'identifiant dans \`$_SESSION['utilisateur']\`, puis redirigez vers \`index.php\`, sans oublier \`exit\` ;
 2. sinon, mettez dans \`$erreur\` le message \`Identifiant ou mot de passe incorrect.\`
@@ -1419,7 +1420,7 @@ Testez avec l'identifiant \`demo\` et le mot de passe \`demo-1234\`, puis avec u
             indices: [
               'La condition de réussite combine deux tests avec `&&` : l\'identifiant existe dans `$comptes`, et `password_verify()` accepte le mot de passe.',
               '`if (isset($comptes[$identifiant]) && password_verify($motDePasse, $comptes[$identifiant])) { … }`',
-              "Dans le `if` : `$_SESSION['utilisateur'] = $identifiant;`, `header('Location: index.php');` et `exit;`. Après le `if` : `$erreur = 'Identifiant ou mot de passe incorrect.';`",
+              "Dans le `if` : rangez `$identifiant` dans `$_SESSION['utilisateur']`, puis redirigez avec `header()` et `exit;`. Après le `if`, que l'on n'atteint qu'en cas d'échec grâce à `exit`, remplissez `$erreur`.",
             ],
             fichier: 'connexion.php',
             solution: CONNEXION_SOLUTION,
@@ -1436,7 +1437,7 @@ session_destroy();
 
 \`session_start()\` reste nécessaire : on ne peut détruire que la session qu'on a ouverte.
 
-Complétez \`deconnexion.php\` : videz et détruisez la session, puis redirigez vers \`index.php\`. Testez en vous connectant, puis en cliquant sur « Se déconnecter ».`,
+Complétez \`deconnexion.php\` : videz et détruisez la session, puis redirigez vers \`index.php\`, sans oublier \`exit\`. Testez en vous connectant, puis en cliquant sur « Se déconnecter ».`,
             exigences: "Ouvrir `deconnexion.php` déconnecte l'utilisateur et redirige vers `index.php`, qui affiche « Vous n'êtes pas connecté. »",
             verifier: toutes(
               sansErreurPhp,
@@ -1453,7 +1454,10 @@ Complétez \`deconnexion.php\` : videz et détruisez la session, puis redirigez 
               }),
               exitApresRedirection('deconnexion.php'),
             ),
-            indices: ['Le fichier commence par `session_start();`.', "Puis `$_SESSION = [];`, `session_destroy();`, et la redirection : `header('Location: index.php');` suivi de `exit;`."],
+            indices: [
+              'Le fichier commence par `session_start();`.',
+              "Viennent ensuite les deux lignes de l'exemple, qui vident puis détruisent la session, et enfin la redirection vers `index.php`, suivie de `exit;`.",
+            ],
             fichier: 'deconnexion.php',
             solution: DECONNEXION_SOLUTION,
           },
@@ -1490,7 +1494,7 @@ Protégez \`compte.php\`. Vérifiez en vous déconnectant, puis en tapant \`comp
             ),
             indices: [
               "Le test se place juste après `session_start()`, à l'endroit du commentaire.",
-              "Recopiez le bloc de l'exemple : `if (!isset($_SESSION['utilisateur'])) { header('Location: connexion.php'); exit; }`",
+              "Recopiez tel quel le bloc `if` de l'exemple : `!isset(…)` est vrai quand personne n'est connecté.",
             ],
             fichier: 'compte.php',
             solution: COMPTE_SOLUTION,
@@ -1537,7 +1541,7 @@ Exécutez la page, cherchez \`PHP\` et regardez la requête affichée. Cherchez 
 SELECT titre FROM articles WHERE publie = 1 AND titre LIKE '%l'été%'
 \`\`\`
 
-L'apostrophe de \`l'été\` a **fermé la chaîne** SQL trop tôt. MySQL a ensuite lu \`été%'\` comme des instructions SQL, qui n'ont aucun sens.
+L'apostrophe de \`l'été\` a **fermé la chaîne** SQL trop tôt. MySQL a ensuite tenté de lire \`été%'\` comme la suite de la requête, ce qui n'a aucun sens en SQL.
 
 Si une apostrophe peut fermer la chaîne, le visiteur peut aussi écrire la suite de la requête à votre place. Cherchez exactement ce texte :
 
@@ -1550,7 +1554,7 @@ Regardez la requête obtenue, puis la liste des articles.`,
             verifier: scenario(async (ctx) => {
               const brouillons = (await articlesJournal(ctx)).filter((a) => !a.publie);
               if (brouillons.length === 0) {
-                return "La table `articles` ne contient plus aucun brouillon (`publie = 0`). Ajoutez-en un depuis l'onglet Base de données pour voir l'effet de l'injection.";
+                return "La table `articles` ne contient plus aucun brouillon (`publie = 0`). Ajoutez-en un depuis l'onglet **Base de données** pour voir l'effet de l'injection.";
               }
               const page = texteDeHtml(ctx.sortie);
               if (brouillons.some((a) => page.includes(a.titre))) return null;
@@ -1575,7 +1579,7 @@ Regardez la requête obtenue, puis la liste des articles.`,
               ],
               bonne: 1,
               explication:
-                "La requête est devenue `… WHERE publie = 1 AND titre LIKE '%' OR 1=1`, et `#` a mis la fin en commentaire. Comme `1=1` est toujours vrai, toutes les lignes sont renvoyées. C'est une **injection SQL**. Ici, elle révèle des brouillons ; ailleurs, la même faille permet de contourner une connexion, de lire des tables entières ou de modifier des données. La page suivante montre comment s'en protéger.",
+                "La requête est devenue `… WHERE publie = 1 AND titre LIKE '%' OR 1=1`, et `#` a mis la fin en commentaire. `AND` étant évalué avant `OR`, la condition se lit `(publie = 1 AND titre LIKE '%') OR 1=1` : comme `1=1` est toujours vrai, toutes les lignes sont renvoyées. C'est une **injection SQL**. Ici, elle révèle des brouillons ; ailleurs, la même faille permet de contourner une connexion, de lire des tables entières ou de modifier des données. La page suivante montre comment s'en protéger.",
             },
           },
         ],
@@ -1632,7 +1636,7 @@ Réécrivez la recherche de \`index.php\` avec une requête préparée. Les \`%\
             indices: [
               'Dans le texte de la requête, tout ce qui suit `LIKE` est remplacé par un seul `?`, sans apostrophes.',
               "`$requete = $pdo->prepare('SELECT id, titre FROM articles WHERE publie = 1 AND titre LIKE ?');`",
-              "Puis `$requete->execute(['%' . $recherche . '%']);` et `$articles = $requete->fetchAll(PDO::FETCH_ASSOC);`",
+              "Exécutez-la avec `$requete->execute([…])`, en passant `'%' . $recherche . '%'`, puis rangez les lignes dans `$articles` avec `fetchAll()`, comme dans l'exemple.",
             ],
             fichier: 'index.php',
             solution: RECHERCHE_SOLUTION,
@@ -1664,7 +1668,7 @@ Les valeurs fixes, écrites par vous, peuvent rester dans le texte de la requêt
               scenario(async (ctx) => {
                 await obtenir(ctx, '/index.php', "À l'affichage de la liste des articles");
                 const publies = await sql(ctx, 'journal', 'SELECT id, titre FROM articles WHERE publie = 1 ORDER BY id LIMIT 1');
-                if (!publies.length) return "La table `articles` ne contient plus d'article publié : ajoutez-en un depuis l'onglet Base de données.";
+                if (!publies.length) return "La table `articles` ne contient plus d'article publié : ajoutez-en un depuis l'onglet **Base de données**.";
                 const id = String(publies[0].id);
                 const titre = String(publies[0].titre);
                 const r = await obtenir(ctx, `/article.php?id=${id}`, `À l'ouverture de \`article.php?id=${id}\``);
@@ -1696,7 +1700,7 @@ Les valeurs fixes, écrites par vous, peuvent rester dans le texte de la requêt
             indices: [
               'La requête : `SELECT titre FROM articles WHERE id = :id AND publie = 1`, préparée avec `prepare()`.',
               "`$requete->execute(['id' => $id]);` puis `$article = $requete->fetch(PDO::FETCH_ASSOC);`",
-              "En bas : `<?php if ($article): ?>` le `<h1>` avec `htmlspecialchars($article['titre'])`, `<?php else: ?>` le message, `<?php endif; ?>`.",
+              "En bas, la structure `<?php if ($article): ?> … <?php else: ?> … <?php endif; ?>` : le `<h1>` avec `htmlspecialchars($article['titre'])` dans la première partie, le message dans la seconde.",
             ],
             fichier: 'article.php',
             solution: ARTICLE_SOLUTION,
@@ -1735,7 +1739,7 @@ Les valeurs fixes, écrites par vous, peuvent rester dans le texte de la requêt
 - *Update*, modifier un contact : \`UPDATE\` ;
 - *Delete*, supprimer un contact : \`DELETE\`.
 
-Chaque opération aura sa page. La connexion à la base est commune à toutes : elle est rangée dans \`bdd.php\`, que chaque page charge avec \`require\`. Au premier lancement, ce fichier crée aussi la base \`carnet\`, avec trois contacts d'exemple.
+Chaque opération aura sa page. La connexion à la base est commune à toutes : elle est rangée dans \`bdd.php\`, que chaque page charge avec \`require\`. Au premier lancement, ce fichier crée aussi la base \`carnet\` et sa table \`contacts\` (colonnes \`id\`, \`nom\` et \`telephone\`), avec trois contacts d'exemple.
 
 \`\`\`php
 require 'bdd.php';   // $pdo est maintenant disponible
@@ -1816,7 +1820,7 @@ Triez la liste par nom, de A à Z, dans la requête.`,
                 }
               }),
             ),
-            indices: ['Le tri se fait dans la requête : ajoutez `ORDER BY` à la fin du `SELECT`.', '`SELECT id, nom, telephone FROM contacts ORDER BY nom`'],
+            indices: ['Le tri se fait dans la requête : ajoutez `ORDER BY` à la fin du `SELECT`.', 'Le texte de la requête se termine alors par `FROM contacts ORDER BY nom`.'],
             fichier: 'index.php',
             solution: LISTE_SOLUTION_2,
           },
@@ -1828,7 +1832,7 @@ Triez la liste par nom, de A à Z, dans la requête.`,
         outil: 'web',
         etapes: [
           {
-            texte: `La liste a maintenant un lien « Ajouter un contact », qui mène à \`ajouter.php\`. Le formulaire de cette page est prêt ; reste à enregistrer le contact.
+            texte: `La liste a maintenant un lien « Ajouter un contact », qui mène à \`ajouter.php\`. Le formulaire de cette page est prêt, et les champs envoyés sont déjà lus dans \`$nom\` et \`$telephone\` : il reste à enregistrer le contact.
 
 Pour ajouter une ligne, on utilise \`INSERT INTO\`, avec une requête préparée puisque les valeurs viennent du formulaire :
 
@@ -1839,8 +1843,8 @@ $requete->execute([$nom, $telephone]);
 
 La colonne \`id\` n'est pas indiquée : la base lui donne automatiquement le numéro suivant, grâce à \`AUTO_INCREMENT\`.
 
-Complétez \`ajouter.php\` : quand le formulaire est envoyé, insérez le contact, puis redirigez vers \`index.php\`. Essayez en ajoutant un contact dans le navigateur simulé.`,
-            exigences: "L'envoi du formulaire ajoute le contact avec une requête préparée, puis redirige vers `index.php`.",
+Complétez \`ajouter.php\` : quand le formulaire est envoyé, insérez le contact, puis redirigez vers \`index.php\`, sans oublier \`exit\`. Essayez en ajoutant un contact dans le navigateur simulé.`,
+            exigences: "L'envoi du formulaire ajoute le contact avec une requête préparée, puis redirige vers `index.php`, avec `exit` après la redirection.",
             fichiersDepart: { 'index.php': LISTE_AJOUT, 'ajouter.php': AJOUTER_DEPART, 'bdd.php': CARNET_BDD },
             verifier: toutes(
               sansErreurPhp,
@@ -1924,7 +1928,7 @@ Ajoutez la vérification : si l'un des deux champs est vide, rangez le message \
             ),
             indices: [
               "Entourez l'insertion et la redirection d'un `if … else`.",
-              "`if ($nom === '' || $telephone === '') { $erreur = 'Le nom et le téléphone sont obligatoires.'; } else { … }`, avec l'insertion et la redirection dans le `else`.",
+              "La condition du `if` : `$nom === '' || $telephone === ''`. Dans le `if`, rangez le message dans `$erreur` ; dans le `else`, placez l'insertion et la redirection.",
             ],
             fichier: 'ajouter.php',
             solution: AJOUTER_SOLUTION_2,
@@ -2011,7 +2015,7 @@ $requete->execute([$nom, $telephone, $id]);
 
 Le formulaire n'a pas d'attribut \`action\` : il est envoyé à l'adresse actuelle, \`modifier.php?id=…\`. L'identifiant reste donc disponible dans \`$id\` pendant l'envoi.
 
-Complétez \`modifier.php\`, après le chargement du contact : quand le formulaire est envoyé en POST, relisez les deux champs avec \`trim()\`. S'ils sont remplis, mettez le contact à jour, puis redirigez vers \`index.php\`. Si l'un d'eux est vide, rangez \`Le nom et le téléphone sont obligatoires.\` dans \`$erreur\`, comme dans \`ajouter.php\`.`,
+Complétez \`modifier.php\`, après le chargement du contact : quand le formulaire est envoyé en POST, relisez les deux champs avec \`trim()\`. S'ils sont remplis, mettez le contact à jour, puis redirigez vers \`index.php\`, sans oublier \`exit\`. Si l'un d'eux est vide, rangez \`Le nom et le téléphone sont obligatoires.\` dans \`$erreur\`, comme dans \`ajouter.php\`.`,
             exigences:
               "L'envoi du formulaire met à jour ce contact, et lui seul, puis redirige vers `index.php`. Un champ vide affiche « Le nom et le téléphone sont obligatoires. » sans rien modifier.",
             verifier: toutes(
@@ -2033,10 +2037,10 @@ Complétez \`modifier.php\`, après le chargement du contact : quand le formulai
                   const a = apres.find((c) => c.id === idA);
                   const b = apres.find((c) => c.id === idB);
                   if (restaures || !b || b.nom !== 'Test Modif B' || b.telephone !== '04 00 00 00 02') {
-                    return `Après la modification d'un seul contact, d'autres lignes de la table ont aussi changé : il manque sûrement \`WHERE id = ?\` dans votre \`UPDATE\`.${restaures ? " Vos contacts ont été remis dans leur état d'origine." : ''}`;
+                    return `Après la modification d'un seul contact, d'autres lignes de la table ont aussi changé : il manque probablement \`WHERE id = ?\` dans votre \`UPDATE\`.${restaures ? " Vos contacts ont été remis dans leur état d'origine." : ''}`;
                   }
                   if (!a || a.nom !== nouveau.nom || a.telephone !== nouveau.telephone) {
-                    return `Test avec un contact ajouté à la table (identifiant ${idA}), puis envoi du formulaire de \`modifier.php?id=${idA}\` avec ${decrireChamps(nouveau)} : le contact devrait être modifié dans la table. Il contient encore ${a ? `${g(a.nom)}, ${g(a.telephone)}` : 'rien : il a disparu'}.`;
+                    return `Test avec un contact ajouté à la table (identifiant ${idA}), puis envoi du formulaire de \`modifier.php?id=${idA}\` avec ${decrireChamps(nouveau)} : le contact devrait être modifié dans la table. ${a ? `Il contient encore ${g(a.nom)}, ${g(a.telephone)}.` : 'Il a disparu de la table.'}`;
                   }
                   if (chemin(r) !== '/index.php') {
                     return `Le contact a bien été modifié, mais le navigateur devrait ensuite être redirigé vers \`index.php\`. Il est resté sur \`${nomPage(r)}\`.`;
@@ -2045,7 +2049,7 @@ Complétez \`modifier.php\`, après le chargement du contact : quand le formulai
                   const vide = await envoyer(ctx, `/modifier.php?id=${idB}`, champsVides, `Lors de l'envoi du formulaire de \`modifier.php?id=${idB}\` avec un nom vide`);
                   const b2 = (await contacts(ctx)).find((c) => c.id === idB);
                   if (!b2 || b2.nom !== 'Test Modif B' || b2.telephone !== '04 00 00 00 02') {
-                    return `Envoi du formulaire de \`modifier.php?id=${idB}\` avec un nom vide : le contact n'aurait pas dû changer.`;
+                    return `Envoi du formulaire de \`modifier.php?id=${idB}\` avec un nom vide : le contact ne devrait pas changer, mais la table a été modifiée.`;
                   }
                   if (chemin(vide) !== '/modifier.php' || !contient(vide, 'Le nom et le téléphone sont obligatoires.')) {
                     return `Envoi du formulaire de \`modifier.php?id=${idB}\` avec un nom vide : la page devrait rester sur \`modifier.php\` et afficher « Le nom et le téléphone sont obligatoires. ». La page obtenue est \`${nomPage(vide)}\`, qui affiche ${affiche(vide)}.`;
@@ -2086,7 +2090,7 @@ Comme pour \`UPDATE\`, le \`WHERE\` est indispensable : \`DELETE FROM contacts\`
 
 Une suppression modifie les données : elle doit passer par une requête **POST**, jamais par un simple lien. Un lien peut être suivi sans que personne ait cliqué dessus : par un navigateur qui précharge les pages, par un robot d'indexation, ou par une page malveillante qui contient une image pointant vers cette adresse.
 
-Complétez \`supprimer.php\` : si la requête est un POST, supprimez le contact dont l'identifiant est dans \`$_POST['id']\`. Dans tous les cas, terminez par une redirection vers \`index.php\`.`,
+Complétez \`supprimer.php\` : si la requête est un POST, supprimez le contact dont l'identifiant est dans \`$_POST['id']\`. Dans tous les cas, terminez par une redirection vers \`index.php\`, suivie de \`exit\`.`,
             exigences:
               "Une requête POST vers `supprimer.php` avec `id=…` supprime ce contact, et lui seul, puis redirige vers `index.php`. Une requête GET ne supprime rien et redirige aussi vers `index.php`.",
             fichiersDepart: {
@@ -2118,7 +2122,7 @@ Complétez \`supprimer.php\` : si la requête est un POST, supprimez le contact 
                   restaures = await restaurer(ctx, avant);
                   const apres = await contacts(ctx);
                   if (restaures || !apres.some((c) => c.id === idD)) {
-                    return `Après la suppression demandée pour un seul contact, d'autres ont aussi disparu : il manque sûrement \`WHERE id = ?\` dans votre \`DELETE\`.${restaures ? " Vos contacts ont été remis dans la table." : ''}`;
+                    return `Après la suppression demandée pour un seul contact, d'autres ont aussi disparu : il manque probablement \`WHERE id = ?\` dans votre \`DELETE\`.${restaures ? " Vos contacts ont été remis dans la table." : ''}`;
                   }
                   if (apres.some((c) => c.id === idC)) {
                     return `Test avec un contact ajouté à la table (identifiant ${idC}), puis envoi de \`id=${idC}\` en POST à \`supprimer.php\` : il devrait être supprimé, mais il est toujours dans la table.`;
@@ -2216,7 +2220,7 @@ Dans \`index.php\`, placez ce formulaire dans une nouvelle cellule \`<td>\` de c
 - une redirection après chaque envoi réussi ;
 - POST pour toute action qui modifie les données.
 
-Pour aller plus loin, vous pouvez ajouter une colonne \`email\` à la table, une recherche par nom, ou réserver le carnet aux utilisateurs connectés grâce à une session, comme au chapitre précédent.`,
+Pour aller plus loin, vous pouvez ajouter une colonne \`email\` à la table, une recherche par nom, ou réserver le carnet aux utilisateurs connectés, comme dans le chapitre sur les sessions.`,
           },
         ],
       },
