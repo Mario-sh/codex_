@@ -1,0 +1,315 @@
+import type { Chapitre } from '../types';
+import { codeEvite, codeUtilise, regle, sansErreur, scenarios, testsFonction, toutes } from '../verifs';
+
+/** Chapitres 5 à 7 : conditions, boucles, fonctions. C'est ici que commence la résolution de problèmes. */
+
+export const chapitreConditions: Chapitre = {
+  titre: 'Prendre des décisions',
+  pages: [
+    {
+      id: 'if',
+      titre: 'Si… sinon…',
+      outil: 'editeur',
+      etapes: [
+        {
+          texte: `Un programme peut choisir quoi faire selon la situation, avec \`if\` (si) et \`else\` (sinon) :
+
+\`\`\`python
+age = int(input('Votre âge ? '))
+if age >= 18:
+    print('Majeur')
+else:
+    print('Mineur')
+\`\`\`
+
+Deux règles importantes :
+
+- la ligne du \`if\` et celle du \`else\` se terminent par deux-points \`:\`
+- les instructions « dedans » sont décalées de 4 espaces (touche Tab). Ce décalage s'appelle l'**indentation** : c'est lui qui dit à Python ce qui dépend du \`if\`.
+
+Pour comparer : \`==\` (égal), \`!=\` (différent), \`<\`, \`>\`, \`<=\`, \`>=\`. Attention : \`=\` range une valeur, \`==\` compare.
+
+Écrivez un programme qui demande un nombre et affiche \`Pair\` s'il est pair, \`Impair\` sinon.`,
+          exigences: 'Demander un nombre, afficher `Pair` ou `Impair`.',
+          codeDepart: "nombre = int(input('Un nombre ? '))\n",
+          verifier: toutes(
+            sansErreur(),
+            codeUtilise(/\bif\b/, 'Utilisez `if` pour choisir quoi afficher.'),
+            scenarios([
+              { entrees: ['4'], contient: ['Pair'], evite: ['Impair'] },
+              { entrees: ['7'], contient: ['Impair'] },
+              { entrees: ['0'], contient: ['Pair'], evite: ['Impair'] },
+            ]),
+          ),
+          indices: [
+            'Un nombre est pair si le reste de sa division par 2 vaut 0. Vous vous souvenez de `%` ?',
+            'La condition s’écrit `if nombre % 2 == 0:`',
+          ],
+          solution: "nombre = int(input('Un nombre ? '))\nif nombre % 2 == 0:\n    print('Pair')\nelse:\n    print('Impair')",
+        },
+        {
+          texte: `Pour plus de deux cas, on enchaîne avec \`elif\` (contraction de *else if*, « sinon si ») :
+
+\`\`\`python
+if note >= 16:
+    print('Très bien')
+elif note >= 14:
+    print('Bien')
+else:
+    print('Peut mieux faire')
+\`\`\`
+
+Python teste les conditions dans l'ordre et s'arrête à la **première** qui est vraie.
+
+Écrivez un programme qui demande une température et affiche :
+
+- \`Glacial\` en dessous de 0 (strictement)
+- \`Frais\` de 0 à 19
+- \`Chaud\` à partir de 20`,
+          exigences: 'Trois cas : `Glacial` (< 0), `Frais` (0 à 19), `Chaud` (≥ 20).',
+          codeDepart: "temperature = int(input('Température ? '))\n",
+          verifier: toutes(
+            sansErreur(),
+            codeUtilise(/\belif\b/, 'Utilisez `elif` pour le cas du milieu.'),
+            scenarios([
+              { entrees: ['-5'], contient: ['Glacial'], evite: ['Frais', 'Chaud'] },
+              { entrees: ['0'], contient: ['Frais'], evite: ['Glacial', 'Chaud'] },
+              { entrees: ['19'], contient: ['Frais'], evite: ['Chaud'] },
+              { entrees: ['20'], contient: ['Chaud'], evite: ['Frais'] },
+            ]),
+          ),
+          indices: ['Commencez par le cas `temperature < 0`.', 'Puis `elif temperature < 20:` pour Frais, et `else:` pour Chaud.'],
+          solution:
+            "temperature = int(input('Température ? '))\nif temperature < 0:\n    print('Glacial')\nelif temperature < 20:\n    print('Frais')\nelse:\n    print('Chaud')",
+        },
+      ],
+    },
+  ],
+};
+
+export const chapitreBoucles: Chapitre = {
+  titre: 'Répéter : les boucles',
+  pages: [
+    {
+      id: 'for-range',
+      titre: 'La boucle for',
+      outil: 'editeur',
+      etapes: [
+        {
+          texte: `Pour répéter des instructions, on utilise une **boucle**. \`range(5)\` produit les nombres de 0 à 4, et \`for\` les prend un par un :
+
+\`\`\`python
+for i in range(5):
+    print('Tour numéro', i)
+\`\`\`
+
+\`range(1, 6)\` va de 1 à 5 : le second nombre est **exclu**.
+
+Exécutez ce programme pour voir, puis modifiez-le pour qu'il affiche les nombres de 1 à 10, un par ligne (juste le nombre).`,
+          exigences: 'Afficher 1, 2, … 10, un nombre par ligne, avec une boucle.',
+          codeDepart: "for i in range(5):\n    print('Tour numéro', i)\n",
+          verifier: toutes(
+            sansErreur(),
+            codeUtilise(/\bfor\b/, 'Utilisez une boucle `for`.'),
+            regle((ctx) => {
+              const attendu = Array.from({ length: 10 }, (_, i) => String(i + 1)).join('\n');
+              if (ctx.sortie.trim() === attendu) return null;
+              if (ctx.sortie.trim().startsWith('0')) return 'Votre boucle commence à 0. Avec `range(debut, fin)`, vous choisissez où commencer.';
+              if (ctx.sortie.trim().endsWith('9')) return 'Il manque le 10 : dans `range(debut, fin)`, la fin est exclue.';
+              return 'On attend les nombres de 1 à 10, un par ligne, et rien d’autre.';
+            }),
+          ),
+          indices: ['`range(1, 11)` produit 1, 2, … 10.', "Affichez seulement `i` : `print(i)`."],
+          solution: 'for i in range(1, 11):\n    print(i)',
+          puzzle: false,
+        },
+        {
+          texte: `Combinons boucle et variable. Pour faire une somme, on part de 0 et on ajoute chaque nombre :
+
+\`\`\`python
+total = 0
+for i in range(1, 4):
+    total = total + i
+print(total)
+\`\`\`
+
+Ce programme affiche \`6\` (1 + 2 + 3). Le \`print\` n'est **pas** indenté : il s'exécute une seule fois, après la boucle.
+
+Écrivez un programme qui demande un nombre \`n\`, puis affiche la somme de tous les entiers de 1 à \`n\`.`,
+          exigences: 'Lire `n`, afficher `1 + 2 + … + n` calculé avec une boucle.',
+          codeDepart: "n = int(input('n ? '))\n",
+          verifier: toutes(
+            sansErreur(),
+            codeUtilise(/\bfor\b|\bwhile\b/, 'Calculez la somme avec une boucle.'),
+            codeEvite(/\bsum\s*\(/, 'Pas de `sum()` ici : le but est de construire la somme vous-même avec une boucle.'),
+            scenarios([
+              { entrees: ['3'], contient: [/\b6\s*$/], message: 'Avec n = 3, la dernière chose affichée doit être 6 (1 + 2 + 3).' },
+              { entrees: ['100'], contient: [/\b5050\s*$/], message: 'Avec n = 100, votre programme doit afficher 5050 à la fin.' },
+              { entrees: ['1'], contient: [/\b1\s*$/], message: 'Avec n = 1, la somme vaut 1.' },
+            ]),
+          ),
+          indices: [
+            'Il faut une variable `total` qui commence à 0, **avant** la boucle.',
+            'La boucle doit aller jusqu’à `n` inclus : `range(1, n + 1)`.',
+            'Le `print(total)` vient après la boucle, sans indentation.',
+          ],
+          solution: "n = int(input('n ? '))\ntotal = 0\nfor i in range(1, n + 1):\n    total = total + i\nprint(total)",
+        },
+        {
+          texte: `Exercice de logique : la table de multiplication.
+
+Écrivez un programme qui demande un nombre et affiche sa table de 1 à 10, au format exact :
+
+\`\`\`texte
+7 x 1 = 7
+7 x 2 = 14
+…
+7 x 10 = 70
+\`\`\``,
+          exigences: 'Dix lignes au format `n x i = résultat`.',
+          codeDepart: "nombre = int(input('Quelle table ? '))\n",
+          verifier: toutes(
+            sansErreur(),
+            codeUtilise(/\bfor\b|\bwhile\b/, 'Utilisez une boucle plutôt que dix `print()`.'),
+            regle(async (ctx) => {
+              for (const n of [7, 3]) {
+                const r = await ctx.executer(ctx.code, [String(n)]);
+                const lignes = r.sortie.trim().split('\n').slice(1).map((l) => l.trim());
+                for (let i = 1; i <= 10; i++) {
+                  const attendue = `${n} x ${i} = ${n * i}`;
+                  if (lignes[i - 1] !== attendue) {
+                    return `Pour la table de ${n}, la ligne ${i} devrait être « ${attendue} », j'obtiens « ${lignes[i - 1] ?? 'rien'} ».`;
+                  }
+                }
+                if (lignes.length > 10) return 'Votre programme affiche plus de 10 lignes.';
+              }
+              return null;
+            }),
+          ),
+          indices: ['`print(nombre, \'x\', i, \'=\', nombre * i)` affiche une ligne au bon format.'],
+          solution: "nombre = int(input('Quelle table ? '))\nfor i in range(1, 11):\n    print(nombre, 'x', i, '=', nombre * i)",
+        },
+      ],
+    },
+    {
+      id: 'while',
+      titre: 'La boucle while',
+      outil: 'editeur',
+      etapes: [
+        {
+          texte: `\`for\` est parfait quand on sait combien de tours faire. Quand on ne le sait pas, on utilise \`while\` (tant que) :
+
+\`\`\`python
+reponse = ''
+while reponse != 'stop':
+    reponse = input('Tapez stop pour arrêter : ')
+print('Fini !')
+\`\`\`
+
+La boucle recommence **tant que** la condition est vraie. Si elle ne devient jamais fausse, c'est une **boucle infinie** : utilisez le bouton Arrêter.
+
+Écrivez un compte à rebours : demande un nombre, affiche chaque nombre de celui-ci jusqu'à 1, puis \`Décollage !\`.`,
+          exigences: 'Avec 3 : afficher `3`, `2`, `1`, puis `Décollage !`.',
+          codeDepart: "n = int(input('Départ ? '))\n",
+          verifier: toutes(
+            sansErreur(),
+            codeUtilise(/\bwhile\b/, 'Utilisez une boucle `while` pour cet exercice.'),
+            scenarios([
+              { entrees: ['3'], attendu: 'Départ ? 3\n3\n2\n1\nDécollage !' },
+              { entrees: ['1'], attendu: 'Départ ? 1\n1\nDécollage !' },
+            ]),
+          ),
+          indices: ['La boucle tourne tant que `n > 0`.', 'Dans la boucle : affiche `n`, puis diminuez-le de 1 avec `n = n - 1`.'],
+          solution: "n = int(input('Départ ? '))\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint('Décollage !')",
+        },
+      ],
+    },
+  ],
+};
+
+export const chapitreFonctions: Chapitre = {
+  titre: 'Les fonctions',
+  pages: [
+    {
+      id: 'fonctions',
+      titre: 'Créer ses propres fonctions',
+      outil: 'editeur',
+      etapes: [
+        {
+          texte: `Vous utilisez déjà des fonctions : \`print()\`, \`input()\`, \`int()\`. Vous pouvez créer les tiennes avec \`def\` :
+
+\`\`\`python
+def double(x):
+    return x * 2
+
+print(double(21))
+\`\`\`
+
+- \`x\` est le **paramètre** : la valeur qu'on donne à la fonction.
+- \`return\` renvoie le résultat à celui qui a appelé la fonction.
+
+Une fonction, c'est un petit problème résolu une fois pour toutes, que vous réutilisez partout.
+
+Écrivez une fonction \`carre(n)\` qui renvoie \`n\` multiplié par lui-même.`,
+          exigences: '`carre(3)` doit renvoyer `9`, `carre(-4)` doit renvoyer `16`.',
+          codeDepart: 'def carre(n):\n    \n\nprint(carre(3))\n',
+          verifier: toutes(
+            testsFonction('carre', [
+              { appel: 'carre(3)', attendu: '9' },
+              { appel: 'carre(-4)', attendu: '16' },
+              { appel: 'carre(0)', attendu: '0' },
+            ]),
+          ),
+          indices: ['Le corps de la fonction tient en une ligne qui commence par `return`.'],
+          solution: 'def carre(n):\n    return n * n\n\nprint(carre(3))',
+          puzzle: false,
+        },
+        {
+          texte: `\`return\` et \`print\` sont différents : \`print\` affiche pour l'humain, \`return\` donne la valeur au programme, qui peut s'en resservir.
+
+Écrivez une fonction \`maximum(a, b)\` qui renvoie le plus grand des deux nombres, **sans utiliser** la fonction \`max()\` de Python.`,
+          exigences: '`maximum(3, 8)` → `8`, `maximum(10, 2)` → `10`, sans `max()`.',
+          codeDepart: 'def maximum(a, b):\n    \n\nprint(maximum(3, 8))\n',
+          verifier: toutes(
+            codeEvite(/\bmax\s*\(/, 'Interdit d’utiliser `max()` : trouve une solution avec `if`.'),
+            testsFonction('maximum', [
+              { appel: 'maximum(3, 8)', attendu: '8' },
+              { appel: 'maximum(10, 2)', attendu: '10' },
+              { appel: 'maximum(-1, -5)', attendu: '-1' },
+              { appel: 'maximum(4, 4)', attendu: '4' },
+            ]),
+          ),
+          indices: ['Avec un `if`, compare `a` et `b`.', 'Une fonction peut avoir plusieurs `return` : le premier exécuté termine la fonction.'],
+          solution: 'def maximum(a, b):\n    if a > b:\n        return a\n    return b',
+        },
+        {
+          texte: `Dernier défi de ce chapitre, qui combine tout : une fonction \`compter_voyelles(mot)\` qui renvoie le nombre de voyelles (a, e, i, o, u, y) dans un mot écrit en minuscules.
+
+Astuce : une boucle \`for\` peut parcourir une chaîne lettre par lettre, et \`in\` teste si une lettre fait partie d'une chaîne :
+
+\`\`\`python
+for lettre in 'chat':
+    if lettre in 'aeiouy':
+        print(lettre, 'est une voyelle')
+\`\`\``,
+          exigences: "`compter_voyelles('python')` → `2`, `compter_voyelles('rythme')` → `2`.",
+          codeDepart: "def compter_voyelles(mot):\n    \n\nprint(compter_voyelles('python'))\n",
+          verifier: testsFonction('compter_voyelles', [
+            { appel: "compter_voyelles('python')", attendu: '2' },
+            { appel: "compter_voyelles('rythme')", attendu: '2' },
+            { appel: "compter_voyelles('bzz')", attendu: '0' },
+            { appel: "compter_voyelles('oiseau')", attendu: '5' },
+            { appel: "compter_voyelles('')", attendu: '0' },
+          ]),
+          indices: [
+            'Il vous faut un compteur qui commence à 0.',
+            'Parcours `mot` lettre par lettre ; si la lettre est dans `\'aeiouy\'`, ajoutez 1 au compteur.',
+            'Le `return` vient après la boucle.',
+          ],
+          solution:
+            "def compter_voyelles(mot):\n    compteur = 0\n    for lettre in mot:\n        if lettre in 'aeiouy':\n            compteur = compteur + 1\n    return compteur",
+        },
+      ],
+    },
+  ],
+};
