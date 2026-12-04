@@ -133,11 +133,11 @@ pour PHP, `ctx.requete()` et `ctx.sql()` interrogent le serveur et la base simul
 
 ## Mettre le site en ligne gratuitement
 
-Le site est 100 % statique. Il est publié sur Cloudflare (Workers, fichiers statiques seulement), dont l'offre gratuite suffit :
-<https://codex.dylanelokossousoton.workers.dev>.
+Le site est 100 % statique. Il est publié sur [Cloudflare Pages](https://pages.cloudflare.com), dont l'offre gratuite suffit :
+<https://apprendre-codex.pages.dev>.
 
 1. Connectez-vous une fois avec `npx wrangler@4 login`.
-2. Publiez avec `npm run deploy` : construction, puis envoi du dossier `dist` vers le projet Cloudflare `codex` (réglages dans `wrangler.jsonc`).
+2. Publiez avec `npm run deploy` : construction, puis envoi du dossier `dist` vers le projet Cloudflare Pages `apprendre-codex` (réglages dans `wrangler.jsonc`).
 3. Le fichier `public/_headers` active l'isolation cross-origin, nécessaire pour que `input()` et `scanf` attendent la saisie.
 
 Sur un hébergeur qui ne permet pas de régler les en-têtes (GitHub Pages…), `public/isolation-sw.js` les ajoute : la page se recharge une fois à la première visite. Pour publier dans un sous-dossier, construisez avec `CODEX_BASE=/nom-du-dossier/ npm run build`.

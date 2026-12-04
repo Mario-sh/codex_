@@ -1,13 +1,9 @@
-// Publication sur Cloudflare (Workers, fichiers statiques seulement) : npm run deploy.
-// Le site n'a pas de code serveur : Cloudflare sert le dossier dist/, avec les en-têtes de public/_headers.
+// Publication sur Cloudflare Pages (https://apprendre-codex.pages.dev) : npm run deploy.
+// Le site n'a pas de code serveur : Pages sert le dossier dist/, avec les en-têtes de public/_headers.
+// public/404.html fait répondre 404 aux fichiers manquants (sans lui, Pages renverrait index.html).
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "codex",
+  "name": "apprendre-codex",
   "compatibility_date": "2026-12-01",
-  // Pas de repli vers index.html : le routage se fait après le « # », et un fichier manquant
-  // (ancienne version d'un script) doit répondre 404 plutôt qu'une page HTML.
-  "assets": {
-    "directory": "./dist",
-    "not_found_handling": "none"
-  }
+  "pages_build_output_dir": "./dist"
 }

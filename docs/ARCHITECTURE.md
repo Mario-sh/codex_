@@ -484,8 +484,14 @@ Après la modification d'une leçon, rechargez la page du banc : le rechargement
 - `npm run build` vérifie les types puis construit le site dans `dist/`. La construction exécute le contenu des
   cours pour en tirer le plan (voir [3.2](#32-registre-accès-et-progression)) : une leçon qui lève une erreur à
   son chargement arrête la construction.
-- `npm run deploy` construit, puis envoie `dist/` vers le projet Cloudflare `codex` (`npx --yes wrangler@4 deploy`).
-  `wrangler.jsonc` décrit le projet : des fichiers statiques seulement, sans code serveur. Adresse : <https://codex.dylanelokossousoton.workers.dev>.
+- `npm run deploy` construit, puis envoie `dist/` vers le projet Cloudflare Pages `apprendre-codex`
+  (`npx --yes wrangler@4 pages deploy dist --project-name apprendre-codex --branch main`). Adresse : <https://apprendre-codex.pages.dev>.
+  `wrangler.jsonc` décrit le projet : des fichiers statiques seulement, sans code serveur. `public/404.html` fait répondre 404
+  aux fichiers manquants : sans lui, Pages renverrait `index.html`, et un onglet resté ouvert après une publication
+  recevrait une page HTML à la place d'un ancien script.
+  Si l'envoi échoue avec « Failed to upload files » alors que les deux fichiers `php_8_4-*.wasm` (20 Mo chacun) ont
+  changé, la connexion a lâché sur un envoi groupé trop gros : publiez d'abord une copie de `dist/` sans l'un des deux
+  (`--branch essai`), puis `dist/` en entier. Cloudflare garde les fichiers déjà reçus.
   Connectez-vous une fois avec `npx wrangler@4 login`. `public/_headers`, copié dans `dist/`, active l'isolation.
 - Pour publier dans un sous-dossier : `CODEX_BASE=/nom-du-dossier/ npm run build` (option `base` de `vite.config.ts`).
   Le service worker est enregistré par rapport à `document.baseURI`, et les images de l'accueil utilisent
